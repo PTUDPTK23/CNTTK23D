@@ -4,7 +4,7 @@ Họ tên: **Đồng Anh Tuấn**  MSSV: **dtc245200427**  Lớp: **CNTT K23D**
 ## 1. Cài đặt
 - `dotnet --version`: **10.0.201**.
 - Build `EduSubmit-dtc245200427.slnx`: thành công, **0 cảnh báo, 0 lỗi**.
-- Chưa chèn ảnh chụp màn hình kết quả.
+- Kiểm tra trực tiếp ngày 06/11/2026: BasicWebApi trả `200` cho `/` và `/hello/An?language=ja` (`Konnichiwa, An!`).
 
 ## 2. MepDemo (Bước 7)
 - MEP 1 – request–response: client gửi yêu cầu và chờ phản hồi tương ứng.
@@ -22,7 +22,7 @@ Họ tên: **Đồng Anh Tuấn**  MSSV: **dtc245200427**  Lớp: **CNTT K23D**
 - `builder.Services.AddSingleton(...)` phải đứng trước `builder.Build()` để đăng ký dịch vụ trước khi ứng dụng được dựng.
 - `name` lấy từ route `/hello/{name}`; `language` lấy từ query string `?language=en`.
 - `Results.Created` trả 201 vì POST tạo tài nguyên mới; header `Location` cho biết đường dẫn tới tài nguyên vừa tạo.
-- Chưa chụp ảnh REST Client/debugger; các mã HTTP trên đã được kiểm tra trực tiếp với API.
+- Đã kiểm tra trực tiếp với API: GET hợp lệ trả `200`; POST hợp lệ trả `201` cùng `Location`; POST tên rỗng trả `400`. Ảnh minh chứng chưa được đính kèm trong phiên này.
 
 ## 4. MiniDistributedSystem (Bước 9)
 - Không có thư mục mẫu riêng; đã tự chạy hệ EduSubmit theo cùng đặc tả ở cổng 5000. API và Client là hai tiến trình độc lập, giao tiếp bằng HTTP/JSON và không tham chiếu code của nhau.
@@ -42,7 +42,7 @@ Họ tên: **Đồng Anh Tuấn**  MSSV: **dtc245200427**  Lớp: **CNTT K23D**
 ## 6. Dự án EduSubmit tự làm (Bước 11–12)
 - Build đã thành công với 0 cảnh báo/0 lỗi. Khi chạy API ở cổng 5000, Client nhận danh sách 2 assignment, POST lượt nộp nhận trạng thái `received`, rồi GET lại lượt nộp thành công.
 - Các lần chạy thủ công trước đó xác nhận GET lượt nộp vừa tạo trả 200; GET ID không tồn tại trả 404.
-- Chưa chèn ảnh chụp màn hình; kết quả lệnh và mã trạng thái đã được ghi lại ở trên.
+- Đã chạy lại API ngày 06/11/2026: `GET /api/assignments` trả `200` với hai assignment; các luồng POST/GET và trường hợp lỗi được ghi ở trên. Ảnh minh chứng chưa được đính kèm trong phiên này.
 - Dự án EduSubmit được viết theo yêu cầu Bài 1; không sao chép dự án mẫu BasicWebApi/MiniDistributedSystem.
 - Luồng thông điệp:
   - Client --(HTTP GET /api/assignments)--> API: request–response.
@@ -53,4 +53,3 @@ Họ tên: **Đồng Anh Tuấn**  MSSV: **dtc245200427**  Lớp: **CNTT K23D**
 - Ban đầu chạy Client khi API chưa bật làm ứng dụng kết thúc bằng ngoại lệ .NET không được xử lý (hộp thoại Windows báo mã `0xe0434352`). Đã sửa Client để bắt lỗi kết nối, lỗi HTTP, timeout và địa chỉ URI sai; giờ Client in thông báo dễ hiểu.
 - Một lần build bị khóa file do tiến trình Client cũ còn chạy; đóng tiến trình rồi build lại thành công.
 - Thư mục `bin/` và `obj/` đã được loại trừ bằng `.gitignore`, không đưa vào bài nộp.
-
