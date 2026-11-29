@@ -1,0 +1,34 @@
+# Đề tài 12 - Tuần 1
+Tô Văn Thịnh | dtc245200374 | CNTT K23D
+
+## Phạm vi
+API + Client console; dữ liệu trong bộ nhớ; đủ sáu API và lịch sử.
+Đây là tiến độ đề xuất, chưa có văn bản giao việc riêng theo tuần để đối chiếu. Cách viết theo bài học: Minimal API, DTO ở mỗi tiến trình, HttpClient kiểm tra status trước khi đọc body. Tên project dự án dùng Document.Api/Document.Client cho nghiệp vụ tài liệu; tên Submission.* thuộc bài thực hành EduSubmit, không có yêu cầu tên project dự án trong tài liệu được cung cấp.
+
+## Chạy
+Cần .NET 10 SDK. Mở terminal ngay trong Tuan1.
+1. `dotnet build DocumentApproval.slnx`
+2. `dotnet run --project src/Document.Api`
+3. Terminal khác: `dotnet run --project src/Document.Client -- http://localhost:5200`.
+
+API mặc định: http://localhost:5200. Client nhận địa chỉ qua tham số. Dừng bằng Ctrl+C. Không cần ảnh minh chứng để chạy gói này; nếu giảng viên yêu cầu bằng chứng khác thì bổ sung thật trước khi nộp.
+
+## Nghiệp vụ
+Tài liệu nội bộ; người tạo khác người duyệt.
+Loại tài liệu: `QuyTrinh`, `ThongBao`. Người tạo và người duyệt khác nhau. Actor trong JSON chỉ để minh họa kiểm tra nghiệp vụ, có thể giả mạo; chưa phải đăng nhập hay phân quyền bảo mật.
+Draft -> Submitted -> Approved hoặc Rejected. Approved/Rejected là kết thúc quy trình trong phạm vi này.
+Mỗi lần POST tạo tài liệu sinh GUID mới; không ghi cứng ID. POST chuyển trạng thái lặp trái phép trả 409.
+
+## Kiểm thử
+Mở requests.http bằng REST Client, chạy lần lượt. Có 200/201/400/403/404/409/405/415. Các ca do framework (JSON hỏng, sai route, sai method/content-type) có thể không trả ApiError. Lỗi nghiệp vụ do handler trả có Code/Message nhất quán.
+Chạy tự động: `python tests/check_api.py http://localhost:5200` (Python 3, chỉ thư viện chuẩn). Xem docs/kiem-thu.md để phân biệt phần đã kiểm tra và chưa chạy.
+
+## Dữ liệu và giới hạn
+Bộ nhớ mất khi API dừng. lock bảo vệ toàn bộ chuỗi kiểm tra/cập nhật; một tiến trình API.
+Tuần này chưa có RabbitMQ/Notification Service. Đây là mốc trung gian của đề tài.
+Chưa hỗ trợ file upload, JWT, email thật hoặc triển khai production; đây không phải yêu cầu chi tiết được nêu trong đề tài đã cung cấp.
+
+## Hồ sơ
+docs/phan-tich.md: phân tích và thiết kế dự án; docs/kiem-thu.md: kết quả và phạm vi kiểm thử.
+Nộp trong `Tô Văn Thịnh - dtc245200374/DuAn/DT12_HeThongPheDuyetTaiLieuPhanTan/Tuan1/`.
+README lớp ghi mẫu Tuần 1 `DuAn-Tuan1 - MSSV - Họ tên`; tuần 1 dự kiến `DuAn-Tuan1 - dtc245200374 - Tô Văn Thịnh`, cần đối chiếu thông báo tuần tương ứng. Không kèm bin/obj/database runtime.
