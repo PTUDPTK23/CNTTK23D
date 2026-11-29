@@ -1,0 +1,78 @@
+@api = http://localhost:5220
+
+### 1 - 200: dịch vụ
+GET {{api}}/
+
+### 2 - 201: tạo Draft; chạy trước các request dùng createDocument
+# @name createDocument
+POST {{api}}/documents
+Content-Type: application/json
+
+{
+  "title": "Báo cáo tiến độ hoạt động",
+  "content": "Nội dung tài liệu thực hành được chuẩn bị để kiểm tra quy trình phê duyệt.",
+  "creator": "dtc245200405",
+  "approver": "duyet.dtc245200405",
+  "category": "BaoCao",
+  "dueAt": "2099-12-01T00:00:00Z"
+}
+
+### 3 - 200: đọc theo id của request 2
+GET {{api}}/documents/{{createDocument.response.body.$.id}}
+
+### 4 - 200: gửi duyệt
+POST {{api}}/documents/{{createDocument.response.body.$.id}}/submit
+Content-Type: application/json
+
+{"actor":"dtc245200405"}
+
+### 5 - 403: người không được chỉ định
+POST {{api}}/documents/{{createDocument.response.body.$.id}}/approve
+Content-Type: application/json
+
+{"actor":"someone-else"}
+
+### 6 - 400: từ chối thiếu lý do
+POST {{api}}/documents/{{createDocument.response.body.$.id}}/reject
+Content-Type: application/json
+
+{"actor":"duyet.dtc245200405","reason":""}
+
+### 7 - 200: phê duyệt
+POST {{api}}/documents/{{createDocument.response.body.$.id}}/approve
+Content-Type: application/json
+
+{"actor":"duyet.dtc245200405"}
+
+### 8 - 409: đã Approved không gửi lại được
+POST {{api}}/documents/{{createDocument.response.body.$.id}}/submit
+Content-Type: application/json
+
+{"actor":"dtc245200405"}
+
+### 9 - 200: danh sách theo người duyệt và trạng thái
+GET {{api}}/documents?status=Approved&approver=duyet.dtc245200405
+
+### 10 - 404: GUID hợp lệ nhưng không có
+GET {{api}}/documents/00000000-0000-0000-0000-000000000000
+
+### 11 - 400: dữ liệu không đủ
+POST {{api}}/documents
+Content-Type: application/json
+
+{"title":""}
+
+### 12 - 400: trạng thái lọc sai
+GET {{api}}/documents?status=Unknown
+
+### 13 - 415: gửi text thay vì JSON
+POST {{api}}/documents
+Content-Type: text/plain
+
+hello
+
+### 14 - 405: sai phương thức
+PUT {{api}}/documents
+Content-Type: application/json
+
+{}
