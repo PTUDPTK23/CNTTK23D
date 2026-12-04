@@ -1,0 +1,49 @@
+### BookGraphql – chay may chu truoc: dotnet run --project src/BookGraphql.Api  (cong 5200)
+@host = http://localhost:5200
+
+### 1. GET / – gioi thieu dich vu → 200
+GET {{host}}/
+
+### 2. Truy van gon id, title → 200, moi cuon 2 khoa
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "query": "query { books { id title } }" }
+
+### 3. Truy van day du 5 truong → 200, moi cuon 5 khoa
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "query": "query { books { id title author year genre } }" }
+
+### 4. Truong khong ho tro price → 400 "Truong khong ho tro: price"
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "query": "query { books { id title price } }" }
+
+### 5. Truy van rong → 400 "Truy van GraphQL khong duoc rong."
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "query": "" }
+
+### 6. Sai hoa thuong Title → 400 (so sanh Ordinal)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "query": "{ books { Title } }" }
+
+### 7. Co argument (ban toi gian chua ho tro) → 400 "Truy van can co dang..."
+POST {{host}}/graphql
+Content-Type: application/json
+
+{ "query": "{ book(id: 3) { title } }" }
+
+### 8. GET /graphql → 405 (chi anh xa POST)
+GET {{host}}/graphql
+
+### 9. Thieu Content-Type → 415
+POST {{host}}/graphql
+
+{ "query": "query { books { id } }" }
