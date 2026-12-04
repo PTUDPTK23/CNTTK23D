@@ -1,11 +1,14 @@
-# Bài 4 – Các kiểu API phía máy khách: REST và GraphQL (`BookGraphql` Bước 1 → Bước 8)
+# Bài 4 – Các kiểu API phía máy khách: REST và GraphQL (`BookGraphql` & `EduSubmit GraphQL`)
 
 - **Họ và tên:** Tạ Tuấn Anh
 - **Mã sinh viên:** DTC245200697
 - **Lớp:** CNTT K23D
 - **Môn học:** Phát triển ứng dụng phân tán
 - **Giảng viên hướng dẫn:** TS. Dương Thu Mây
-- **Phạm vi hoàn thành:** Phần 1 (Lý thuyết & Thiết kế GraphQL – PI 4.1) và Phần 2 (Thực hành đủ 8 bước `BookGraphql` – PI 4.2).
+- **Phạm vi hoàn thành:** Đầy đủ cả 3 phần theo lộ trình 5 tiết:
+  - **Phần 1 (PI 4.1):** Lý thuyết, 3 hạn chế REST, cơ chế GraphQL, so sánh 7 tiêu chí & Khung 5 câu hỏi thiết kế.
+  - **Phần 2 (PI 4.2):** Thực hành đủ **8 bước `BookGraphql`** + Bài tập luyện tập 3 màn hình.
+  - **Phần 3 (PI 4.3):** Áp dụng vào EduSubmit đủ **8 bước `GraphqlSubmissionSystem`** + **BT1 (`maxPoints`)**, **BT3 (đo hiệu năng 10 lần gọi)**, **BT4 (SDL bảng điều khiển GV)**.
 
 ---
 
@@ -13,23 +16,34 @@
 
 ```text
 Bai4/
-├── README.md                                  # Nhật ký thực hành BookGraphql (B1–B8), bảng phá thử, giải thích kỹ thuật và trả lời toàn bộ câu hỏi slide
-├── anh/                                       # Thư mục ảnh minh chứng chạy thật từng bước
-│   ├── buoc1-build.png                        # Bước 1: Tạo solution & dotnet build 0 lỗi
-│   ├── buoc3-endpoint.png                     # Bước 3: Chạy máy chủ BookGraphql.Api & kiểm tra GET /
-│   ├── buoc5-kiemtra.png                      # Bước 5: ExecuteQuery kiểm tra 4 nấc lỗi (400 Bad Request)
-│   ├── buoc6-shapebook.png                    # Bước 6: ShapeBook trả đúng tập trường được hỏi
-│   ├── buoc7-requests.png                     # Bước 7: GraphqlResponse chuẩn { data, errors } ([JsonIgnore]) & requests.http
-│   ├── buoc8-client.png                       # Bước 8: Chạy thật 2 tiến trình BookGraphql.Api & BookGraphql.Client (3 truy vấn)
-│   └── buoc8-phathu.png                       # Bước 8: Kết quả chạy đủ 6 ca phá thử BookGraphql (Slide 41)
-└── BookGraphql/                               # Phần 2: Ví dụ thực hành đầy đủ 8 bước BookGraphql
+├── README.md                                  # Nhật ký thực hành BookGraphql (B1–B8), EduSubmit GraphQL (B1–B8 + BT1/BT3/BT4), bảng phá thử và trả lời câu hỏi
+├── anh/                                       # Thư mục 11 ảnh minh chứng chạy thật từng bước
+│   ├── buoc1-build.png                        # BookGraphql B1: Tạo solution & dotnet build 0 lỗi
+│   ├── buoc3-endpoint.png                     # BookGraphql B3: Chạy máy chủ BookGraphql.Api & kiểm tra GET /
+│   ├── buoc5-kiemtra.png                      # BookGraphql B5: ExecuteQuery kiểm tra 4 nấc lỗi (400 Bad Request)
+│   ├── buoc6-shapebook.png                    # BookGraphql B6: ShapeBook trả đúng tập trường được hỏi
+│   ├── buoc7-requests.png                     # BookGraphql B7: GraphqlResponse chuẩn { data, errors } ([JsonIgnore]) & requests.http
+│   ├── buoc8-client.png                       # BookGraphql B8: Chạy thật 2 tiến trình BookGraphql.Api & BookGraphql.Client (3 truy vấn)
+│   ├── buoc8-phathu.png                       # BookGraphql B8: Kết quả chạy đủ 6 ca phá thử BookGraphql (Slide 41)
+│   ├── edusubmit-build.png                    # EduSubmit B1: Tạo solution GraphqlSubmissionSystem & dotnet build 0 lỗi
+│   ├── edusubmit-client.png                   # EduSubmit B6–B7 + BT1 + BT3: Chạy Submission.GraphqlClient, đo byte REST/GraphQL & 10 lần gọi
+│   ├── edusubmit-requests.png                 # EduSubmit B8: Kiểm thử các ca chính trong GraphqlSubmissionSystem/requests.http
+│   └── edusubmit-phathu.png                   # EduSubmit B8: Kết quả chạy đủ 8 ca phá thử Slide 60 + tắt máy chủ (máy khách không sập)
+├── BookGraphql/                               # Phần 2: Ví dụ thực hành đầy đủ 8 bước BookGraphql (cổng 5100/5200)
+│   ├── .gitignore                             # Bỏ qua bin/, obj/ trước khi đưa vào Git
+│   ├── BookGraphql.slnx                       # Solution gom 2 project Api và Client
+│   ├── schema.graphql                         # Hợp đồng lược đồ SDL (type Book & type Query)
+│   ├── requests.http                          # 10 ca kiểm thử REST Client (GET /, 3 truy vấn hợp lệ, 6 ca lỗi/phá thử)
+│   └── src/
+│       ├── BookGraphql.Api/                   # Máy chủ Minimal API – 1 điểm cuối duy nhất POST /graphql
+│       └── BookGraphql.Client/                # Máy khách Console – HttpClient + JsonElement gửi 3 truy vấn
+└── GraphqlSubmissionSystem/                   # Phần 3: Hệ thống EduSubmit GraphQL (cổng 5000, đủ 8 bước + BT1/BT3)
     ├── .gitignore                             # Bỏ qua bin/, obj/ trước khi đưa vào Git
-    ├── BookGraphql.slnx                       # Solution gom 2 project Api và Client
-    ├── schema.graphql                         # Hợp đồng lược đồ SDL (type Book & type Query)
-    ├── requests.http                          # 10 ca kiểm thử REST Client (GET /, 3 truy vấn hợp lệ, 6 ca lỗi/phá thử)
+    ├── GraphqlSubmissionSystem.slnx           # Solution gom Submission.GraphqlApi và Submission.GraphqlClient
+    ├── requests.http                          # 15 ca kiểm thử REST Client (GET /, REST, 3 GraphQL hợp lệ + BT1, 10 ca lỗi/phá thử)
     └── src/
-        ├── BookGraphql.Api/                   # Máy chủ Minimal API – 1 điểm cuối duy nhất POST /graphql
-        └── BookGraphql.Client/                # Máy khách Console – HttpClient + JsonElement gửi 3 truy vấn
+        ├── Submission.GraphqlApi/             # Program.cs + lớp riêng SimpleGraphqlExecutor.cs (có submissionCount & maxPoints)
+        └── Submission.GraphqlClient/          # Máy khách Console: 2 màn hình, BT1 maxPoints, lỗi score, đo byte REST/GraphQL & BT3
 ```
 
 ---
@@ -569,7 +583,165 @@ mutation {
 
 ---
 
-## 5. Trả lời 3 câu hỏi đầu giờ (Slide 3 & Slide 66)
+## 5. Phần 3 – Áp dụng vào EduSubmit (`GraphqlSubmissionSystem`, Bước 1 → Bước 8 & BT1, BT3, BT4 – Slide 50–64)
+
+### 5.1. Cầu nối từ `BookGraphql` sang `EduSubmit GraphQL` (Slide 51)
+
+| Khía cạnh | `BookGraphql` (Phần 2) | `EduSubmit GraphQL` (Phần 3) |
+|-----------|------------------------|------------------------------|
+| **Kiểu dữ liệu** | `record Book` (5 thuộc tính) | `record Assignment` (6 thuộc tính + `MaxPoints` của BT1) + `List<Submission>` |
+| **Trường gốc** | `books` | `assignments` |
+| **Trường được hỏi** | `id, title, author, year, genre` | `id, title, description, dueDate, isOpen, maxPoints, submissionCount` |
+| **Nơi đặt bộ thực thi** | Hàm `static` trong `Program.cs` | **Lớp riêng `SimpleGraphqlExecutor.cs`** (tách biệt rõ ràng với định tuyến) |
+| **Trường tính ra** | Không có | **`submissionCount = assignment.Submissions.Count`** (đếm trên máy chủ) |
+| **Cổng** | `5100` / `5200` | **`5000`** (đồng bộ EduSubmit Bài 2, Bài 3) |
+| **Endpoint so sánh** | – | **`GET /api/assignments`** kiểu REST (trả đủ mọi trường để đo byte) |
+
+- **Hai điểm khác biệt nổi bật so với `BookGraphql` (Kiểm tra Slide 51):**
+  1. Tách bộ thực thi GraphQL ra **lớp riêng [`SimpleGraphqlExecutor.cs`](GraphqlSubmissionSystem/src/Submission.GraphqlApi/SimpleGraphqlExecutor.cs)** và khởi tạo một lần (`var executor = new SimpleGraphqlExecutor(assignments);`) dùng lại cho mọi yêu cầu.
+  2. Có **trường tính ra (`submissionCount`)** và **trường định dạng (`dueDate` → `"yyyy-MM-dd"`)**: resolver tính số lượt nộp ngay tại máy chủ mà máy khách không phải tải toàn bộ mảng `submissions` về tự đếm.
+
+---
+
+### 5.2. Lộ trình 8 bước `GraphqlSubmissionSystem` đã triển khai (Slide 53–60)
+
+#### Bước 1: Tạo solution `GraphqlSubmissionSystem`, 2 project (`Submission.GraphqlApi`, `Submission.GraphqlClient`) và `.gitignore` (Slide 54)
+```powershell
+mkdir GraphqlSubmissionSystem; cd GraphqlSubmissionSystem
+dotnet new sln -n GraphqlSubmissionSystem
+dotnet new web -n Submission.GraphqlApi -o src/Submission.GraphqlApi
+dotnet new console -n Submission.GraphqlClient -o src/Submission.GraphqlClient
+dotnet sln add src/Submission.GraphqlApi/Submission.GraphqlApi.csproj
+dotnet sln add src/Submission.GraphqlClient/Submission.GraphqlClient.csproj
+dotnet new gitignore
+dotnet build
+```
+
+![EduSubmit Bước 1 - Build solution GraphqlSubmissionSystem](anh/edusubmit-build.png)
+
+- **Thấy:** `dotnet build` biên dịch thành công cả hai project (`Submission.GraphqlApi` và `Submission.GraphqlClient`) với **`0 Warning(s), 0 Error(s)`**, cấu hình cổng mặc định `http://localhost:5000` trong `launchSettings.json`.
+
+---
+
+#### Bước 2–5 & BT1 (`maxPoints`): Dữ liệu mẫu, `MapPost("/graphql")`, `GET /api/assignments` và `SimpleGraphqlExecutor.cs` (Slide 55–57, 61)
+
+- Trong [`GraphqlSubmissionSystem/src/Submission.GraphqlApi/Program.cs`](GraphqlSubmissionSystem/src/Submission.GraphqlApi/Program.cs):
+  - Khởi tạo 3 bài tập mẫu (`Bai tap REST API` có 2 lượt nộp, `Bai tap SignalR` có 1 lượt nộp, `Bai tap GraphQL` đã đóng `IsOpen: false` có 0 lượt nộp), bổ sung thuộc tính **`int MaxPoints`** (`100`) theo **BT1 (Slide 61 & Tiêu chí 1 Slide 64)**.
+  - Tạo `var executor = new SimpleGraphqlExecutor(assignments);` một lần và mở 3 tuyến: `GET /`, `GET /api/assignments` (REST để so sánh byte), và `POST /graphql` (GraphQL duy nhất).
+  - Gắn `[JsonIgnore]` cho `GraphqlResponse.HasErrors` để phản hồi chỉ chứa đúng `{ "data", "errors" }`.
+- Trong [`GraphqlSubmissionSystem/src/Submission.GraphqlApi/SimpleGraphqlExecutor.cs`](GraphqlSubmissionSystem/src/Submission.GraphqlApi/SimpleGraphqlExecutor.cs):
+  - Danh sách trường hỗ trợ (`SupportedAssignmentFields`): `["id", "title", "description", "dueDate", "isOpen", "maxPoints", "submissionCount"]`.
+  - `Execute(string? query)` kiểm tra 3 nấc bằng `.Except(SupportedAssignmentFields, StringComparer.Ordinal)`: truy vấn rỗng → `400`, sai dạng `assignments { ... }` → `400`, trường không hỗ trợ (`score`, `Title`...) → `400 "Truong khong ho tro: ..."`.
+  - `ShapeAssignment` dùng `Dictionary<string, object?>` để chỉ giữ các khóa được hỏi: đọc thẳng (`id`, `title`, `description`, `isOpen`, `maxPoints`), định dạng chuỗi (`dueDate` → `yyyy-MM-dd`) và tính ra (`submissionCount` → `assignment.Submissions.Count`).
+
+---
+
+#### Bước 6–7 & BT3: Máy khách `Submission.GraphqlClient` – 2 màn hình, BT1, lỗi `score`, đo byte REST/GraphQL và hiệu năng 10 lần gọi (Slide 58–59, 61, 63)
+
+```powershell
+# Terminal 1 – máy chủ EduSubmit (cổng 5000)
+dotnet run --project src/Submission.GraphqlApi --urls http://localhost:5000
+
+# Terminal 2 – máy khách EduSubmit
+dotnet run --project src/Submission.GraphqlClient -- http://localhost:5000
+```
+
+![EduSubmit Bước 6–7 + BT1 + BT3 - Kết quả chạy Submission.GraphqlClient](anh/edusubmit-client.png)
+
+- **Kết quả chạy thật [`GraphqlSubmissionSystem/src/Submission.GraphqlClient/Program.cs`](GraphqlSubmissionSystem/src/Submission.GraphqlClient/Program.cs):**
+  1. **Màn hình danh sách gọn cho sinh viên (`id, title, isOpen`):** Trả `200 OK`, mỗi bài tập đúng 3 khóa (`189 byte`).
+  2. **Màn hình bảng điều khiển giảng viên (`id, title, dueDate, submissionCount`):** Trả `200 OK`, `dueDate` định dạng `"2026-03-15"`, `submissionCount` tự tính là `2`, `1`, `0`.
+  3. **BT1 (`id, title, maxPoints`):** Trả `200 OK`, mỗi bài tập trả về đúng `"maxPoints": 100`.
+  4. **Truy vấn lỗi (`id, score`):** Máy khách kiểm tra `IsSuccessStatusCode`, in `Loi 400: Truong khong ho tro: score.` và tiếp tục chạy bình thường (không sập).
+  5. **Bước 7 – So sánh kích thước phản hồi màn hình danh sách (Slide 59):**
+     - `REST GET /api/assignments`: **643 byte** (gửi đủ tất cả trường, kể cả `description`, `maxPoints` và mảng `submissions`).
+     - `GraphQL POST /graphql` (`id, title, isOpen`): **189 byte**.
+     - **Kết luận:** GraphQL **nhẹ hơn REST 70.6%** ngay cả khi mới có 3 bài tập; khi dữ liệu lớn với nhiều lượt nộp, mức tiết kiệm băng thông còn cao hơn rất nhiều.
+  6. **BT3 – Đo hiệu năng 10 lần gọi (`id, title`) trên cùng máy (Slide 61 & 63):**
+
+| 10 lần gọi (`id, title`) | Tổng kích thước (byte) | Tổng thời gian (ms) | Nhận xét |
+|--------------------------|-----------------------:|--------------------:|----------|
+| **REST** `GET /api/assignments` | **6 430 byte** | **3.7 ms** | Gửi thừa toàn bộ `description`, `dueDate`, `maxPoints`, `submissions`. |
+| **GraphQL** `POST /graphql` | **1 460 byte** | **4.6 ms** | **Nhỏ hơn ~4.4 lần** về tổng byte. Thời gian trên `localhost` nhỉnh hơn chút (~0.9 ms) vì máy chủ phải chạy Regex phân tích truy vấn và không có độ trễ mạng; trên mạng di động chậm, lượng byte ít hơn ~4.4 lần sẽ rút ngắn đáng kể thời gian tải. |
+
+---
+
+#### Bước 8: Kiểm thử `GraphqlSubmissionSystem/requests.http` (15 ca) và Phá thử EduSubmit GraphQL (đủ 8 ca – Slide 60)
+
+![EduSubmit Bước 8 - Tổng hợp kiểm thử requests.http](anh/edusubmit-requests.png)
+
+##### Bảng tổng hợp 15 ca trong [`GraphqlSubmissionSystem/requests.http`](GraphqlSubmissionSystem/requests.http) (đạt vượt mức ≥ 7 ca của Slide 64):
+
+| Ca | Yêu cầu | Mã mong đợi | Kết quả thực tế đã chạy |
+|:--:|---------|:-----------:|-------------------------|
+| **1** | `GET /` | `200` | `200 OK` – `{"service":"Submission.GraphqlApi","graphqlEndpoint":"/graphql","restEndpoint":"/api/assignments"}` |
+| **2** | `GET /api/assignments` (REST) | `200` | `200 OK` – `643 byte` (đủ mọi trường + mảng `submissions`) |
+| **3** | `POST /graphql` – `{ assignments { id title isOpen } }` | `200` | `200 OK` – `189 byte` (3 bài tập, mỗi bài 3 trường) |
+| **4** | `POST /graphql` – `{ assignments { id title dueDate submissionCount } }` | `200` | `200 OK` – `submissionCount`: `2`, `1`, `0` |
+| **5** | *(BT1)* `POST /graphql` – `{ assignments { id title maxPoints } }` | `200` | `200 OK` – mỗi bài có `"maxPoints": 100` |
+| **6** | `POST /graphql` – `{ assignments { id score } }` | `400` | `400 Bad Request` – `{"data":null,"errors":["Truong khong ho tro: score."]}` |
+| **7** | `POST /graphql` – `{"query": ""}` | `400` | `400 Bad Request` – `{"data":null,"errors":["Truy van GraphQL khong duoc rong."]}` |
+| **8–15** | 8 ca phá thử đối chiếu Slide 60 | Xem bảng dưới | Đều khớp hoàn toàn kết quả phân tích |
+
+##### Bảng phá thử EduSubmit GraphQL – 4 cột, chạy đủ cả 8 ca trên Slide 60 (yêu cầu ≥ 4 dòng):
+
+![EduSubmit Bước 8 - Kết quả chạy đủ 8 ca phá thử Slide 60](anh/edusubmit-phathu.png)
+
+| # | Thao tác (`requests.http`) | Dự đoán trước khi chạy | Kết quả thật (đã chạy) | Giải thích |
+|:-:|----------------------------|------------------------|------------------------|------------|
+| **1** | `{ assignments { Title } }` | Lỗi `400` vì viết hoa `Title` không khớp `title`. | `400 Bad Request` – `"Truong khong ho tro: Title."` | `.Except(SupportedAssignmentFields, StringComparer.Ordinal)` phân biệt chữ hoa – chữ thường. |
+| **2** | `{ assignments { title submissions { status } } }` | Lỗi `400` sai định dạng truy vấn vì bản cơ bản chưa phân tích `{ }` lồng nhau. | `400 Bad Request` – `"Truy van can co dang: query { assignments { id title } }."` | Regex chỉ khớp chữ cái và khoảng trắng bên trong một cặp `{ ... }`, chưa hỗ trợ truy vấn lồng (BT2 cần parser đệ quy `ParseSelectionSet`). |
+| **3** | `{ assignment(id: 1) { title } }` | Lỗi `400` sai định dạng vì chưa hỗ trợ `argument`. | `400 Bad Request` – `"Truy van can co dang: query { assignments { id title } }."` | Regex chỉ tìm trường gốc `assignments` không có tham số `(id: 1)`. |
+| **4** | `{ assignments { id id title } }` | Thành công `200`, nhưng trường `id` không bị lặp hai lần trong JSON. | `200 OK` – mỗi bài chỉ có 1 khóa `"id"` và 1 khóa `"title"` | `ParseAssignmentFields` gọi `.Distinct(StringComparer.Ordinal)` nên tự loại bỏ tên trường bị lặp. |
+| **5** | `query { banana { id } assignments { id } }` | Regex tìm thấy đoạn `assignments { id }` bên trong nên vẫn trả `200` và bỏ qua `banana`. | `200 OK` – trả về `assignments` có `"id"`, bỏ qua `banana` | `Regex.Match` chỉ quét tìm cụm `assignments { ... }` trong chuỗi mà không phân tích cả cây cú pháp — đây chính là **lý do thực tế phải dùng thư viện GraphQL chuẩn** (như Hot Chocolate). |
+| **6** | `POST /graphql` thiếu header `Content-Type` | Máy chủ từ chối với mã `415`. | `415 Unsupported Media Type` | Model binding của ASP.NET Core Minimal API yêu cầu `Content-Type: application/json` (như Bài 2). |
+| **7** | `GET /graphql?query={assignments{id}}` | Máy chủ từ chối với mã `405`. | `405 Method Not Allowed` | Chỉ ánh xạ `app.MapPost("/graphql", ...)`, không mở phương thức `GET`. |
+| **8** | Thân `{"q": "query { assignments { id title } }"}` | Lỗi `400` báo truy vấn rỗng vì sai tên khóa JSON. | `400 Bad Request` – `"Truy van GraphQL khong duoc rong."` | Tên khóa `"q"` không khớp thuộc tính `Query` của `GraphqlRequest`, nên `request.Query` bị gán `null` và bị chặn ngay ở nấc 1. |
+
+---
+
+### 5.3. Bài tập cuối chương – BT4 (Thiết kế SDL bảng điều khiển giảng viên) & Ghi chú BT2 (Slide 61–63)
+
+- **BT4 – Lược đồ SDL cho bảng điều khiển giảng viên** (bài tập + số lượt nộp, tỉ lệ đã chấm, danh sách sinh viên trễ hạn):
+```graphql
+type Assignment {
+  id: ID!
+  title: String!
+  dueDate: String!
+  submissionCount: Int!
+  gradedRate: Float!         # Tỉ lệ lượt nộp đã chấm (0.0 .. 1.0)
+  lateStudents: [Student!]!  # Danh sách sinh viên nộp trễ hạn
+}
+
+type Student {
+  code: String!
+  fullName: String!
+}
+
+type Query {
+  dashboard(courseId: ID!): [Assignment!]!
+}
+```
+Một truy vấn duy nhất phục vụ toàn bộ màn hình bảng điều khiển giảng viên:
+```graphql
+query {
+  dashboard(courseId: "PTUDPT") {
+    title
+    submissionCount
+    gradedRate
+    lateStudents {
+      code
+      fullName
+    }
+  }
+}
+```
+
+- **Ghi chú về BT2 (Truy vấn lồng – Slide 62):** Để mở rộng từ bản Regex phẳng sang truy vấn lồng (`assignments { title submissions { studentCode status } }`), cần thay Regex bằng **bộ phân tích cú pháp đệ quy** (`ParseSelectionSet()` gọi `ParseField()`, khi gặp `{` lại đệ quy gọi `ParseSelectionSet()`) để tạo cây trường và gọi resolver con cho trường `submissions`.
+
+---
+
+## 6. Trả lời 3 câu hỏi đầu giờ (Slide 3 & Slide 66)
 
 1. **Cùng một danh sách bài tập, điện thoại cần 2 trường, trang giảng viên cần 5 trường. Một API có phục vụ được cả hai mà không thừa, không thiếu?**
    - **Được**, nếu sử dụng **GraphQL** để máy khách tự mô tả danh sách trường cần lấy trong truy vấn. Thực tế trên `BookGraphql`, cùng một điểm cuối `POST /graphql` đã phục vụ cả `compactQuery` (2 trường `id, title`) và `fullQuery` (5 trường) mà không dư trường nào và không phải thêm URL mới.
@@ -584,7 +756,7 @@ mutation {
 
 ---
 
-## 6. Trả lời 7 câu hỏi ôn tập và thảo luận cuối chương 4 (Slide 67)
+## 7. Trả lời 7 câu hỏi ôn tập và thảo luận cuối chương 4 (Slide 67)
 
 1. **Cho ví dụ over-fetching và under-fetching trong API quản lý bài tập; nêu rõ cần gì, nhận gì.**
    - *Over-fetching (truy xuất thừa):* Màn hình danh sách sinh viên trên điện thoại chỉ **cần** 3 trường (`id`, `title`, `isOpen`), nhưng gọi `GET /api/assignments` **nhận** đủ 7 trường gồm cả `description`, `dueDate` và toàn bộ mảng `submissions` (596 byte thay vì 207 byte).
