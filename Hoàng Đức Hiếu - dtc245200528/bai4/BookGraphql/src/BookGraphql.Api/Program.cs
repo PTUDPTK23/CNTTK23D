@@ -39,11 +39,52 @@ app.MapGet("/", () => Results.Ok(new
 // ASP.NET Core tự đọc thân JSON { "query": "..." } thành record GraphqlRequest (model binding).
 app.MapPost("/graphql", (GraphqlRequest request) =>
 {
-    // Tạm thời: chưa có ExecuteQuery nên trả danh sách trường đọc được để kiểm tra Regex
-    return Results.Ok(new { fields = ParseBookFields(request.Query ?? "") });
+    var response = ExecuteQuery(request.Query, books);
+
+    // Có lỗi -> 400, hợp lệ -> 200. Thân luôn là GraphqlResponse.
+    return response.HasErrors
+        ? Results.BadRequest(response)
+        : Results.Ok(response);
 });
 
 app.Run();
+
+// Bước 5 – kiểm tra theo 4 nấc, sai ở nấc nào thì trả lỗi ngay ở nấc đó
+static GraphqlResponse ExecuteQuery(string? query, List<Book> books)
+{
+    // Nấc 1: truy vấn rỗng?
+    if (string.IsNullOrWhiteSpace(query))
+    {
+        return GraphqlResponse.FromError("Truy van GraphQL khong duoc rong.");
+    }
+
+    // Nấc 2: đúng dạng books { ... }?  (phân tích cú pháp)
+    var requestedFields = ParseBookFields(query);
+    if (requestedFields.Count == 0)
+    {
+        return GraphqlResponse.FromError("Truy van can co dang: query { books { id title } }.");
+    }
+
+    // Nấc 3: trường có trong lược đồ?  (kiểm tra theo lược đồ, chưa chạm dữ liệu)
+    var supportedFields = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "id", "title", "author", "year", "genre"   // "lược đồ" thu nhỏ
+    };
+
+    var unsupported = requestedFields
+        .Where(f => !supportedFields.Contains(f))
+        .ToArray();
+
+    if (unsupported.Length > 0)
+    {
+        return GraphqlResponse.FromError(
+            $"Truong khong ho tro: {string.Join(", ", unsupported)}. " +
+            $"Cac truong ho tro: {string.Join(", ", supportedFields)}");
+    }
+
+    // Nấc 4: thực thi (tạm trả nguyên cuốn sách, bước 6 sẽ định hình theo trường được hỏi)
+    return GraphqlResponse.FromData(new() { ["books"] = books });
+}
 
 // Bước 4 – đọc danh sách trường được hỏi trong "books { ... }"
 // Ví dụ: "query { books { id title } }" -> ["id", "title"]
@@ -79,3 +120,13 @@ record Book(int Id, string Title, string Author, int Year, string Genre);
 
 // Hợp đồng thân yêu cầu: khóa "query" khớp thuộc tính Query (không phân biệt hoa thường)
 record GraphqlRequest(string? Query);
+
+// Phản hồi GraphQL: có data khi thành công hoặc errors khi thất bại
+sealed record GraphqlResponse(Dictionary<string, object?>? Data, string[]? Errors)
+{
+    public bool HasErrors => Errors is { Length: > 0 };
+
+    public static GraphqlResponse FromData(Dictionary<string, object?> data) => new(data, null);
+
+    public static GraphqlResponse FromError(string message) => new(null, [message]);
+}
