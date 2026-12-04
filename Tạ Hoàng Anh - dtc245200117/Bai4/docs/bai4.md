@@ -48,3 +48,9 @@ Nối `POST /graphql` tới `ExecuteQuery`. Bộ xử lý từ chối query rỗ
 `ShapeBook` là bộ phân giải cho từng đối tượng `Book`: duyệt các trường client yêu cầu, ánh xạ tên camelCase sang thuộc tính C# tương ứng rồi chỉ thêm các khóa đó vào kết quả. Query `books { title }` trả HTTP 200 và mỗi sách chỉ có khóa `title`; các trường không được yêu cầu không xuất hiện trong JSON.
 
 ![Query chỉ chọn title trả HTTP 200 và từng sách chỉ có khóa title](graphql-buoc6-selected-fields.png)
+
+### Bước 7 – Hợp đồng phản hồi data/errors
+
+`GraphqlResponse` giữ `Data` khi thành công hoặc `Errors` khi thất bại. `HasErrors` chỉ dùng nội bộ để chọn HTTP 200/400 và được đánh dấu `[JsonIgnore]`, vì vậy không xuất hiện trong JSON. Đã kiểm tra query chọn `title` trả HTTP 200 với `data` và `errors: null`; query rỗng trả HTTP 400 với `data: null` và mảng `errors`. Đây là mô hình học tập rút gọn; GraphQL chuẩn dùng danh sách lỗi có cấu trúc.
+
+![Query thành công và query rỗng trả BadRequest](graphql-buoc7-response-shapes.png)
