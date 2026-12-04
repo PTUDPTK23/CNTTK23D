@@ -7,6 +7,7 @@ public sealed class SimpleGraphqlExecutor
         "id",
         "title",
         "description",
+        "maxPoints",
         "dueDate",
         "isOpen",
         "submissionCount"
@@ -74,6 +75,7 @@ public sealed class SimpleGraphqlExecutor
                 "id" => assignment.Id,
                 "title" => assignment.Title,
                 "description" => assignment.Description,
+                "maxPoints" => assignment.MaxPoints,
                 "dueDate" => assignment.DueDate.ToString("yyyy-MM-dd"),
                 "isOpen" => assignment.IsOpen,
                 "submissionCount" => assignment.Submissions.Count,

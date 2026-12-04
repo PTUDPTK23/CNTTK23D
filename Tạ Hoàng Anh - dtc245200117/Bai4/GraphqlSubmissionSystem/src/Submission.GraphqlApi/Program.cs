@@ -9,6 +9,7 @@ var assignments = new List<Assignment>
         1,
         "Bài tập REST API",
         "Xây dựng API quản lý bài tập và lượt nộp.",
+        100,
         new DateOnly(2026, 3, 15),
         true,
         [new("SV001", "received"), new("SV002", "processing")]),
@@ -16,6 +17,7 @@ var assignments = new List<Assignment>
         2,
         "Bài tập SignalR",
         "Theo dõi trạng thái lượt nộp theo thời gian thực.",
+        100,
         new DateOnly(2026, 4, 5),
         true,
         [new("SV001", "graded")]),
@@ -23,6 +25,7 @@ var assignments = new List<Assignment>
         3,
         "Bài tập GraphQL",
         "Tự xây dựng executor GraphQL tối giản.",
+        100,
         new DateOnly(2026, 4, 20),
         false,
         [])
@@ -52,6 +55,7 @@ public sealed record Assignment(
     int Id,
     string Title,
     string Description,
+    int MaxPoints,
     DateOnly DueDate,
     bool IsOpen,
     List<Submission> Submissions);

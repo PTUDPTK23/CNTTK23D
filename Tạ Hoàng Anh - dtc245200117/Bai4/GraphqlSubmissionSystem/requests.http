@@ -1,5 +1,16 @@
 @host = http://localhost:5000
 
+### Root service information – HTTP 200
+GET {{host}}/
+
+### BT1: maxPoints được bổ sung vào Assignment – HTTP 200
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title maxPoints } }"
+}
+
 ### Bước 7: REST trả toàn bộ assignment và submission
 GET {{host}}/api/assignments
 
