@@ -86,3 +86,7 @@ Regex chỉ hiểu truy vấn đơn giản `books { field ... }`. Argument, vari
 ### Ghi nhận B2
 
 Dữ liệu mẫu: record Book ánh xạ id, title, author, year, genre; API khởi tạo năm sách trong bộ nhớ. SDL mô tả hợp đồng dữ liệu.
+
+### Ghi nhận B3
+
+Điểm cuối: GET / giới thiệu BookGraphqlApi; POST /graphql nhận GraphqlRequest có khóa query. API chạy cổng 5200.
