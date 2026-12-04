@@ -1,41 +1,70 @@
+@baseUrl = http://localhost:5100
 
+### Ca 1: Kiểm tra dịch vụ gốc (GET /) -> 200 OK
+GET {{baseUrl}}/
 
-### Ca 1: Kiểm tra GraphQL - Chỉ lấy title
-POST http://localhost:5100/graphql
+### Ca 2: Kiểm tra GraphQL - Chỉ lấy title -> 200 OK
+POST {{baseUrl}}/graphql
 Content-Type: application/json
 
 {
     "query": "query { books { title } }"
 }
 
-### Ca 2: Kiểm tra GraphQL - Lấy id và title
-POST http://localhost:5100/graphql
+### Ca 3: Kiểm tra GraphQL - Lấy id và title -> 200 OK
+POST {{baseUrl}}/graphql
 Content-Type: application/json
 
 {
     "query": "query { books { id title } }"
 }
 
-### Ca 3: Kiểm tra GraphQL - Lấy đầy đủ thông tin
-POST http://localhost:5100/graphql
+### Ca 4: Kiểm tra GraphQL - Lấy đầy đủ thông tin -> 200 OK
+POST {{baseUrl}}/graphql
 Content-Type: application/json
 
 {
     "query": "query { books { id title author year genre } }"
 }
 
-### Ca 4: Kiểm tra trường không được hỗ trợ (price)
-POST http://localhost:5100/graphql
+### Ca 5: Kiểm tra trường không được hỗ trợ (price) -> 400 Bad Request
+POST {{baseUrl}}/graphql
 Content-Type: application/json
 
 {
-    "query": "query { books { price } }"
+    "query": "query { books { id price } }"
 }
 
-### Ca 5: Kiểm tra truy vấn rỗng
-POST http://localhost:5100/graphql
+### Ca 6: Phá thử - Truy vấn rỗng -> 400 Bad Request
+POST {{baseUrl}}/graphql
 Content-Type: application/json
 
 {
     "query": ""
+}
+
+### Ca 7: Phá thử - Sai hoa thường tên trường (Title) -> 400 Bad Request
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+    "query": "query { books { Title } }"
+}
+
+### Ca 8: Phá thử - Truy vấn có argument (chưa hỗ trợ) -> 400 Bad Request
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+    "query": "{ book(id: 3) { title } }"
+}
+
+### Ca 9: Phá thử - Gọi sai phương thức GET /graphql -> 405 Method Not Allowed
+GET {{baseUrl}}/graphql
+
+### Ca 10: Phá thử - Bỏ header Content-Type -> 415 Unsupported Media Type
+POST {{baseUrl}}/graphql
+
+{
+    "query": "query { books { id title } }"
 }
