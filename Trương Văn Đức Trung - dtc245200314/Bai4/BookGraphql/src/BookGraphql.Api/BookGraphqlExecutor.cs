@@ -23,18 +23,13 @@ static class BookGraphqlExecutor
                 $"Cac truong ho tro: {string.Join(", ", SupportedFields)}");
         }
 
-        var allFields = books.Select(book => new Dictionary<string, object?>
-        {
-            ["id"] = book.Id,
-            ["title"] = book.Title,
-            ["author"] = book.Author,
-            ["year"] = book.Year,
-            ["genre"] = book.Genre
-        }).ToArray();
+        var shaped = books
+            .Select(book => BookGraphqlShaper.ShapeBook(book, requestedFields))
+            .ToArray();
 
         return GraphqlResponse.FromData(new Dictionary<string, object?>
         {
-            ["books"] = allFields
+            ["books"] = shaped
         });
     }
 }
