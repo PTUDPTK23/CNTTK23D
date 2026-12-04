@@ -1,6 +1,21 @@
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 
+// SDL (hợp đồng):
+// type Book { id: ID!, title: String!, author: String!, year: Int, genre: String }
+// type Query { books: [Book!]! }
+// Tên trường trong query dùng camelCase; thuộc tính C# dùng PascalCase.
+var books = new List<Book>
+{
+    new(1, "C# in Depth", "Jon Skeet", 2019, "Programming"),
+    new(2, "Designing Data-Intensive Applications", "Martin Kleppmann", 2017, "Architecture"),
+    new(3, "Clean Architecture", "Robert C. Martin", 2017, "Architecture"),
+    new(4, "The Pragmatic Programmer", "David Thomas", 2019, "Programming"),
+    new(5, "Web API Design", "Brian Mulloy", 2012, "Web")
+};
+
 app.MapGet("/", () => "Hello World!");
 
 app.Run();
+
+record Book(int Id, string Title, string Author, int Year, string Genre);
