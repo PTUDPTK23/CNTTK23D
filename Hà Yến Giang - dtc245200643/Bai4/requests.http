@@ -1,0 +1,15 @@
+﻿### Case 1: Lay danh sach bai tap
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id title } }"
+}
+
+### Case 2: Lay so luong bai nop
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id submissionCount } }"
+}
