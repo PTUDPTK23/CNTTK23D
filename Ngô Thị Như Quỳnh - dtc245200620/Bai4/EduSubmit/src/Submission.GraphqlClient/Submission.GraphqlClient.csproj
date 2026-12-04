@@ -1,3 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup><Compile Include="../../../Shared/GraphqlConsole.cs" Link="GraphqlConsole.cs" /></ItemGroup>
 </Project>
