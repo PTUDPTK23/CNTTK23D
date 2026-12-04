@@ -11,6 +11,7 @@
 //   books: [Book!]!
 // }
 
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -120,6 +121,8 @@ record GraphqlRequest(string? Query);
 // Phan hoi GraphQL: co data khi thanh cong, errors khi that bai
 sealed record GraphqlResponse(Dictionary<string, object?>? Data, string[]? Errors)
 {
+    // Khong dua vao JSON: chi dung noi bo de chon 200/400 (khong phai chuan GraphQL)
+    [JsonIgnore]
     public bool HasErrors => Errors is { Length: > 0 };
 
     public static GraphqlResponse FromData(Dictionary<string, object?> data) => new(data, null);
