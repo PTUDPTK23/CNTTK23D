@@ -1,5 +1,4 @@
 # Bài 4: Các kiểu API phía máy khách – REST và GraphQL
-
 * **Sinh viên thực hiện:** Triệu Văn Huy
 * **Mã sinh viên:** dtc245200686
 * **Lớp:** CNTTK23D
@@ -74,11 +73,11 @@ Thư mục `bai4` gồm hai giải pháp (solution) độc lập chạy trên c�
 ### 5.1. Ví dụ luyện tập `BookGraphql` (Cổng 5200)
 * Máy khách gửi 3 truy vấn tới cùng một điểm cuối `POST /graphql`: truy vấn rút gọn (2 trường `id`, `title`), truy vấn đầy đủ (5 trường) và truy vấn lỗi hỏi trường `price`.
 
-![Kết quả chạy BookGraphql](ket-qua-bookgraphql.png)
-> **Chú thích ảnh 1:** Màn hình Terminal chạy `BookGraphql.Client` hiển thị 3 khối kết quả tương ứng với 3 truy vấn gửi lên cùng một URL `http://localhost:5200/graphql`.
+
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/01729df8-861d-4f3c-9f71-f6871d0fe2a1" />
+
 
 ### 5.2. Dự án chính `GraphqlSubmissionSystem` (Cổng 5000) & So sánh kích thước Byte
 * Máy khách gửi truy vấn danh sách gọn cho sinh viên, truy vấn bảng điều khiển giảng viên (có trường tính ra `submissionCount` và trường `maxPoints` của BT1), truy vấn lỗi (`score`), đồng thời đo so sánh kích thước phản hồi giữa REST (`GET /api/assignments`) và GraphQL (`POST /graphql`).
+<img width="1917" height="1078" alt="image" src="https://github.com/user-attachments/assets/fc9f97ee-a9c4-4e69-91db-2d1e2988e4fc" />
 
-![Kết quả chạy EduSubmit GraphQL](ket-qua-edusubmit.png)
-> **Chú thích ảnh 2:** Màn hình Terminal chạy `Submission.GraphqlClient` hiển thị dữ liệu 2 màn hình khác nhau từ cùng điểm cuối `/graphql`, xử lý lỗi 400 và kết quả đo dung lượng byte (GraphQL nhẹ hơn REST ~65%).
