@@ -1,0 +1,113 @@
+@host = http://localhost:5000
+
+### Root service information – HTTP 200
+GET {{host}}/
+
+### BT1: maxPoints được bổ sung vào Assignment – HTTP 200
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title maxPoints } }"
+}
+
+### Bước 7: REST trả toàn bộ assignment và submission
+GET {{host}}/api/assignments
+
+### Bước 7: GraphQL chỉ chọn trường cho màn hình danh sách
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title isOpen } }"
+}
+
+### Bước 5: chỉ trả trường được hỏi và tính submissionCount (HTTP 200)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title dueDate submissionCount } }"
+}
+
+### Bước 4.1: query rỗng – HTTP 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### Bước 4.2: sai dạng assignments { ... } – HTTP 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "hello"
+}
+
+### Bước 4.3: trường score không thuộc lược đồ – HTTP 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id score } }"
+}
+
+### Bước 8.1: tên trường phân biệt hoa thường – HTTP 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { Title } }"
+}
+
+### Bước 8.2: chưa hỗ trợ truy vấn lồng – HTTP 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { title submissions { status } } }"
+}
+
+### Bước 8.3: chưa hỗ trợ assignment(id: ...) – HTTP 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignment(id: 1) { title } }"
+}
+
+### Bước 8.4: trường trùng được gộp – HTTP 200
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "{ assignments { id id title } }"
+}
+
+### Bước 8.5: parser bỏ qua root không liên quan – HTTP 200
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { banana { id } assignments { id } }"
+}
+
+### Bước 8.6: thiếu Content-Type – HTTP 415
+POST {{host}}/graphql
+
+{
+  "query": "{ assignments { id } }"
+}
+
+### Bước 8.7: GET không được ánh xạ – HTTP 405
+GET {{host}}/graphql?query=query%20%7B%20assignments%20%7B%20id%20%7D%20%7D
+
+### Bước 8.8: sai khóa query – HTTP 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "q": "{ assignments { id } }"
+}
