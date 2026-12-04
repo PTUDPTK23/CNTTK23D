@@ -18,9 +18,20 @@ var assignments = new List<Assignment>
         Submissions: [])
 };
 
-app.MapGet("/", () => Results.Ok(new { service = "EduSubmitGraphqlApi", assignments = assignments.Count }));
+// Executor tao mot lan, dung lai cho moi yeu cau; du lieu nam trong executor.
+var executor = new SimpleGraphqlExecutor(assignments);
+
+app.MapGet("/", () => Results.Ok(new { service = "EduSubmitGraphqlApi", graphqlEndpoint = "/graphql" }));
+
+app.MapPost("/graphql", (GraphqlRequest request) =>
+{
+    var response = executor.Execute(request.Query);
+    return response.HasErrors ? Results.BadRequest(response) : Results.Ok(response);
+});
 
 app.Run();
+
+record GraphqlRequest(string? Query);
 
 // Luoc do SDL:
 // type Assignment { id: ID!  title: String!  description: String!  dueDate: String!  isOpen: Boolean!  submissionCount: Int! }
