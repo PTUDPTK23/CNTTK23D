@@ -147,3 +147,20 @@ dotnet run --project .\GraphqlSubmissionSystem\src\Submission.GraphqlClient -- h
 ### EduSubmit GraphQL – Bước 7: đo kích thước phản hồi
 
 API có thêm `GET /api/assignments`, trả toàn bộ dữ liệu assignment cùng danh sách submission. Client so sánh body JSON của endpoint này với GraphQL cùng màn hình danh sách (`id`, `title`, `isOpen`) trên cùng API. Kết quả chạy thật: REST 625 byte, GraphQL 198 byte; GraphQL giảm khoảng 68% kích thước body (số đo phụ thuộc dữ liệu mẫu).
+
+### EduSubmit GraphQL – Bước 8: phá thử
+
+Các thao tác dưới đây đã được gửi thật đến API. Dự đoán được ghi trước khi đối chiếu kết quả.
+
+| Thao tác (`requests.http`) | Dự đoán | Kết quả thật | Giải thích |
+|---|---|---|---|
+| `{ assignments { Title } }` | HTTP 400, trường không hỗ trợ | HTTP 400: `Truong khong ho tro: Title.` | Tên trường được so khớp phân biệt hoa thường (`Ordinal`). |
+| `{ assignments { title submissions { status } } }` | HTTP 400, dạng truy vấn không hỗ trợ | HTTP 400: `Truy van can co dang: query { assignments { id title } }.` | Parser học tập chỉ nhận danh sách trường phẳng, chưa hỗ trợ truy vấn lồng. |
+| `{ assignment(id: 1) { title } }` | HTTP 400, dạng truy vấn không hỗ trợ | HTTP 400: `Truy van can co dang: query { assignments { id title } }.` | Chưa hỗ trợ root `assignment` hoặc argument `id`. |
+| `{ assignments { id id title } }` | HTTP 200, `id` chỉ xuất hiện một lần | HTTP 200, JSON có `id` và `title` | `Distinct` loại trường lặp. |
+| `query { banana { id } assignments { id } }` | HTTP 200, trả `assignments`, bỏ qua `banana` | HTTP 200, `data` chỉ có `assignments` | Regex tìm `assignments` ở bất kỳ đâu; executor chưa kiểm tra toàn bộ document GraphQL. |
+| POST thiếu `Content-Type` | HTTP 415 | HTTP 415, body rỗng | ASP.NET Core từ chối request trước khi gọi executor. |
+| `GET /graphql?query=...` | HTTP 405 | HTTP 405, `Allow: POST` | Endpoint chỉ ánh xạ phương thức POST. |
+| Thân `{"q":"{ assignments { id } }"}` | HTTP 400, query rỗng | HTTP 400: `Truy van GraphQL khong duoc rong.` | Sai khóa `q`, nên `GraphqlRequest.Query` nhận `null`. |
+
+Đã kiểm tra đủ 8 ca bằng `requests.http`/HTTP request trực tiếp. Ảnh terminal được để riêng đến sau bước 8 theo yêu cầu.
