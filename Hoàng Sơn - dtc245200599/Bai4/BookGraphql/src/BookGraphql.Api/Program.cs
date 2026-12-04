@@ -51,24 +51,32 @@ static IResult ExecuteQuery(string? query, List<Book> books)
             "Cac truong ho tro: id, title, author, year, genre.");
     }
 
-    var selectedBooks = books.Select(book => requestedFields.ToDictionary(
-        field => field,
-        field => field switch
-        {
-            "id" => (object)book.Id,
-            "title" => book.Title,
-            "author" => book.Author,
-            "year" => book.Year,
-            "genre" => book.Genre,
-            _ => throw new InvalidOperationException($"Truong chua duoc xu ly: {field}.")
-        },
-        StringComparer.Ordinal)).ToArray();
+    var selectedBooks = books.Select(book => ShapeBook(book, requestedFields)).ToArray();
 
     return Results.Ok(new { data = new { books = selectedBooks } });
 }
 
 static IResult QueryError(string message) =>
     Results.BadRequest(new { data = (object?)null, errors = new[] { message } });
+
+static Dictionary<string, object?> ShapeBook(Book book, IReadOnlyList<string> fields)
+{
+    var shaped = new Dictionary<string, object?>(StringComparer.Ordinal);
+    foreach (var field in fields)
+    {
+        shaped[field] = field switch
+        {
+            "id" => book.Id,
+            "title" => book.Title,
+            "author" => book.Author,
+            "year" => book.Year,
+            "genre" => book.Genre,
+            _ => throw new InvalidOperationException($"Truong chua duoc xu ly: {field}.")
+        };
+    }
+
+    return shaped;
+}
 
 static List<string> ParseBookFields(string query)
 {
