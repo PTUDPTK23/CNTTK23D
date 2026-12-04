@@ -14,6 +14,8 @@
 //
 // Tên trường trong truy vấn viết camelCase (title), thuộc tính C# viết PascalCase (Title).
 
+using System.Text.RegularExpressions;
+
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 
@@ -37,11 +39,40 @@ app.MapGet("/", () => Results.Ok(new
 // ASP.NET Core tự đọc thân JSON { "query": "..." } thành record GraphqlRequest (model binding).
 app.MapPost("/graphql", (GraphqlRequest request) =>
 {
-    // Tạm thời: chưa có ExecuteQuery nên trả lại chính yêu cầu nhận được
-    return Results.Ok(request);
+    // Tạm thời: chưa có ExecuteQuery nên trả danh sách trường đọc được để kiểm tra Regex
+    return Results.Ok(new { fields = ParseBookFields(request.Query ?? "") });
 });
 
 app.Run();
+
+// Bước 4 – đọc danh sách trường được hỏi trong "books { ... }"
+// Ví dụ: "query { books { id title } }" -> ["id", "title"]
+// Bản học tập: không hiểu truy vấn lồng, argument, alias.
+static List<string> ParseBookFields(string query)
+{
+    // Gộp mọi khoảng trắng (xuống dòng, tab...) thành một dấu cách
+    var normalized = Regex.Replace(query, @"\s+", " ");
+
+    // books        : chữ "books"
+    // \s*\{        : có thể có khoảng trắng, rồi dấu { (phải thoát)
+    // (?<fields>…) : nhóm đặt tên "fields"
+    // [A-Za-z\s]+? : chữ cái và khoảng trắng, ít nhất 1 ký tự (lười)
+    // \s*\}        : dấu } đóng
+    var match = Regex.Match(
+        normalized,
+        @"books\s*\{\s*(?<fields>[A-Za-z\s]+?)\s*\}",
+        RegexOptions.IgnoreCase);
+
+    if (!match.Success)
+    {
+        return [];
+    }
+
+    return match.Groups["fields"].Value
+        .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        .Distinct(StringComparer.Ordinal)
+        .ToList();
+}
 
 // Kiểu dữ liệu C# – cài đặt của type Book trong lược đồ
 record Book(int Id, string Title, string Author, int Year, string Genre);
