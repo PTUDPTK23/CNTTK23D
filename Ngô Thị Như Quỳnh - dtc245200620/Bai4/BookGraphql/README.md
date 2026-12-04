@@ -19,17 +19,17 @@ API cổng 5200, 5 sách mẫu, máy khách console dùng HttpClient. Xem [READM
 
 Đã kiểm tra danh sách rút gọn có đúng 2 khóa mỗi cuốn; danh sách đầy đủ có đúng 5 khóa; trường `price` trả HTTP 400. Máy khách trả exit code 0 khi chạy đủ 3 ca dự kiến. Khi tắt API, máy khách in lỗi mạng và trả exit code 1, không có exception chưa xử lý.
 
-Xem [toàn bộ log chạy](../MinhChung/BookGraphql-client.txt), [log khi API tắt](../MinhChung/BookGraphql-offline-client.txt) và [kết quả kiểm thử](../MinhChung/KetQuaKiemThu.md).
+Ảnh kết quả và hướng dẫn chạy có trong [README chung](../README.md).
 
 ## Ảnh chụp terminal
 
-Ảnh chụp cửa sổ gửi HTTP thực tế đến API bằng script `HienThiMinhChung.ps1`; các ca tương ứng cũng đã chạy bằng client C# trong log phía trên.
+Ảnh chụp terminal gửi trực tiếp các truy vấn HTTP đến API đang chạy. Client C# cũng đã được chạy với cùng ba ca.
 
-![BookGraphql - ba truy vấn HTTP thực tế](../MinhChung/AnhChay/BookGraphql-terminal.png)
+![BookGraphql - ba truy vấn HTTP thực tế](../images/bookgraphql.png)
 
 ## Bảng phá thử
 
-Dự đoán được khai báo trong script trước khi gửi yêu cầu. Các kết quả sau đã được chạy thật.
+Dự đoán được ghi trước khi gửi yêu cầu. Các kết quả sau đã được chạy thật.
 
 | Thao tác | Dự đoán | Kết quả thật | Giải thích |
 |---|---|---|---|
@@ -59,4 +59,4 @@ mutation {
 }
 ```
 
-[PDF hai trang để in và chép tay](../output/pdf/PI4.2-Mau-chep-tay.pdf) có đáp án A/B/C và một phiếu trống có dòng kẻ. In trang 2 rồi tự chép bằng tay, điền họ tên/MSSV. Bản PDF không thay thế thao tác viết tay. Các ví dụ không được tính là đã chạy trên API Regex.
+Chép ba truy vấn trên bằng tay và điền họ tên/MSSV theo yêu cầu PI 4.2. Các truy vấn viết cho lược đồ mở rộng, không được tính là đã chạy trên API Regex cơ bản.

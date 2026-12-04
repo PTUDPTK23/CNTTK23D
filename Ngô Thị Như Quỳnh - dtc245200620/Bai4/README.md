@@ -1,82 +1,118 @@
 # Bài 4 - REST và GraphQL
 
-Bài thực hành .NET 10 gồm **BookGraphql** và **EduSubmit**. Chỉ dùng thư viện có sẵn của .NET; không cần cài gói NuGet ngoài. Bài được lưu trên máy, **chưa push và chưa tạo PR**, theo yêu cầu của người dùng.
+Họ và tên: **Ngô Thị Như Quỳnh**. MSSV: **dtc245200620**.
+
+Bài gồm `BookGraphql` là phần thực hành sách và `EduSubmit` là phần áp dụng GraphQL cho bài tập/lượt nộp. Sử dụng .NET 10 SDK, không cần gói NuGet ngoài.
 
 ## Cấu trúc
 
 ```text
-Bài 4/
-├── BookGraphql/             # API cổng 5200, console client, requests.http, PI 4.2
-├── EduSubmit/               # GraphqlSubmissionSystem, API cổng 5000, console client
-│   └── LoiGiai/             # BT2: parser đệ quy cho truy vấn lồng, cổng 5300
-├── Shared/                 # Máy khách HTTP dùng chung, JsonElement + xử lý errors
-├── MinhChung/              # Build, log máy khách, kết quả HTTP và phép đo byte
-├── scripts/                # Kiểm thử tích hợp và hiển thị minh chứng HTTP
-├── output/pdf/             # Mẫu PI 4.2 hai trang để in và chép tay
-├── KiemTra.ps1             # Restore, build và chạy kiểm thử tự động
-├── Directory.Build.props   # .NET 10, nullable, cảnh báo được coi là lỗi
-└── NuGet.Config            # Không cần nguồn NuGet bên ngoài
+Bai4/
+├── BookGraphql/             # API, client, SDL, requests.http, PI 4.2
+├── EduSubmit/               # API, client, SDL, requests.http, BT1–BT4
+├── images/                  # Ảnh kết quả chạy
+├── Shared/                  # Mã HttpClient dùng chung
+├── Directory.Build.props    # Cấu hình .NET 10 cho các project
+├── NuGet.Config
+├── .gitignore
+└── README.md
 ```
 
-**Giữ nguyên toàn bộ thư mục này khi sao chép:** hai bài dùng `Directory.Build.props` và `Shared` ở thư mục gốc.
+Giữ `Shared/` và `Directory.Build.props` cùng hai thư mục bài khi sao chép để build đầy đủ.
 
-## Chạy BookGraphql
+## BookGraphql
 
-Mở terminal tại thư mục `Bài 4`. Chạy API trong terminal thứ nhất:
+### Cách chạy
+
+Từ thư mục gốc của bài:
 
 ```powershell
+dotnet build .\BookGraphql\BookGraphql.slnx
+
+# Terminal 1 - API cổng 5200
 dotnet run --project .\BookGraphql\src\BookGraphql.Api
-```
 
-Trong terminal thứ hai:
-
-```powershell
+# Terminal 2 - máy khách
 dotnet run --project .\BookGraphql\src\BookGraphql.Client -- http://localhost:5200
 ```
 
-Máy khách chạy 3 truy vấn: rút gọn (`id title`), đầy đủ 5 trường và lỗi `price`. Hai truy vấn đầu trả JSON khác hình dạng; truy vấn thứ ba in lỗi HTTP 400 và chương trình kết thúc bình thường.
+Mở `BookGraphql/requests.http` bằng REST Client để chạy 12 yêu cầu.
 
-## Chạy EduSubmit
+### Kết quả
+
+Client gửi 3 truy vấn: danh sách `id title`, danh sách đầy đủ 5 trường và truy vấn lỗi `price`. Kết quả lần lượt là HTTP 200, 200, 400. Khi API tắt, client báo lỗi mạng và kết thúc với exit code 1, không có exception chưa xử lý.
+
+Ảnh dưới đây chụp terminal gửi trực tiếp 3 truy vấn HTTP đến API đang chạy:
+
+![BookGraphql - ba truy vấn HTTP](images/bookgraphql.png)
+
+Xem [bảng phá thử và truy vấn A/B/C](BookGraphql/README.md). Nội dung PI 4.2 nằm trong [PI4.2-TruyVan.graphql](BookGraphql/PI4.2-TruyVan.graphql); yêu cầu viết tay cần chép ba truy vấn lên giấy.
+
+## EduSubmit
+
+### Cách chạy
 
 ```powershell
-# Terminal 1 - API, mặc định cổng 5000
+dotnet build .\EduSubmit\GraphqlSubmissionSystem.slnx
+
+# Terminal 1 - API cổng 5000
 dotnet run --project .\EduSubmit\src\Submission.GraphqlApi
 
 # Terminal 2 - máy khách
 dotnet run --project .\EduSubmit\src\Submission.GraphqlClient -- http://localhost:5000
 ```
 
-Máy khách chạy danh sách sinh viên, dashboard giảng viên, truy vấn lỗi `score`, rồi đo byte REST/GraphQL và 10 lần gọi cho BT3. Nếu cổng đang dùng bởi bài trước, dừng API cũ hoặc đổi cổng ở cả hai tiến trình bằng `--urls` và đối số URL cho máy khách.
+Mở `EduSubmit/requests.http` bằng REST Client để chạy 15 yêu cầu. Nếu cổng đã dùng bởi bài trước, dừng API cũ hoặc đổi cổng ở cả API và client.
 
-## Kiểm thử tự động
+### Kết quả
 
-Cần .NET 10 SDK và Python 3. Trong PowerShell:
+- Sinh viên: `id title isOpen`, đúng 3 khóa mỗi bài tập.
+- Giảng viên: `id title dueDate submissionCount`; số lượt nộp được resolver tính là 2, 1, 0.
+- Trường `score` không được hỗ trợ: HTTP 400 và `errors`; client tiếp tục đo byte.
+- BT1: truy vấn `id title maxPoints` trả maxPoints bằng 10 cho cả 3 bài.
+
+![EduSubmit - hai màn hình, lỗi và phép đo byte](images/edusubmit.png)
+
+### Bảng phá thử EduSubmit
+
+| Thao tác | Dự đoán | Kết quả thật | Giải thích |
+|---|---|---|---|
+| `{ assignments { Title } }` | 400 | 400, errors chứa Title | Tên trường phân biệt hoa thường. |
+| `{ assignments { title submissions { status } } }` | 400, sai dạng | 400 | Bản Regex chưa hỗ trợ lựa chọn lồng; BT2 chạy riêng. |
+| `{ assignment(id: 1) { title } }` | 400, sai dạng | 400 | Bản cơ bản chưa hỗ trợ argument. |
+| `{ assignments { id id title } }` | 200, id chỉ một lần | 200, mỗi bài đúng 2 khóa | Distinct bỏ trường trùng. |
+| `{ banana { id } assignments { id } }` | 200, bỏ qua banana | 200, data chỉ có assignments | Regex chỉ tìm đoạn khớp, chưa kiểm tra toàn truy vấn. |
+| POST có JSON, thiếu Content-Type | 415 | 415 | Model binding cần application/json. |
+| GET /graphql | 405 | 405 | Endpoint chỉ ánh xạ POST. |
+| Thân dùng q thay vì query | 400, query null | 400, không được rỗng | Sai tên khóa của GraphqlRequest. |
+
+### Đo byte và BT3
+
+| Phép đo | REST | GraphQL |
+|---|---:|---:|
+| Một lần cho danh sách sinh viên | 636 byte | 189 byte (`id title isOpen`) |
+| 10 lần cho BT3 | 6.360 byte | 1.460 byte (`id title`) |
+
+Danh sách GraphQL giảm **70,28%** byte thân phản hồi. Đếm byte UTF-8 nhận từ HTTP, gồm vỏ `data/errors`, không tính request/header và không tính lại từ JSON đã in đẹp. Số byte khác ví dụ slide do dữ liệu mẫu, maxPoints và việc bỏ hasErrors khỏi JSON.
+
+`Measurements.cs` warm-up trước khi đo và gọi tuần tự 10 lần mỗi loại; tổng thời gian được in khi client chạy. Thời gian loopback thay đổi, không khẳng định GraphQL luôn nhanh hơn REST.
+
+### Bài tập cuối chương
+
+| Bài | Cài đặt |
+|---|---|
+| BT1 | maxPoints có ở record, dữ liệu, SDL, supported fields và switch. |
+| BT2 | Parser đệ quy cho `assignments { submissions { studentCode status } }` trong `EduSubmit/LoiGiai`. |
+| BT3 | So sánh tổng byte và thời gian 10 lần gọi trong client. |
+| BT4 | [Lược đồ dashboard](EduSubmit/BT4-Dashboard.graphql), chỉ yêu cầu thiết kế. |
+
+Chạy BT2 riêng ở cổng 5300:
 
 ```powershell
-.\KiemTra.ps1
-# Nếu Python không nằm trong PATH:
-.\KiemTra.ps1 -Python 'C:\duong-dan\python.exe'
+dotnet run --project .\EduSubmit\LoiGiai\Submission.GraphqlApi
 ```
 
-Script build cả hai solution và BT2, mở các API bằng tiến trình riêng, gửi HTTP thật, chạy máy khách khi API bật/tắt rồi đóng các API do chính script tạo. Script không dừng dịch vụ khác; nếu cổng 5000, 5200 hoặc 5300 bị chiếm thì báo lỗi. Kết quả được ghi lại trong `MinhChung`.
-
-Lần chạy đã lưu: **41/41 ca đạt**, cả 3 mục build đều **0 warning, 0 error**. Xem [bảng kiểm thử thực tế](MinhChung/KetQuaKiemThu.md), [log build](MinhChung/build.txt), [máy khách BookGraphql](MinhChung/BookGraphql-client.txt) và [máy khách EduSubmit](MinhChung/EduSubmit-client.txt).
-
-Xem thêm [báo cáo kiểm tra toàn bộ theo đề](MinhChung/BaoCaoRaSoat.md), bao gồm lần gửi độc lập 33 ca requests.http.
-
-## Ảnh chụp kết quả chạy thật
-
-Ảnh dưới đây chụp trực tiếp cửa sổ terminal gửi 3 truy vấn đến API đang chạy bằng .NET HttpClient trong PowerShell. Nội dung JSON và HTTP status được lấy trực tiếp từ phản hồi; ảnh không dựng lại từ log. Log chạy hai chương trình C# vẫn được giữ riêng trong `MinhChung` và đã qua bộ kiểm thử tự động.
-
-![BookGraphql: hai truy vấn hợp lệ và trường price trả 400](MinhChung/AnhChay/BookGraphql-terminal.png)
-
-![EduSubmit: hai màn hình, lỗi score và số byte đo trực tiếp](MinhChung/AnhChay/EduSubmit-terminal.png)
-
-Muốn hiển thị lại, bật API tương ứng rồi chạy `./scripts/HienThiMinhChung.ps1 -Bai BookGraphql` hoặc `-Bai EduSubmit` từ thư mục gốc. Script chỉ gửi yêu cầu HTTP đến localhost, giữ kết quả hiển thị 90 giây.
-
-## PI 4.2 - bản tham khảo và phiếu viết tay
-
-[Mở PDF hai trang](output/pdf/PI4.2-Mau-chep-tay.pdf): trang 1 có đầy đủ đáp án A/B/C; trang 2 là phiếu có dòng kẻ để tự chép. In trang 2, điền họ tên/MSSV và chép ba truy vấn bằng tay. Đây là mẫu để hoàn thành thao tác viết tay, chưa phải bản viết tay của sinh viên.
+Gửi các ca trong `EduSubmit/LoiGiai/requests.http`. Bản này mở rộng lựa chọn lồng, chưa thực thi argument, variable, alias, fragment hoặc mutation.
 
 ## Thiết kế - 5 câu hỏi
 
@@ -102,30 +138,6 @@ Giữ REST cho thao tác cố định như tải tệp bài nộp, tạo tài ng
 
 Trong hệ thống thật, GraphQL cần thư viện chuẩn, kiểm soát độ sâu/độ phức tạp, phân quyền và DataLoader khi truy vấn lồng gây N+1. Bản Regex phục vụ học cơ chế; không dùng như một máy chủ GraphQL hoàn chỉnh.
 
-## Đo byte và BT3
+## Kết quả kiểm tra
 
-Kết quả lưu trong [do-byte.json](MinhChung/do-byte.json): REST **636 byte**, GraphQL danh sách `id title isOpen` **189 byte**, giảm **70,28%** phần thân phản hồi.
-
-Đếm byte UTF-8 nhận từ HTTP, gồm vỏ `data/errors`, không tính request, header, TCP/TLS và không tính lại từ JSON đã in đẹp. Số liệu khác ví dụ 596/207 của slide vì có thêm `maxPoints`, dữ liệu mô tả khác và đã bỏ trường nội bộ `hasErrors` khỏi JSON.
-
-BT3 gọi tuần tự 10 lần sau warm-up. REST nhận đủ tài nguyên: **6.360 byte**; GraphQL chọn `id title`: **1.460 byte**. Thời gian phụ thuộc runtime và máy khách đo. Thời gian đo bằng console C# có trong log máy khách; bộ kiểm thử Python có số đo khác do overhead khác nhau. Không dùng kết quả loopback để khẳng định GraphQL luôn nhanh hơn REST.
-
-## Bài tập và minh chứng
-
-| Mục | Tệp / cách kiểm tra |
-|---|---|
-| BookGraphql đủ 8 bước | Source API, client, schema, requests.http, README; lịch sử commit B1 đến B8. |
-| PI 4.2, truy vấn A/B/C | [Truy vấn](BookGraphql/PI4.2-TruyVan.graphql) và [mẫu PDF để in/chép tay](output/pdf/PI4.2-Mau-chep-tay.pdf); thao tác viết trên giấy cần sinh viên tự thực hiện. |
-| EduSubmit đủ 8 bước | Source API, `SimpleGraphqlExecutor.cs`, client và phép đo byte. |
-| BT1 maxPoints | Có ở record, dữ liệu mẫu, SDL, supported fields, switch và ca kiểm thử riêng. |
-| BT2 truy vấn lồng | `EduSubmit/LoiGiai`, parser đệ quy riêng, cổng 5300. |
-| BT3 hiệu năng 10 lần | `Measurements.cs`, log máy khách và `do-byte.json`. |
-| BT4 thiết kế dashboard | [BT4-Dashboard.graphql](EduSubmit/BT4-Dashboard.graphql). |
-| Phá thử | Bảng 4 cột trong README của từng bài; kết quả HTTP chi tiết trong `MinhChung`. |
-| requests.http | BookGraphql 12 ca, EduSubmit 15 ca, BT2 6 ca. |
-
-## Git và trạng thái nộp
-
-Các commit theo bước được lưu trong Git; `bin/`, `obj/`, `.build/` nằm trong `.gitignore` và không được đưa vào commit. Kiểm tra bằng `git log --oneline` và `git ls-files`.
-
-Thư mục tên **Bài 4** theo yêu cầu người dùng. Khi được yêu cầu nộp vào repo lớp, cần dùng đường dẫn `Bai4/BookGraphql` và `Bai4/EduSubmit` theo ảnh; có thể đổi tên thư mục gốc từ `Bài 4` thành `Bai4` ở bản dùng nộp. Tiêu đề PR theo mẫu `Bai4 - MSSV - Họ tên`. **Chưa nộp, chưa push, chưa tạo PR.**
+Các mục build thành công với 0 warning và 0 error. Đã chạy 41 ca kiểm thử API/client và gửi độc lập 33 yêu cầu trong các tệp requests.http; tất cả đạt. Bảng phá thử BookGraphql và EduSubmit đều có 8 dòng với dự đoán được ghi trước khi chạy.

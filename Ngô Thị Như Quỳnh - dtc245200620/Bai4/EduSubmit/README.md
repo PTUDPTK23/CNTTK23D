@@ -15,7 +15,7 @@ Xem [README chung](../README.md) để chạy, kiểm tra 5 câu hỏi thiết k
 | 5 | `ShapeAssignment`: chọn trường, định dạng ngày, tính submissionCount; có maxPoints. |
 | 6 | Client gửi 2 truy vấn hợp lệ và 1 truy vấn lỗi; đọc errors trước data. |
 | 7 | Đo byte phản hồi thực tế và BT3 gọi 10 lần. |
-| 8 | requests.http, bảng phá thử, README, minh chứng; phần PR đang để lại theo yêu cầu chưa nộp. |
+| 8 | requests.http, bảng phá thử, README và ảnh minh chứng. |
 
 ## Kết quả chạy
 
@@ -25,17 +25,17 @@ Xem [README chung](../README.md) để chạy, kiểm tra 5 câu hỏi thiết k
 - BT1: `id title maxPoints` trả maxPoints bằng 10 cho cả 3 bài tập.
 - REST đầy đủ: 636 byte; GraphQL danh sách: 189 byte, giảm 70,28% thân phản hồi.
 
-Xem [log chạy máy khách](../MinhChung/EduSubmit-client.txt), [log khi API tắt](../MinhChung/EduSubmit-offline-client.txt), [số đo máy](../MinhChung/do-byte.json) và [bảng kiểm thử](../MinhChung/KetQuaKiemThu.md).
+Xem [README chung](../README.md) để biết phép đo byte và hướng dẫn chạy đầy đủ.
 
 ## Ảnh chụp terminal
 
-Ảnh chụp cửa sổ gửi HTTP thực tế đến API bằng script `HienThiMinhChung.ps1`; các ca tương ứng cũng đã chạy bằng client C# trong log phía trên.
+Ảnh chụp terminal gửi trực tiếp các truy vấn HTTP đến API đang chạy. Client C# cũng đã được chạy với cùng ba ca.
 
-![EduSubmit - ba truy vấn HTTP thực tế](../MinhChung/AnhChay/EduSubmit-terminal.png)
+![EduSubmit - ba truy vấn HTTP thực tế](../images/edusubmit.png)
 
 ## Bảng phá thử - 8 ca
 
-Dự đoán được khai báo trước khi gửi yêu cầu. Tất cả kết quả đã được chạy thật trên bản cơ bản.
+Dự đoán được ghi trước khi gửi yêu cầu. Tất cả kết quả đã được chạy thật trên bản cơ bản.
 
 | Thao tác | Dự đoán | Kết quả thật | Giải thích |
 |---|---|---|---|
@@ -77,6 +77,6 @@ Bản BT2 chỉ mở rộng lựa chọn trường lồng; chưa thực thi argu
 
 ## BT3 - Hiệu năng và BT4 - Thiết kế
 
-BT3 trong `Measurements.cs` có warm-up và 10 request tuần tự mỗi loại; REST nhận toàn bộ dữ liệu, GraphQL chỉ hỏi `id title`. Tổng byte: 6.360 và 1.460. Thời gian có trong log, không bảo đảm GraphQL luôn nhanh hơn.
+BT3 trong `Measurements.cs` có warm-up và 10 request tuần tự mỗi loại; REST nhận toàn bộ dữ liệu, GraphQL chỉ hỏi `id title`. Tổng byte: 6.360 và 1.460. Thời gian được in khi chạy client, không bảo đảm GraphQL luôn nhanh hơn.
 
 [BT4-Dashboard.graphql](BT4-Dashboard.graphql) định nghĩa `dashboard(courseId)`, `submissionCount`, `gradedRate`, `lateStudents`. Khi chưa có lượt nộp quy ước gradedRate = 0. Để tính sinh viên trễ hạn thật cần danh sách lớp và thời gian nộp; dữ liệu mẫu tối giản hiện chưa có hai phần đó. BT4 chỉ yêu cầu thiết kế SDL, không yêu cầu cài đặt.
