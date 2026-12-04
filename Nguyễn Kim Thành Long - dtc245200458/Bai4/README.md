@@ -66,20 +66,22 @@
 
 ### 3.1. Trả lời 5 câu hỏi thiết kế GraphQL cho `EduSubmit`
 
-1. **Tại sao `EduSubmit` cần GraphQL khi đã có REST (`GET /api/assignments`)?**
-   - Endpoint REST `GET /api/assignments` luôn trả về toàn bộ cấu trúc của từng bài tập (bao gồm `description`, `maxPoints`, và cả mảng `submissions` chi tiết). Khi màn hình danh sách của sinh viên chỉ cần `id`, `title`, `isOpen`, REST gây **over-fetching** (dư thừa dữ liệu). Ngược lại, khi màn hình giảng viên cần số lượng bài đã nộp (`submissionCount`), REST buộc client phải tải toàn bộ mảng `submissions` về tự đếm hoặc gọi thêm endpoint phụ (**under-fetching**). GraphQL giải quyết cả hai bằng một truy vấn duy nhất lấy đúng trường cần thiết.
+1. **Màn hình cần trường nào?**
+   - **Màn hình danh sách gọn cho sinh viên:** Chỉ cần `id`, `title`, `isOpen` để hiển thị tên bài tập và trạng thái còn hạn/đã đóng. Không cần tải `description`, `maxPoints`, hay danh sách `submissions` (giúp giảm 69.42% kích thước payload so với REST).
+   - **Màn hình bảng điều khiển giảng viên:** Cần `id`, `title`, `dueDate`, `submissionCount`, `maxPoints` để theo dõi hạn nộp, số lượt bài đã nộp và thang điểm tối đa của từng bài tập.
 
-2. **Vì sao tách `SimpleGraphqlExecutor` thành lớp riêng thay vì viết thẳng trong `Program.cs`?**
-   - Tách `SimpleGraphqlExecutor` ra tệp riêng giúp tuân thủ nguyên lý đơn trách nhiệm (SRP): `Program.cs` chỉ làm nhiệm vụ cấu hình HTTP routing và khởi tạo dữ liệu, còn logic phân tích truy vấn, kiểm tra hợp lệ 4 nấc và định hình dữ liệu (`ShapeAssignment`) nằm gọn trong một lớp độc lập, dễ bảo trì và dễ viết unit test.
+2. **Kiểu và quan hệ SDL:**
+   - Lược đồ gồm hai kiểu chính: `Assignment` (chứa `id: ID!`, `title: String!`, `description: String!`, `dueDate: String!`, `isOpen: Boolean!`, `maxPoints: Int!`, `submissionCount: Int!`, và danh sách `submissions: [Submission!]!`) và `Submission` (chứa `studentCode: String!`, `status: String!`). Quan hệ là 1-nhiều giữa `Assignment` và `Submission`.
 
-3. **Vì sao dùng `StringComparer.Ordinal` cho `HashSet<string>` và `Distinct(...)`?**
-   - Tên trường trong GraphQL phân biệt chữ hoa và chữ thường (`title` khác `Title`). Dùng `StringComparer.Ordinal` đảm bảo so sánh chính xác từng ký tự theo mã Unicode, không bị ảnh hưởng bởi thiết lập ngôn ngữ/vùng miền (Culture) của hệ điều hành và đạt hiệu năng cao nhất.
+3. **Điểm vào `Query`:**
+   - Điểm vào gốc là `type Query { assignments: [Assignment!]! }`, cho phép client gửi truy vấn dạng `query { assignments { <danh sách trường> } }` tới duy nhất endpoint `POST /graphql`.
 
-4. **Vì sao `submissionCount` được tính động trong `ShapeAssignment` thay vì lưu cứng một thuộc tính trong `Assignment`?**
-   - Tính động `assignment.Submissions.Count` đảm bảo **Single Source of Truth**: khi danh sách `Submissions` có thêm lượt nộp mới, `submissionCount` luôn khớp tuyệt đối mà không lo lỗi đồng bộ dữ liệu dư thừa.
+4. **Resolver lấy dữ liệu từ đâu?**
+   - Dữ liệu gốc lấy từ danh sách `assignments` trong bộ nhớ (`Program.cs`) được truyền vào `SimpleGraphqlExecutor`. Các trường cơ bản đọc trực tiếp từ thuộc tính của `Assignment` (`dueDate` định dạng chuẩn `"yyyy-MM-dd"`), riêng `submissionCount` được resolver tính động bằng `assignment.Submissions.Count` trong `ShapeAssignment` để luôn đồng bộ với danh sách lượt nộp.
 
-5. **Mở rộng `maxPoints` (Bài tập 1) cần sửa những chỗ nào và cho thấy tính chất gì của GraphQL?**
-   - Chỉ cần: (1) thêm `int MaxPoints` vào `record Assignment`, (2) thêm `"maxPoints"` vào `SupportedFields` và (3) thêm nhánh `"maxPoints" => assignment.MaxPoints` trong `ShapeAssignment`. Các client cũ không yêu cầu `maxPoints` vẫn hoạt động bình thường mà không bị thay đổi payload — thể hiện khả năng **tiến hóa lược đồ tương thích ngược (backward-compatible schema evolution)** của GraphQL.
+5. **Xử lý lỗi và giới hạn:**
+   - `SimpleGraphqlExecutor` kiểm tra theo 4 nấc: (1) từ chối truy vấn rỗng/null → HTTP 400; (2) kiểm tra khớp mẫu `assignments { ... }` bằng Regex → HTTP 400 nếu sai cú pháp; (3) đối chiếu tên trường với `HashSet<string>(StringComparer.Ordinal)` (phân biệt hoa thường) → HTTP 400 nếu có trường lạ; (4) định hình dữ liệu bằng `ShapeAssignment` → HTTP 200.
+   - **Giới hạn bản tối giản:** Chưa hỗ trợ argument (`assignment(id: 1)`), chưa hỗ trợ truy vấn lồng nhau (`submissions { status }`), và chưa hỗ trợ `mutation`.
 
 ### 3.2. Lý do dùng `Dictionary<string, object?>` ở máy chủ và `JsonElement` ở máy khách
 
@@ -245,61 +247,44 @@ HTTP Status: 200 OK (189 bytes)
   ]
 }
 
-[2. Bang dieu khien giang vien (id, title, dueDate, submissionCount)]
-HTTP Status: 200 OK (275 bytes)
+[2. Bang dieu khien giang vien (id, title, dueDate, submissionCount, maxPoints)]
+HTTP Status: 200 OK (320 bytes)
 {
   "assignments": [
     {
       "id": 1,
       "title": "Bai tap REST API",
       "dueDate": "2026-03-15",
-      "submissionCount": 2
+      "submissionCount": 2,
+      "maxPoints": 10
     },
     {
       "id": 2,
       "title": "Bai tap SignalR",
       "dueDate": "2026-03-22",
-      "submissionCount": 1
+      "submissionCount": 1,
+      "maxPoints": 10
     },
     {
       "id": 3,
       "title": "Bai tap GraphQL",
       "dueDate": "2026-03-29",
-      "submissionCount": 0
-    }
-  ]
-}
-
-[3. Kiem thu BT1 (id, title, maxPoints)]
-HTTP Status: 200 OK (191 bytes)
-{
-  "assignments": [
-    {
-      "id": 1,
-      "title": "Bai tap REST API",
-      "maxPoints": 10
-    },
-    {
-      "id": 2,
-      "title": "Bai tap SignalR",
-      "maxPoints": 10
-    },
-    {
-      "id": 3,
-      "title": "Bai tap GraphQL",
+      "submissionCount": 0,
       "maxPoints": 15
     }
   ]
 }
 
-[4. Truy van loi (id, score)]
+[3. Truy van loi (id, score)]
 HTTP Status: 400 BadRequest (141 bytes)
 Errors: Truong khong ho tro: score. Cac truong ho tro: id, title, description, dueDate, isOpen, maxPoints, submissionCount
 
-[5. So sanh kich thuoc UTF-8: REST GET /api/assignments vs GraphQL (id, title, isOpen)]
-REST (/api/assignments):           618 bytes
-GraphQL (id, title, isOpen):       189 bytes
-Tiet kiem duoc:                    429 bytes (69.42%)
+[4. So sanh song song kich thuoc UTF-8: REST GET /api/assignments vs GraphQL (id, title, isOpen)]
+| Phuong thuc                              | Kich thuoc (bytes) |
+|------------------------------------------|--------------------|
+| REST (GET /api/assignments)              |                618 |
+| GraphQL (POST /graphql: id,title,isOpen) |                189 |
+| Tiet kiem duoc                           |        429 (69.42%) |
 ```
 
 ---
@@ -317,15 +302,15 @@ Tiet kiem duoc:                    429 bytes (69.42%)
 | 5. `POST /graphql` thiếu header `Content-Type` | HTTP 415 Unsupported Media Type | `HTTP 415 Unsupported Media Type` | Minimal API yêu cầu `application/json` để bind tham số `GraphqlRequest`. |
 | 6. Tắt server cổng 5200 rồi chạy `BookGraphql.Client` | Client bắt ngoại lệ `HttpRequestException` | `Loi ket noi (HttpRequestException): No connection could be made because the target machine actively refused it. (localhost:5200)` | Không có tiến trình lắng nghe tại `localhost:5200` nên kết nối TCP bị từ chối. |
 
-### 6.2. Bảng 8 ca phá thử của `EduSubmit`
+### 6.2. Bảng 8 ca phá thử của `EduSubmit` (Chạy thật bằng `curl.exe`)
 
-| Thao tác | Dự đoán | Kết quả thật đã chạy | Giải thích |
+| Thao tác | Dự đoán trước khi chạy | Kết quả chạy thật | Giải thích |
 |---|---|---|---|
-| 1. `POST /graphql` với `query { assignments { Title } }` | HTTP 400 báo trường `Title` không hỗ trợ | `HTTP 400: {"data":null,"errors":["Truong khong ho tro: Title. Cac truong ho tro: id, title, description, dueDate, isOpen, maxPoints, submissionCount"]}` | `SupportedFields` dùng `StringComparer.Ordinal` nên phân biệt hoa thường. |
-| 2. `POST /graphql` với truy vấn lồng `query { assignments { id submissions { status } } }` | HTTP 400 báo sai cú pháp | `HTTP 400: {"data":null,"errors":["Truy van can co dang: query { assignments { id title } }."]}` | `SimpleGraphqlExecutor` chỉ hỗ trợ danh sách trường phẳng trong `assignments { ... }`, chưa hỗ trợ object lồng nhau. |
-| 3. `POST /graphql` với `query { assignment(id: 1) { title } }` | HTTP 400 báo sai cú pháp | `HTTP 400: {"data":null,"errors":["Truy van can co dang: query { assignments { id title } }."]}` | Regex không khớp `assignment(id: 1)` vì chỉ hỗ trợ trường gốc `assignments`. |
-| 4. `POST /graphql` với trùng trường `query { assignments { id id title } }` | HTTP 200 OK và tự loại bỏ trường trùng | `HTTP 200: {"data":{"assignments":[{"id":1,"title":"Bai tap REST API"},{"id":2,"title":"Bai tap SignalR"},{"id":3,"title":"Bai tap GraphQL"}]},"errors":null}` | `Distinct(StringComparer.Ordinal)` tự động khử trùng lặp tên trường trước khi shape dữ liệu. |
-| 5. `POST /graphql` với chuỗi vô nghĩa `{"query": "banana"}` | HTTP 400 báo sai cú pháp | `HTTP 400: {"data":null,"errors":["Truy van can co dang: query { assignments { id title } }."]}` | Không khớp mẫu Regex ở nấc 2 nên bị từ chối với lỗi cú pháp. |
-| 6. `POST /graphql` thiếu header `Content-Type` | HTTP 415 Unsupported Media Type | `HTTP 415 Unsupported Media Type` | Minimal API từ chối request body không khai báo `Content-Type: application/json`. |
-| 7. `GET /graphql?query=...` | HTTP 405 Method Not Allowed | `HTTP 405 Method Not Allowed` | `/graphql` chỉ hỗ trợ phương thức `POST`. |
-| 8. `POST /graphql` với thân JSON sai khóa `{"q": "query { assignments { id title } }"}` | HTTP 400 báo truy vấn không được rỗng | `HTTP 400: {"data":null,"errors":["Truy van GraphQL khong duoc rong."]}` | `GraphqlRequest.Query` nhận giá trị `null` do không có khóa `query`, kích hoạt kiểm tra nấc 1. |
+| 1. `POST /graphql` với `{ assignments { Title } }` | HTTP 400 báo trường `Title` không hỗ trợ | `HTTP 400`: `{"data":null,"errors":["Truong khong ho tro: Title. Cac truong ho tro: id, title, description, dueDate, isOpen, maxPoints, submissionCount"]}` | `SupportedFields` dùng `StringComparer.Ordinal` nên phân biệt hoa thường giữa `Title` và `title`. |
+| 2. `POST /graphql` với `{ assignments { title submissions { status } } }` | HTTP 400 báo sai cú pháp | `HTTP 400`: `{"data":null,"errors":["Truy van can co dang: query { assignments { id title } }."]}` | Bản tối giản chỉ hỗ trợ danh sách trường phẳng trong `assignments { ... }`, chưa hỗ trợ truy vấn lồng. |
+| 3. `POST /graphql` với `{ assignment(id: 1) { title } }` | HTTP 400 báo sai cú pháp | `HTTP 400`: `{"data":null,"errors":["Truy van can co dang: query { assignments { id title } }."]}` | Regex không khớp `assignment(id: 1)` vì chưa hỗ trợ argument và chỉ nhận gốc `assignments`. |
+| 4. `POST /graphql` với `{ assignments { id id title } }` | HTTP 200 OK, `id` chỉ xuất hiện 1 lần | `HTTP 200`: `{"data":{"assignments":[{"id":1,"title":"Bai tap REST API"},{"id":2,"title":"Bai tap SignalR"},{"id":3,"title":"Bai tap GraphQL"}]},"errors":null}` | `Distinct(StringComparer.Ordinal)` tự động loại bỏ tên trường trùng lặp trước khi gọi `ShapeAssignment`. |
+| 5. `POST /graphql` với `query { banana { id } assignments { id } }` | HTTP 200 OK, bỏ qua `banana` | `HTTP 200`: `{"data":{"assignments":[{"id":1},{"id":2},{"id":3}]},"errors":null}` | Regex tìm kiếm `assignments { ... }` trong chuỗi đã chuẩn hóa nên bỏ qua khối `banana { id }` đứng trước. |
+| 6. `POST /graphql` thiếu header `Content-Type` | HTTP 415 Unsupported Media Type | `HTTP 415` (body rỗng) | Minimal API từ chối request body không khai báo `Content-Type: application/json`. |
+| 7. `GET /graphql?query=...` | HTTP 405 Method Not Allowed | `HTTP 405` (body rỗng) | Endpoint `/graphql` chỉ ánh xạ `MapPost`, không ánh xạ `MapGet`. |
+| 8. `POST /graphql` với thân JSON sai khóa `{"q": "{ assignments { id title } }"}` | HTTP 400 báo truy vấn không được rỗng | `HTTP 400`: `{"data":null,"errors":["Truy van GraphQL khong duoc rong."]}` | `GraphqlRequest.Query` bị `null` do không có khóa `query`, kích hoạt kiểm tra nấc 1. |

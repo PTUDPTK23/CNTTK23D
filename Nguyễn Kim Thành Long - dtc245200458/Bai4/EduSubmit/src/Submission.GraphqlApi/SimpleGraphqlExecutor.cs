@@ -63,7 +63,7 @@ public sealed class SimpleGraphqlExecutor
         var normalized = Regex.Replace(query, @"\s+", " ").Trim();
         var match = Regex.Match(
             normalized,
-            @"^(?:query\s*\{\s*)?assignments\s*\{\s*(?<fields>[A-Za-z\s]+?)\s*\}(?:\s*\})?$",
+            @"assignments\s*\{\s*(?<fields>[A-Za-z\s]+?)\s*\}",
             RegexOptions.CultureInvariant);
 
         if (!match.Success)

@@ -1,4 +1,4 @@
-﻿using System.Net.Http.Json;
+using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 
@@ -25,15 +25,6 @@ var lecturerDashboardQuery = """
         title
         dueDate
         submissionCount
-      }
-    }
-    """;
-
-var bt1MaxPointsQuery = """
-    query {
-      assignments {
-        id
-        title
         maxPoints
       }
     }
@@ -48,26 +39,32 @@ var errorQuery = """
     }
     """;
 
-var graphqlListBytes = await SendQueryAsync(http, "1. Danh sach gon cho sinh vien (id, title, isOpen)", studentListQuery);
-await SendQueryAsync(http, "2. Bang dieu khien giang vien (id, title, dueDate, submissionCount)", lecturerDashboardQuery);
-await SendQueryAsync(http, "3. Kiem thu BT1 (id, title, maxPoints)", bt1MaxPointsQuery);
-await SendQueryAsync(http, "4. Truy van loi (id, score)", errorQuery);
+await SendQueryAsync(http, "1. Danh sach gon cho sinh vien (id, title, isOpen)", studentListQuery);
+await SendQueryAsync(http, "2. Bang dieu khien giang vien (id, title, dueDate, submissionCount, maxPoints)", lecturerDashboardQuery);
+await SendQueryAsync(http, "3. Truy van loi (id, score)", errorQuery);
 
-Console.WriteLine("\n[5. So sanh kich thuoc UTF-8: REST GET /api/assignments vs GraphQL (id, title, isOpen)]");
-var restResponse = await http.GetAsync("/api/assignments");
-var restRaw = await restResponse.Content.ReadAsStringAsync();
+Console.WriteLine("\n[4. So sanh song song kich thuoc UTF-8: REST GET /api/assignments vs GraphQL (id, title, isOpen)]");
+var restTask = http.GetAsync("/api/assignments");
+var gqlTask = http.PostAsJsonAsync("/graphql", new { query = studentListQuery });
+await Task.WhenAll(restTask, gqlTask);
+
+var restRaw = await restTask.Result.Content.ReadAsStringAsync();
+var gqlRaw = await gqlTask.Result.Content.ReadAsStringAsync();
 var restBytes = Encoding.UTF8.GetByteCount(restRaw);
+var gqlBytes = Encoding.UTF8.GetByteCount(gqlRaw);
 
-if (graphqlListBytes > 0 && restBytes > 0)
+if (restBytes > 0 && gqlBytes > 0)
 {
-    var savedBytes = restBytes - graphqlListBytes;
+    var savedBytes = restBytes - gqlBytes;
     var reductionPercent = (double)savedBytes / restBytes * 100.0;
-    Console.WriteLine($"REST (/api/assignments):           {restBytes} bytes");
-    Console.WriteLine($"GraphQL (id, title, isOpen):       {graphqlListBytes} bytes");
-    Console.WriteLine($"Tiet kiem duoc:                    {savedBytes} bytes ({reductionPercent:F2}%)");
+    Console.WriteLine($"| Phuong thuc                              | Kich thuoc (bytes) |");
+    Console.WriteLine($"|------------------------------------------|--------------------|");
+    Console.WriteLine($"| REST (GET /api/assignments)              | {restBytes,18} |");
+    Console.WriteLine($"| GraphQL (POST /graphql: id,title,isOpen) | {gqlBytes,18} |");
+    Console.WriteLine($"| Tiet kiem duoc                           | {savedBytes,10} ({reductionPercent:F2}%) |");
 }
 
-static async Task<int> SendQueryAsync(HttpClient http, string label, string query)
+static async Task SendQueryAsync(HttpClient http, string label, string query)
 {
     Console.WriteLine($"\n[{label}]");
     try
@@ -93,7 +90,7 @@ static async Task<int> SendQueryAsync(HttpClient http, string label, string quer
                 Console.WriteLine($"Raw error body: {rawJson}");
             }
 
-            return 0;
+            return;
         }
 
         var result = JsonSerializer.Deserialize<GraphqlClientResponse>(
@@ -107,13 +104,10 @@ static async Task<int> SendQueryAsync(HttpClient http, string label, string quer
                 new JsonSerializerOptions { WriteIndented = true });
             Console.WriteLine(pretty);
         }
-
-        return byteCount;
     }
     catch (HttpRequestException ex)
     {
         Console.WriteLine($"Loi ket noi (HttpRequestException): {ex.Message}");
-        return 0;
     }
 }
 
