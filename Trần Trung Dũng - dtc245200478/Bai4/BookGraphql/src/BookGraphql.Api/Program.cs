@@ -21,9 +21,7 @@ app.MapGet("/", () => Results.Ok(new
 
 app.MapPost("/graphql", (GraphqlRequest request) =>
 {
-    var response = GraphqlResponse.FromError(
-        "Truy van can co dang: query { books { id title } }.");
-
+    var response = ExecuteQuery(request.Query, books);
     return response.HasErrors
         ? (IResult)Results.BadRequest(response)
         : Results.Ok(response);
@@ -48,6 +46,41 @@ static List<string> ParseBookFields(string query)
         .Split(" ", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
         .Distinct(StringComparer.Ordinal)
         .ToList();
+}
+
+static GraphqlResponse ExecuteQuery(string? query, IReadOnlyList<Book> books)
+{
+    if (string.IsNullOrWhiteSpace(query))
+    {
+        return GraphqlResponse.FromError("Truy van GraphQL khong duoc rong.");
+    }
+
+    var requestedFields = ParseBookFields(query);
+    if (requestedFields.Count == 0)
+    {
+        return GraphqlResponse.FromError(
+            "Truy van can co dang: query { books { id title } }.");
+    }
+
+    var supportedFields = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "id", "title", "author", "year", "genre"
+    };
+    var unsupportedFields = requestedFields
+        .Where(field => !supportedFields.Contains(field))
+        .ToArray();
+
+    if (unsupportedFields.Length > 0)
+    {
+        return GraphqlResponse.FromError(
+            $"Truong khong ho tro: {string.Join(", ", unsupportedFields)}. " +
+            "Cac truong ho tro: id, title, author, year, genre.");
+    }
+
+    return GraphqlResponse.FromData(new Dictionary<string, object?>
+    {
+        ["books"] = books
+    });
 }
 
 sealed record Book(int Id, string Title, string Author, int Year, string Genre);
