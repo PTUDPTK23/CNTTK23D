@@ -91,7 +91,7 @@ Kết quả lưu trong [do-byte.json](MinhChung/do-byte.json): REST **636 byte**
 
 Đếm byte UTF-8 nhận từ HTTP, gồm vỏ `data/errors`, không tính request, header, TCP/TLS và không tính lại từ JSON đã in đẹp. Số liệu khác ví dụ 596/207 của slide vì có thêm `maxPoints`, dữ liệu mô tả khác và đã bỏ trường nội bộ `hasErrors` khỏi JSON.
 
-BT3 gọi tuần tự 10 lần sau warm-up. REST nhận đủ tài nguyên: **6.360 byte**; GraphQL chọn `id title`: **1.460 byte**. Thời gian phụ thuộc runtime và máy khách đo. Lần đo bằng console C# trong log có REST 5,468 ms và GraphQL 4,681 ms; bộ kiểm thử Python có số đo khác do overhead khác nhau. Không dùng kết quả loopback để khẳng định GraphQL luôn nhanh hơn REST.
+BT3 gọi tuần tự 10 lần sau warm-up. REST nhận đủ tài nguyên: **6.360 byte**; GraphQL chọn `id title`: **1.460 byte**. Thời gian phụ thuộc runtime và máy khách đo. Thời gian đo bằng console C# có trong log máy khách; bộ kiểm thử Python có số đo khác do overhead khác nhau. Không dùng kết quả loopback để khẳng định GraphQL luôn nhanh hơn REST.
 
 ## Bài tập và minh chứng
 
