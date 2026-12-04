@@ -114,16 +114,16 @@ Cột **Dự đoán** ghi trước khi chạy; cột **Kết quả thật** lấ
 
 | # | Thao tác | Dự đoán | Kết quả thật | Khớp? | Giải thích |
 |---|---|---|---|---|---|
-| 1 | `{ assignments { Title } }` | | 400 `Truong khong ho tro: Title.` | | `StringComparer.Ordinal`: phân biệt hoa thường |
-| 2 | `{ assignments { title submissions { status } } }` | | 400 `Truy van can co dang…` | | Regex `[A-Za-z\s]+?` không chứa `{`, chưa hỗ trợ truy vấn lồng (BT2) |
-| 3 | `{ assignment(id: 1) { title } }` | | 400 `Truy van can co dang…` | | Chưa hỗ trợ argument; Regex chỉ tìm `assignments` |
-| 4 | `{ assignments { id id title } }` | | 200, `id` chỉ một lần | | `Distinct` bỏ trường trùng |
-| 5 | `query { banana { id } assignments { id } }` | | 200, bỏ qua `banana` | | Regex chỉ tìm `assignments`, không kiểm tra trường gốc: lý do dùng thư viện thật |
-| 6 | POST thiếu `Content-Type` | | 415 Unsupported Media Type | | Model binding cần `application/json` (như Bài 2) |
-| 7 | `GET /graphql?query=…` | | 405 Method Not Allowed, `Allow: POST` | | Chỉ ánh xạ `MapPost` |
-| 8 | Thân `{ "q": "…" }` | | 400 `Truy van GraphQL khong duoc rong.` | | Sai tên khóa → `Query = null` → nấc 1 |
-| 9 | `{ "query": "" }` | | 400 `…khong duoc rong.` | | Nấc 1 của `Execute` |
-| 10 | `{ assignments { id score } }` | | 400 `Truong khong ho tro: score.` | | Nấc 3: `.Except` tìm trường ngoài lược đồ |
+| 1 | `{ assignments { Title } }` | 200, trả `title` | 400 `Truong khong ho tro: Title.` | Không | `StringComparer.Ordinal`: phân biệt hoa thường |
+| 2 | `{ assignments { title submissions { status } } }` | 200, trả kèm `submissions` | 400 `Truy van can co dang…` | Không | Regex `[A-Za-z\s]+?` không chứa `{`, chưa hỗ trợ truy vấn lồng (BT2) |
+| 3 | `{ assignment(id: 1) { title } }` | 400 | 400 `Truy van can co dang…` | Có | Chưa hỗ trợ argument; Regex chỉ tìm `assignments` |
+| 4 | `{ assignments { id id title } }` | 200, `id` xuất hiện 2 lần | 200, `id` chỉ một lần | Không | `Distinct` bỏ trường trùng |
+| 5 | `query { banana { id } assignments { id } }` | 400, báo trường gốc `banana` lạ | 200, bỏ qua `banana` | Không | Regex chỉ tìm `assignments`, không kiểm tra trường gốc: lý do dùng thư viện thật |
+| 6 | POST thiếu `Content-Type` | 415 | 415 Unsupported Media Type | Có | Model binding cần `application/json` (như Bài 2) |
+| 7 | `GET /graphql?query=…` | 404 Not Found | 405 Method Not Allowed, `Allow: POST` | Không | Chỉ ánh xạ `MapPost` |
+| 8 | Thân `{ "q": "…" }` | 400 `khong duoc rong` | 400 `Truy van GraphQL khong duoc rong.` | Có | Sai tên khóa → `Query = null` → nấc 1 |
+| 9 | `{ "query": "" }` | 400 | 400 `…khong duoc rong.` | Có | Nấc 1 của `Execute` |
+| 10 | `{ assignments { id score } }` | 400 `Truong khong ho tro: score` | 400 `Truong khong ho tro: score.` | Có | Nấc 3: `.Except` tìm trường ngoài lược đồ |
 
 ## REST hay GraphQL cho EduSubmit?
 
