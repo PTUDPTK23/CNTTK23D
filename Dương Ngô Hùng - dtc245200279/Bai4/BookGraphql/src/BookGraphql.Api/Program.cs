@@ -11,9 +11,14 @@ var books = new List<Book>
     new(5, "Learning GraphQL", "Eve Porcello", 2018, "Web")
 };
 
-app.MapGet("/", () => Results.Ok(new { service = "BookGraphqlApi", books = books.Count }));
+app.MapGet("/", () => Results.Ok(new { service = "BookGraphqlApi", graphqlEndpoint = "/graphql" }));
+
+// Chi mot URL cho moi truy van; tam tra lai chinh yeu cau de kiem tra model binding.
+app.MapPost("/graphql", (GraphqlRequest request) => Results.Ok(request));
 
 app.Run();
+
+record GraphqlRequest(string? Query);
 
 // Luoc do SDL (hop dong):
 // type Book  { id: ID!  title: String!  author: String!  year: Int  genre: String }
