@@ -34,5 +34,21 @@ static GraphqlResponse ExecuteQuery(string? query, List<Book> books)
     var unsupported = fields.Where(f => !supported.Contains(f)).ToArray();
     if (unsupported.Length > 0)
         return GraphqlResponse.FromError($"Truong khong ho tro: {string.Join(", ", unsupported)}. Cac truong ho tro: id, title, author, year, genre.");
-    return GraphqlResponse.FromData(new() { ["books"] = Array.Empty<object>() });
+    return GraphqlResponse.FromData(new() { ["books"] = books.Select(b => ShapeBook(b, fields)).ToArray() });
+}
+
+static Dictionary<string, object?> ShapeBook(Book book, IReadOnlyList<string> fields)
+{
+    var shaped = new Dictionary<string, object?>();
+    foreach (var field in fields)
+        shaped[field] = field switch
+        {
+            "id" => book.Id,
+            "title" => book.Title,
+            "author" => book.Author,
+            "year" => book.Year,
+            "genre" => book.Genre,
+            _ => throw new InvalidOperationException("Truong chua duoc kiem tra.")
+        };
+    return shaped;
 }
