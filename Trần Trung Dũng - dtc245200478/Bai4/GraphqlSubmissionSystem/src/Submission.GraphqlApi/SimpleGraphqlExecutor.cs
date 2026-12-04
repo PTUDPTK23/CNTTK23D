@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 
 public sealed class SimpleGraphqlExecutor
@@ -38,9 +39,13 @@ public sealed class SimpleGraphqlExecutor
                 $"Cac truong ho tro: {string.Join(", ", SupportedAssignmentFields)}.");
         }
 
+        var shapedAssignments = _assignments
+            .Select(assignment => ShapeAssignment(assignment, requestedFields))
+            .ToArray();
+
         return GraphqlResponse.FromData(new Dictionary<string, object?>
         {
-            ["assignments"] = _assignments
+            ["assignments"] = shapedAssignments
         });
     }
 
@@ -61,5 +66,29 @@ public sealed class SimpleGraphqlExecutor
             .Split(" ", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Distinct(StringComparer.Ordinal)
             .ToList();
+    }
+
+    private static Dictionary<string, object?> ShapeAssignment(
+        Assignment assignment,
+        IReadOnlyList<string> requestedFields)
+    {
+        var shaped = new Dictionary<string, object?>();
+
+        foreach (var field in requestedFields)
+        {
+            shaped[field] = field switch
+            {
+                "id" => assignment.Id,
+                "title" => assignment.Title,
+                "description" => assignment.Description,
+                "dueDate" => assignment.DueDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                "isOpen" => assignment.IsOpen,
+                "submissionCount" => assignment.Submissions.Count,
+                "maxPoints" => assignment.MaxPoints,
+                _ => null
+            };
+        }
+
+        return shaped;
     }
 }
