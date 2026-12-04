@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/BookGraphql.Server/BookGraphql.Server.csproj" />
+    <Project Path="src/BookGraphql.Client/BookGraphql.Client.csproj" />
+  </Folder>
+</Solution>
+
