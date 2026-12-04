@@ -27,9 +27,24 @@ var books = new List<Book>
     new(5, "Distributed Systems", "Maarten van Steen", 2017, "Architecture")
 };
 
-app.MapGet("/", () => $"BookGraphqlApi – {books.Count} cuon sach trong bo nho");
+app.MapGet("/", () => Results.Ok(new
+{
+    service = "BookGraphqlApi",
+    graphqlEndpoint = "/graphql"
+}));
+
+// Một điểm cuối duy nhất cho mọi truy vấn (so với Bài 2: không có /api/books, /api/books/{id}...)
+// ASP.NET Core tự đọc thân JSON { "query": "..." } thành record GraphqlRequest (model binding).
+app.MapPost("/graphql", (GraphqlRequest request) =>
+{
+    // Tạm thời: chưa có ExecuteQuery nên trả lại chính yêu cầu nhận được
+    return Results.Ok(request);
+});
 
 app.Run();
 
 // Kiểu dữ liệu C# – cài đặt của type Book trong lược đồ
 record Book(int Id, string Title, string Author, int Year, string Genre);
+
+// Hợp đồng thân yêu cầu: khóa "query" khớp thuộc tính Query (không phân biệt hoa thường)
+record GraphqlRequest(string? Query);
