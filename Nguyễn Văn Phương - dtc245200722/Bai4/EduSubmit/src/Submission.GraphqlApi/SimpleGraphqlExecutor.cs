@@ -41,8 +41,34 @@ sealed class SimpleGraphqlExecutor
                 $"Cac truong ho tro: {string.Join(", ", SupportedAssignmentFields)}.");
         }
 
-        // Tam thoi: buoc 5 se goi resolver ShapeAssignment
-        return GraphqlResponse.FromData(new() { ["assignments"] = Array.Empty<object>() });
+        // Thuc thi: goi resolver cho tung bai tap
+        var shaped = _assignments
+            .Select(a => ShapeAssignment(a, requestedFields))
+            .ToArray();
+        return GraphqlResponse.FromData(new() { ["assignments"] = shaped });
+    }
+
+    // Bo phan giai: chi giu lai khoa duoc hoi
+    private static Dictionary<string, object?> ShapeAssignment(
+        Assignment assignment, IReadOnlyList<string> requestedFields)
+    {
+        var shaped = new Dictionary<string, object?>();
+        foreach (var field in requestedFields)
+        {
+            shaped[field] = field switch
+            {
+                "id" => assignment.Id,
+                "title" => assignment.Title,
+                "description" => assignment.Description,
+                // Truong dinh dang: DateOnly -> chuoi yyyy-MM-dd (kieu String trong luoc do)
+                "dueDate" => assignment.DueDate.ToString("yyyy-MM-dd"),
+                "isOpen" => assignment.IsOpen,
+                // Truong tinh ra: dem danh sach luot nop, khong luu san
+                "submissionCount" => assignment.Submissions.Count,
+                _ => null
+            };
+        }
+        return shaped;
     }
 
     // Doc danh sach truong trong "assignments { ... }" (giong ParseBookFields)
