@@ -11,6 +11,8 @@
 //   books: [Book!]!
 // }
 
+using System.Text.RegularExpressions;
+
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 
@@ -35,6 +37,26 @@ app.MapPost("/graphql", (GraphqlRequest request) =>
 });
 
 app.Run();
+
+// Buoc 4: doc danh sach truong trong "books { ... }" bang Regex
+// Vi du: "query { books { id title } }" -> ["id", "title"]
+static List<string> ParseBookFields(string query)
+{
+    // Gom moi khoang trang/xuong dong thanh 1 dau cach
+    var normalized = Regex.Replace(query, @"\s+", " ");
+    // books, khoang trang tuy y, {, nhom "fields" gom chu cai va khoang trang, }
+    var match = Regex.Match(normalized,
+        @"books\s*\{\s*(?<fields>[A-Za-z\s]+?)\s*\}",
+        RegexOptions.IgnoreCase);
+    if (!match.Success)
+    {
+        return [];
+    }
+    return match.Groups["fields"].Value
+        .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        .Distinct(StringComparer.Ordinal)
+        .ToList();
+}
 
 // Than yeu cau GraphQL: khoa "query" khop thuoc tinh Query
 record GraphqlRequest(string? Query);
