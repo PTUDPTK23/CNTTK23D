@@ -1,3 +1,0 @@
-type Assignment { id: ID! title: String! dueDate: String! submissionCount: Int! gradedRate: Float! lateStudents: [Student!]! }
-type Student { code: String! fullName: String! }
-type Query { dashboard(courseId: ID!): [Assignment!]! }
