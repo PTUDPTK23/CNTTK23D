@@ -1,0 +1,1 @@
+{"query":"query { assignments { id title dueDate submissionCount } }"}
