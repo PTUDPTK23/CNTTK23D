@@ -26,7 +26,19 @@ var assignments = new List<Assignment>
         Submissions: [])
 };
 
-app.MapGet("/", () => "Hello World!");
+var executor = new SimpleGraphqlExecutor(assignments);
+
+app.MapGet("/", () => Results.Ok(new
+{
+    service = "SubmissionGraphqlApi",
+    graphqlEndpoint = "/graphql"
+}));
+
+app.MapPost("/graphql", (GraphqlRequest request) =>
+{
+    var response = executor.Execute(request.Query);
+    return response.HasErrors ? Results.BadRequest(response) : Results.Ok(response);
+});
 
 app.Run();
 
@@ -39,3 +51,4 @@ internal sealed record Assignment(
     List<Submission> Submissions);
 
 internal sealed record Submission(string StudentCode, string Status);
+internal sealed record GraphqlRequest(string? Query);
