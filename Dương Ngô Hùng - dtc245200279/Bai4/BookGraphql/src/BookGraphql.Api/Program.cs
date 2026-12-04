@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 
@@ -13,10 +15,24 @@ var books = new List<Book>
 
 app.MapGet("/", () => Results.Ok(new { service = "BookGraphqlApi", graphqlEndpoint = "/graphql" }));
 
-// Chi mot URL cho moi truy van; tam tra lai chinh yeu cau de kiem tra model binding.
-app.MapPost("/graphql", (GraphqlRequest request) => Results.Ok(request));
+// Tam tra ve danh sach truong doc duoc de kiem tra ParseBookFields.
+app.MapPost("/graphql", (GraphqlRequest request) =>
+    Results.Ok(new { fields = ParseBookFields(request.Query ?? "") }));
 
 app.Run();
+
+// Ban hoc tap: chi hieu dang "books { truong1 truong2 }", khong hieu truy van long, argument, alias.
+static List<string> ParseBookFields(string query)
+{
+    var normalized = Regex.Replace(query, @"\s+", " ");
+    var match = Regex.Match(normalized, @"books\s*\{\s*(?<fields>[A-Za-z\s]+?)\s*\}", RegexOptions.IgnoreCase);
+    if (!match.Success)
+        return [];
+    return match.Groups["fields"].Value
+        .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        .Distinct(StringComparer.Ordinal)
+        .ToList();
+}
 
 record GraphqlRequest(string? Query);
 
