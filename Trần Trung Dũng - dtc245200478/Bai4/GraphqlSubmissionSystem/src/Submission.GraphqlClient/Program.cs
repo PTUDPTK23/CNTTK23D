@@ -49,7 +49,12 @@ if (!await SendGraphqlQueryAsync(http, "Truy van gon cho danh sach bai tap", com
     return;
 }
 
-await SendGraphqlQueryAsync(http, "Truy van loi - truong khong ho tro", invalidQuery);
+if (!await SendGraphqlQueryAsync(http, "Truy van loi - truong khong ho tro", invalidQuery))
+{
+    return;
+}
+
+await CompareResponseSizesAsync(http, compactQuery);
 
 static async Task<bool> SendGraphqlQueryAsync(HttpClient http, string title, string query)
 {
@@ -87,6 +92,46 @@ static async Task<bool> SendGraphqlQueryAsync(HttpClient http, string title, str
         Console.WriteLine();
         return true;
     }
+}
+
+static async Task CompareResponseSizesAsync(HttpClient http, string compactQuery)
+{
+    Console.WriteLine("So sanh kich thuoc phan hoi cho man hinh danh sach");
+    Console.WriteLine("-------------------------------------------------");
+
+    try
+    {
+        using var restResponse = await http.GetAsync("api/assignments");
+        if (!restResponse.IsSuccessStatusCode)
+        {
+            Console.WriteLine($"REST loi {(int)restResponse.StatusCode}.");
+            return;
+        }
+
+        var restBytes = await restResponse.Content.ReadAsByteArrayAsync();
+        using var graphqlResponse = await http.PostAsJsonAsync(
+            "graphql", new GraphqlRequest(compactQuery));
+        if (!graphqlResponse.IsSuccessStatusCode)
+        {
+            Console.WriteLine($"GraphQL loi {(int)graphqlResponse.StatusCode}.");
+            return;
+        }
+
+        var graphqlBytes = await graphqlResponse.Content.ReadAsByteArrayAsync();
+        var reduction = restBytes.Length == 0
+            ? 0
+            : (1 - graphqlBytes.Length / (double)restBytes.Length) * 100;
+
+        Console.WriteLine($"REST    GET  /api/assignments : {restBytes.Length} byte");
+        Console.WriteLine($"GraphQL POST /graphql         : {graphqlBytes.Length} byte");
+        Console.WriteLine($"GraphQL nho hon khoang {reduction:F1}% (chi tinh than phan hoi).");
+    }
+    catch (HttpRequestException exception)
+    {
+        Console.WriteLine($"Khong the do kich thuoc phan hoi: {exception.Message}");
+    }
+
+    Console.WriteLine();
 }
 
 sealed record GraphqlRequest(string Query);
