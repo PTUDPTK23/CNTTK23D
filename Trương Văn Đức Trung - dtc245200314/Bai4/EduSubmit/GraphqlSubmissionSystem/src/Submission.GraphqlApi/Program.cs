@@ -55,5 +55,3 @@ record Assignment(
 
 record Submission(string StudentCode, string Status);
 record GraphqlRequest(string? Query);
-
-

@@ -94,6 +94,3 @@ C. Mutation thêm Clean Architecture:
 ## Ghi chú kỹ thuật
 
 Regex và executor là bản học tập: chưa hỗ trợ argument, biến, alias, mutation hoặc selection lồng. Trường hợp không được hỗ trợ trả lỗi thay vì làm hỏng client. Dictionary giúp JSON chỉ có trường đã hỏi; JsonElement cho client đọc hình dạng phản hồi linh hoạt mà không cần DTO cho từng query.
-
-
-

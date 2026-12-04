@@ -81,6 +81,3 @@ static async Task<byte[]> SendGraphqlQueryAsync(HttpClient http, string title, s
 
 record GraphqlRequest(string Query);
 record GraphqlResponse(JsonElement? Data, string[]? Errors);
-
-
-
