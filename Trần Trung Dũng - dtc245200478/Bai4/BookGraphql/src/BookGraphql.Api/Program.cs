@@ -77,10 +77,34 @@ static GraphqlResponse ExecuteQuery(string? query, IReadOnlyList<Book> books)
             "Cac truong ho tro: id, title, author, year, genre.");
     }
 
+    var shapedBooks = books
+        .Select(book => ShapeBook(book, requestedFields))
+        .ToArray();
+
     return GraphqlResponse.FromData(new Dictionary<string, object?>
     {
-        ["books"] = books
+        ["books"] = shapedBooks
     });
+}
+
+static Dictionary<string, object?> ShapeBook(Book book, IReadOnlyList<string> fields)
+{
+    var shaped = new Dictionary<string, object?>();
+
+    foreach (var field in fields)
+    {
+        shaped[field] = field switch
+        {
+            "id" => book.Id,
+            "title" => book.Title,
+            "author" => book.Author,
+            "year" => book.Year,
+            "genre" => book.Genre,
+            _ => null
+        };
+    }
+
+    return shaped;
 }
 
 sealed record Book(int Id, string Title, string Author, int Year, string Genre);
