@@ -94,3 +94,7 @@ Dữ liệu mẫu: record Book ánh xạ id, title, author, year, genre; API kh�
 ### Ghi nhận B4
 
 Phân tích truy vấn: ParseBookFields chuẩn hóa khoảng trắng, Regex lấy phần books { ... }, rồi tách tên trường.
+
+### Ghi nhận B5
+
+Kiểm tra: query rỗng, sai mẫu và trường ngoài danh sách hỗ trợ bị từ chối. Trường price trả HTTP 400.
