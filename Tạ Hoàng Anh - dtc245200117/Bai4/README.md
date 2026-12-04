@@ -93,3 +93,32 @@ Các ca dưới đây được chạy thật với API tại `http://localhost:5
 | Tắt API rồi chạy client | Không kết nối được | `HttpRequestException`, socket error `10061` (connection refused) | Client và server là hai tiến trình riêng; client hiện không tự retry khi server dừng. |
 
 Ca 1–5 dùng cùng một API đang chạy; ca 6 được thử sau khi dừng API. Bài học: parser tối giản có giới hạn cú pháp, model binding phụ thuộc `Content-Type`, và client phải xử lý mất kết nối nếu cần retry.
+
+## GraphqlSubmissionSystem – Bước 1–3
+
+Tạo solution `GraphqlSubmissionSystem` cùng cấp với `BookGraphql`, gồm `Submission.GraphqlApi` và `Submission.GraphqlClient`. API có ba assignment mẫu với các trạng thái submission `received`, `processing`, `graded`; `SimpleGraphqlExecutor` được khởi tạo một lần và nhận mọi request qua `POST /graphql`. Ở ba bước đầu, executor cố ý trả lỗi giữ chỗ để các bước sau bổ sung parser và resolver. `GET /` trả HTTP 200 cùng thông tin service.
+
+Build solution:
+
+```powershell
+dotnet build .\GraphqlSubmissionSystem\GraphqlSubmissionSystem.slnx
+```
+
+Chạy API ở cổng 5000:
+
+```powershell
+dotnet run --project .\GraphqlSubmissionSystem\src\Submission.GraphqlApi --urls http://localhost:5000
+```
+
+Kiểm tra từ terminal thứ hai bằng `requests.http` hoặc:
+
+```powershell
+curl.exe -i http://localhost:5000/
+curl.exe -i -X POST http://localhost:5000/graphql -H "Content-Type: application/json" --data-binary '{"query":"query { assignments { id title } }"}'
+```
+
+Kết quả đã chạy: build thành công, `GET /` trả HTTP 200, và `POST /graphql` trả HTTP 400 với lỗi giữ chỗ của executor. Hai API project không dùng chung cổng khi chạy đồng thời.
+
+Ảnh chạy thật: request JSON được parse thành công; executor hiện trả lỗi giữ chỗ cho các bước tiếp theo.
+
+![GraphqlSubmissionSystem – Bước 1–3: kết quả gọi API](docs/graphqlsubmission-buoc1-3-terminal.png)

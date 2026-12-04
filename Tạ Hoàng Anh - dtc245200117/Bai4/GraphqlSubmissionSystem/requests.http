@@ -1,0 +1,12 @@
+@host = http://localhost:5000
+
+### Bước 1–3: kiểm tra API đang chạy (HTTP 200)
+GET {{host}}/
+
+### Bước 1–3: điểm vào GraphQL (executor tạm trả lỗi HTTP 400)
+POST {{host}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title } }"
+}
