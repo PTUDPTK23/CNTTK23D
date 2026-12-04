@@ -11,6 +11,7 @@ try
     ok &= await GraphqlConsole.SendQueryAsync(http, "Truy van loi - score", """
         query { assignments { id score } }
         """, expectedStatus: 400);
+    ok &= await Measurements.RunAsync(http);
     return ok ? 0 : 1;
 }
 catch (ArgumentException ex) { Console.Error.WriteLine(ex.Message); return 1; }
