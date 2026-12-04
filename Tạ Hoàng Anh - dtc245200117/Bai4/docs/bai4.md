@@ -35,3 +35,9 @@ Thêm `ParseBookFields`: chuẩn hóa khoảng trắng bằng Regex, tìm đoạ
 
 
 ![BookGraphql API chạy sau khi thêm ParseBookFields](graphql-buoc4-server.png)
+
+### Bước 5 – ExecuteQuery kiểm tra bốn nấc
+
+Nối `POST /graphql` tới `ExecuteQuery`. Bộ xử lý từ chối query rỗng, query không có dạng `books { ... }`, và tên trường không thuộc lược đồ thu nhỏ. Query hợp lệ được phân giải thành danh sách sách chỉ có các trường được yêu cầu. API trả HTTP 400 cùng `errors` khi có lỗi, hoặc HTTP 200 cùng `data` khi hợp lệ. Thuộc tính nội bộ `HasErrors` có `[JsonIgnore]` nên không xuất hiện trong JSON.
+
+![POST GraphQL với trường không hỗ trợ trả HTTP 400 và errors](graphql-buoc5-invalid-field.png)
