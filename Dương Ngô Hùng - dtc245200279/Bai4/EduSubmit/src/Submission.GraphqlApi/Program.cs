@@ -23,6 +23,9 @@ var executor = new SimpleGraphqlExecutor(assignments);
 
 app.MapGet("/", () => Results.Ok(new { service = "EduSubmitGraphqlApi", graphqlEndpoint = "/graphql" }));
 
+// Kieu REST (Bai 2) chi de so sanh: luon tra du moi truong, ke ca mang submissions.
+app.MapGet("/api/assignments", () => Results.Ok(assignments));
+
 app.MapPost("/graphql", (GraphqlRequest request) =>
 {
     var response = executor.Execute(request.Query);
