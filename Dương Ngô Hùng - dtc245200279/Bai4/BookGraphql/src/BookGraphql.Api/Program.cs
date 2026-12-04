@@ -40,8 +40,27 @@ static GraphqlResponse ExecuteQuery(string? query, List<Book> books)
         return GraphqlResponse.FromError(
             $"Truong khong ho tro: {string.Join(", ", unsupported)}. Cac truong ho tro: {string.Join(", ", supportedFields)}");
 
-    // Tam tra ca cuon sach; buoc 6 se cat theo truong duoc hoi.
-    return GraphqlResponse.FromData(new() { ["books"] = books });
+    var shaped = books.Select(b => ShapeBook(b, requestedFields)).ToArray();
+    return GraphqlResponse.FromData(new() { ["books"] = shaped });
+}
+
+// Bo phan giai muc doi tuong: chi dua vao tu dien khoa duoc hoi, nen JSON khong co truong thua.
+static Dictionary<string, object?> ShapeBook(Book book, List<string> fields)
+{
+    var shaped = new Dictionary<string, object?>();
+    foreach (var field in fields)
+    {
+        shaped[field] = field switch
+        {
+            "id" => book.Id,
+            "title" => book.Title,
+            "author" => book.Author,
+            "year" => book.Year,
+            "genre" => book.Genre,
+            _ => null
+        };
+    }
+    return shaped;
 }
 
 // Ban hoc tap: chi hieu dang "books { truong1 truong2 }", khong hieu truy van long, argument, alias.
