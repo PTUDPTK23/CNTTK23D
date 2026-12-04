@@ -18,7 +18,29 @@ app.MapGet("/", () => Results.Ok(new
     graphqlEndpoint = "/graphql"
 }));
 
-app.MapPost("/graphql", (GraphqlRequest request) => Results.Ok(request));
+app.MapPost("/graphql", (GraphqlRequest request) =>
+{
+    var response = ExecuteQuery(request.Query, books);
+    return response.HasErrors ? Results.BadRequest(response) : Results.Ok(response);
+});
+
+static GraphqlResponse ExecuteQuery(string? query, List<Book> books)
+{
+    if (string.IsNullOrWhiteSpace(query))
+        return GraphqlResponse.FromError("Truy van GraphQL khong duoc rong.");
+
+    var requestedFields = ParseBookFields(query);
+    if (requestedFields.Count == 0)
+        return GraphqlResponse.FromError("Truy van can co dang: query { books { id title } }.");
+
+    var supportedFields = new HashSet<string>(["id", "title", "author", "year", "genre"], StringComparer.Ordinal);
+    var unsupported = requestedFields.Where(field => !supportedFields.Contains(field)).ToArray();
+    if (unsupported.Length > 0)
+        return GraphqlResponse.FromError($"Truong khong ho tro: {string.Join(", ", unsupported)}. Cac truong ho tro: id, title, author, year, genre");
+
+    var shaped = books.Select(book => ShapeBook(book, requestedFields)).ToArray();
+    return GraphqlResponse.FromData(new() { ["books"] = shaped });
+}
 
 static List<string> ParseBookFields(string query)
 {
@@ -37,3 +59,9 @@ app.Run();
 
 record Book(int Id, string Title, string Author, int Year, string Genre);
 record GraphqlRequest(string Query);
+sealed record GraphqlResponse(Dictionary<string, object?>? Data, string[]? Errors)
+{
+    public bool HasErrors => Errors is { Length: > 0 };
+    public static GraphqlResponse FromData(Dictionary<string, object?> data) => new(data, null);
+    public static GraphqlResponse FromError(string message) => new(null, [message]);
+}
