@@ -16,7 +16,7 @@ List<Assignment> assignments =
 
 app.MapGet("/", () => Results.Ok(new { service = "Submission.GraphqlApi", graphqlEndpoint = "/graphql" }));
 app.MapGet("/api/assignments", () => Results.Ok(assignments));
-var executor = new SimpleGraphqlExecutor();
+var executor = new SimpleGraphqlExecutor(assignments);
 app.MapPost("/graphql", async (HttpRequest request) =>
 {
     if (!request.HasJsonContentType())
