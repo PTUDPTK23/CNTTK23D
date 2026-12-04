@@ -54,3 +54,42 @@ Nối `POST /graphql` tới `ExecuteQuery`. Bộ xử lý từ chối query rỗ
 `GraphqlResponse` giữ `Data` khi thành công hoặc `Errors` khi thất bại. `HasErrors` chỉ dùng nội bộ để chọn HTTP 200/400 và được đánh dấu `[JsonIgnore]`, vì vậy không xuất hiện trong JSON. Đã kiểm tra query chọn `title` trả HTTP 200 với `data` và `errors: null`; query rỗng trả HTTP 400 với `data: null` và mảng `errors`. Đây là mô hình học tập rút gọn; GraphQL chuẩn dùng danh sách lỗi có cấu trúc.
 
 ![Query thành công và query rỗng trả BadRequest](graphql-buoc7-response-shapes.png)
+
+### Bước 8 – Máy khách gửi truy vấn và đọc data
+
+Trong `BookGraphql.Client`, dùng `HttpClient.PostAsJsonAsync` để gửi `GraphqlRequest` tới `/graphql`, đọc phản hồi bằng `JsonElement` để giữ hình dạng data do truy vấn quyết định. Máy khách chạy lần lượt ba truy vấn: chỉ lấy `id` và `title`, lấy đủ năm trường, rồi yêu cầu trường `price` không có trong lược đồ để quan sát HTTP 400 và nội dung `errors`. Có thể truyền URL API làm tham số đầu tiên; mặc định là `http://localhost:5200`.
+
+Mở hai terminal tại thư mục `Bai4`. Chạy API ở terminal thứ nhất:
+
+```powershell
+dotnet run --project .\BookGraphql\src\BookGraphql.Api --urls http://localhost:5200
+```
+
+Giữ API đang chạy, rồi chạy client ở terminal thứ hai:
+
+```powershell
+dotnet run --project .\BookGraphql\src\BookGraphql.Client -- http://localhost:5200
+```
+
+Kết quả chạy: truy vấn rút gọn in mỗi sách với hai khóa (`id`, `title`), truy vấn đầy đủ in đủ năm trường, và truy vấn `price` in lỗi HTTP 400 kèm thông báo `Truong khong ho tro`. Ba kết quả đều khớp với dự kiến.
+
+![Máy khách trả về năm cuốn sách với id và title](graphql-buoc8-client-compact.png)
+
+![Máy khách trả về dữ liệu đầy đủ, phần đầu](graphql-buoc8-client-full-part1.png)
+
+![Máy khách trả về dữ liệu đầy đủ, phần cuối và lỗi HTTP 400 cho trường price](graphql-buoc8-client-full-part2-error.png)
+
+### Phá thử BookGraphql – dự đoán, chạy và giải thích
+
+Các ca dưới đây được chạy thật với API tại `http://localhost:5205/graphql`. Cột dự đoán ghi kết quả dự kiến trước khi gửi request; sáu ca đều khớp với kết quả quan sát được.
+
+| Thao tác | Dự đoán trước khi chạy | Kết quả thật (đã chạy) | Giải thích |
+|---|---|---|---|
+| `POST` query `query { books { Title } }` | HTTP 400, trường không hỗ trợ | HTTP 400: `Truong khong ho tro: Title` | Regex tìm trường không phân biệt hoa thường, nhưng kiểm tra lược đồ dùng `Ordinal`, nên `Title` khác `title`. |
+| `POST` query `{ book(id: 3) { title } }` | HTTP 400, sai dạng truy vấn | HTTP 400: `Truy van can co dang: query { books { id title } }` | Parser học tập chỉ tìm nhóm `books { ... }`; chưa hỗ trợ `book` hay argument. |
+| `POST` thân `{"query":""}` | HTTP 400, query rỗng | HTTP 400: `Truy van GraphQL khong duoc rong.` | Bị từ chối ở nấc 1 của `ExecuteQuery`. |
+| `GET /graphql` | HTTP 405 | HTTP 405 Method Not Allowed | API chỉ ánh xạ `MapPost` cho `/graphql`. |
+| `POST` JSON không có header `Content-Type` | HTTP 415 | HTTP 415 Unsupported Media Type | Model binding JSON của ASP.NET Core yêu cầu media type JSON; request không header bị từ chối trước khi vào resolver. |
+| Tắt API rồi chạy client | Không kết nối được | `HttpRequestException`, socket error `10061` (connection refused) | Client và server là hai tiến trình riêng; client hiện không tự retry khi server dừng. |
+
+Ca 1–5 dùng cùng một API đang chạy; ca 6 được thử sau khi dừng API. Bài học: parser tối giản có giới hạn cú pháp, model binding phụ thuộc `Content-Type`, và client phải xử lý mất kết nối nếu cần retry.
