@@ -1,0 +1,42 @@
+@base = http://localhost:5200
+
+### GET /
+GET {{base}}/
+
+### Rut gon
+POST {{base}}/graphql
+Content-Type: application/json
+
+{"query": "{ books { id title } }"}
+
+### Day du
+POST {{base}}/graphql
+Content-Type: application/json
+
+{"query": "{ books { id title author year genre } }"}
+
+### Loi
+POST {{base}}/graphql
+Content-Type: application/json
+
+{"query": "{ books { price } }"}
+
+### Rong
+POST {{base}}/graphql
+Content-Type: application/json
+
+{"query": ""}
+
+### Sai hoa thuong
+POST {{base}}/graphql
+Content-Type: application/json
+
+{"query": "{ books { Title } }"}
+
+### Thieu Content-Type
+POST {{base}}/graphql
+
+{"query":"{ books { id } }"}
+
+### Sai method
+GET {{base}}/graphql
