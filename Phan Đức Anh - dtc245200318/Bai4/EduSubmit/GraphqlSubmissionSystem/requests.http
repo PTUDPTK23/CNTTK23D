@@ -1,0 +1,69 @@
+@host = http://localhost:5000
+
+### 1. Health
+GET {{host}}/
+
+### 2. REST returns the full assignment resource
+GET {{host}}/api/assignments
+
+### 3. Student list: id, title, isOpen
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignments { id title isOpen } }"}
+
+### 4. Teacher dashboard includes calculated submissionCount
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignments { id title dueDate submissionCount } }"}
+
+### 4b. BT1: add maxPoints to Assignment and its resolver
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignments { id title maxPoints } }"}
+
+### 5. Unsupported field
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignments { id score } }"}
+
+### 6. Empty query
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":""}
+
+### 7. Field names are case-sensitive
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignments { Title } }"}
+
+### 8. Nested selections are outside this minimal schema
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignments { title submissions { status } } }"}
+
+### 9. Unknown root field is not a supported query
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignment(id: 1) { title } }"}
+
+### 10. GET is not the GraphQL endpoint
+GET {{host}}/graphql
+
+### 11. Missing Content-Type (expected 415)
+POST {{host}}/graphql
+
+{"query":"query { assignments { id } }"}
+
+### 12. Wrong request property means Query is null
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"q":"query { assignments { id } }"}
