@@ -143,3 +143,7 @@ Chạy API và client ở hai terminal trong thư mục Bài4; dừng API cũ tr
 dotnet run --project .\GraphqlSubmissionSystem\src\Submission.GraphqlApi --urls http://localhost:5000
 dotnet run --project .\GraphqlSubmissionSystem\src\Submission.GraphqlClient -- http://localhost:5000
 ```
+
+### EduSubmit GraphQL – Bước 7: đo kích thước phản hồi
+
+API có thêm `GET /api/assignments`, trả toàn bộ dữ liệu assignment cùng danh sách submission. Client so sánh body JSON của endpoint này với GraphQL cùng màn hình danh sách (`id`, `title`, `isOpen`) trên cùng API. Kết quả chạy thật: REST 625 byte, GraphQL 198 byte; GraphQL giảm khoảng 68% kích thước body (số đo phụ thuộc dữ liệu mẫu).

@@ -36,6 +36,8 @@ app.MapGet("/", () => Results.Ok(new
     graphqlEndpoint = "/graphql"
 }));
 
+app.MapGet("/api/assignments", () => Results.Ok(assignments));
+
 app.MapPost("/graphql", (GraphqlRequest request) =>
 {
     var response = executor.Execute(request.Query);
