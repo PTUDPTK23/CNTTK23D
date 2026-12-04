@@ -1,0 +1,95 @@
+@baseUrl = http://localhost:5000
+
+### Thong tin dich vu
+GET {{baseUrl}}/
+
+### REST: toan bo assignment va submissions
+GET {{baseUrl}}/api/assignments
+
+### GraphQL: danh sach gon cho sinh vien
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title isOpen } }"
+}
+
+### GraphQL: bang dieu khien giang vien + maxPoints
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title dueDate submissionCount maxPoints } }"
+}
+
+### Truong khong ho tro
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id score } }"
+}
+
+### Truy van rong
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### Phan biet hoa thuong
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { Title } }"
+}
+
+### Chua ho tro truy van long
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { title submissions { status } } }"
+}
+
+### Chua ho tro argument
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignment(id: 1) { title } }"
+}
+
+### Truong lap duoc loai bo
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id id title } }"
+}
+
+### Regex bo qua root field khac ngoai assignments
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { banana { id } assignments { id } }"
+}
+
+### Sai ten khoa JSON: Query thanh null, mong doi 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "q": "query { assignments { id } }"
+}
+
+### Thieu Content-Type: mong doi 415 Unsupported Media Type
+POST {{baseUrl}}/graphql
+
+{"query":"query { assignments { id title } }"}
+
+### GET GraphQL: chi anh xa POST, mong doi 405
+GET {{baseUrl}}/graphql?query=assignments

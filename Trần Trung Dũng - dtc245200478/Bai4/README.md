@@ -1,3 +1,4 @@
 # Bài 4 - REST và GraphQL
 
-Bài thực hành BookGraphql nằm trong [`BookGraphql/`](BookGraphql/). Hướng dẫn thiết kế, lệnh chạy, các request và giới hạn của bản học tập ở [`BookGraphql/README.md`](BookGraphql/README.md).
+- [`BookGraphql/`](BookGraphql/) là phần thực hành GraphQL cơ bản với dữ liệu sách.
+- [`GraphqlSubmissionSystem/`](GraphqlSubmissionSystem/) áp dụng GraphQL vào EduSubmit, giữ thêm REST để so sánh hình dạng và kích thước phản hồi.
