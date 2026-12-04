@@ -51,6 +51,6 @@ Loi 400: Truong khong ho tro: score.
 
 So sanh kich thuoc phan hoi cho man hinh danh sach
 --------------------------------------------------
-REST    GET  /api/assignments : 584 byte (du moi truong)
+REST    GET  /api/assignments : 629 byte (du moi truong)
 GraphQL POST /graphql         : 175 byte (id, title, isOpen)
-GraphQL nho hon REST 71%
+GraphQL nho hon REST 73%

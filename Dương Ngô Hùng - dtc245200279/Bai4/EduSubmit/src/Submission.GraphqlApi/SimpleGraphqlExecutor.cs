@@ -1,11 +1,11 @@
-﻿using System.Text.Json.Serialization;
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
 sealed class SimpleGraphqlExecutor
 {
     // "Luoc do" thu nho: may khach duoc chon truong, nhung chi trong cac ten nay.
     private static readonly string[] SupportedAssignmentFields =
-        ["id", "title", "description", "dueDate", "isOpen", "submissionCount"];
+        ["id", "title", "description", "dueDate", "isOpen", "maxPoints", "submissionCount"];
 
     private readonly IReadOnlyList<Assignment> _assignments;
 
@@ -42,6 +42,7 @@ sealed class SimpleGraphqlExecutor
                 "description" => assignment.Description,
                 "dueDate" => assignment.DueDate.ToString("yyyy-MM-dd"),
                 "isOpen" => assignment.IsOpen,
+                "maxPoints" => assignment.MaxPoints,
                 // Khong co san trong du lieu: dem danh sach, may khach khong phai nhan ca mang roi tu dem.
                 "submissionCount" => assignment.Submissions.Count,
                 _ => null
