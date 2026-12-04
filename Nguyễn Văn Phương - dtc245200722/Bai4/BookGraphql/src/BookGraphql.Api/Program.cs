@@ -24,9 +24,20 @@ var books = new List<Book>
     new(5, "Learning GraphQL", "Eve Porcello", 2018, "Web")
 };
 
-app.MapGet("/", () => Results.Ok(new { service = "BookGraphqlApi", books = books.Count }));
+// GET / : gioi thieu dich vu
+app.MapGet("/", () => Results.Ok(new { service = "BookGraphqlApi", graphqlEndpoint = "/graphql" }));
+
+// Mot diem cuoi duy nhat cho moi truy van: POST /graphql, than { "query": "..." }
+app.MapPost("/graphql", (GraphqlRequest request) =>
+{
+    // Tam thoi tra lai yeu cau de kiem tra model binding (buoc 5 se thay bang ExecuteQuery)
+    return Results.Ok(request);
+});
 
 app.Run();
+
+// Than yeu cau GraphQL: khoa "query" khop thuoc tinh Query
+record GraphqlRequest(string? Query);
 
 // Kieu du lieu C#: ten thuoc tinh PascalCase khop voi truong camelCase trong luoc do
 record Book(int Id, string Title, string Author, int Year, string Genre);
