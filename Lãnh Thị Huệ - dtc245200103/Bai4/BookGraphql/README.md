@@ -98,3 +98,7 @@ Phân tích truy vấn: ParseBookFields chuẩn hóa khoảng trắng, Regex l�
 ### Ghi nhận B5
 
 Kiểm tra: query rỗng, sai mẫu và trường ngoài danh sách hỗ trợ bị từ chối. Trường price trả HTTP 400.
+
+### Ghi nhận B6
+
+Resolver: ShapeBook ánh xạ tên trường sang thuộc tính Book và chỉ thêm các trường được yêu cầu vào Dictionary.
