@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/GraphqlSubmissionSystem/" />
+  <Folder Name="/GraphqlSubmissionSystem/src/">
+    <Project Path="GraphqlSubmissionSystem/src/Submission.GraphqlApi/Submission.GraphqlApi.csproj" />
+    <Project Path="GraphqlSubmissionSystem/src/Submission.GraphqlClient/Submission.GraphqlClient.csproj" />
+  </Folder>
+</Solution>
