@@ -62,6 +62,8 @@ Script build cả hai solution và BT2, mở các API bằng tiến trình riên
 
 Lần chạy đã lưu: **41/41 ca đạt**, cả 3 mục build đều **0 warning, 0 error**. Xem [bảng kiểm thử thực tế](MinhChung/KetQuaKiemThu.md), [log build](MinhChung/build.txt), [máy khách BookGraphql](MinhChung/BookGraphql-client.txt) và [máy khách EduSubmit](MinhChung/EduSubmit-client.txt).
 
+Xem thêm [báo cáo kiểm tra toàn bộ theo đề](MinhChung/BaoCaoRaSoat.md), bao gồm lần gửi độc lập 33 ca requests.http.
+
 ## Ảnh chụp kết quả chạy thật
 
 Ảnh dưới đây chụp trực tiếp cửa sổ terminal gửi 3 truy vấn đến API đang chạy bằng .NET HttpClient trong PowerShell. Nội dung JSON và HTTP status được lấy trực tiếp từ phản hồi; ảnh không dựng lại từ log. Log chạy hai chương trình C# vẫn được giữ riêng trong `MinhChung` và đã qua bộ kiểm thử tự động.
