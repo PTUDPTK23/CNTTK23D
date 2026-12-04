@@ -1,0 +1,132 @@
+@baseUrl = http://localhost:5000
+
+### 01 - Thong tin dich vu (200)
+GET {{baseUrl}}/
+
+### 02 - REST tra tat ca thuoc tinh (200)
+GET {{baseUrl}}/api/assignments
+
+### 03 - Danh sach cho sinh vien (200)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignments { id title isOpen } }"}
+
+### 04 - Bang dieu khien giang vien (200)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignments { id title dueDate submissionCount } }"}
+
+### 05 - Truong score khong co trong Assignment (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { id score } }"}
+
+### 06 - Truy van rong (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":""}
+
+### 07 - BT1: diem toi da (200)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { id title maxPoints } }"}
+
+### 08 - BT2: danh sach luot nop con (200)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { title submissions { studentCode status } } }"}
+
+### 09 - Pha thu 1: Title sai chu hoa (du doan 400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { Title } }"}
+
+### 10 - Pha thu 2: chi chon status cua luot nop (du doan 200 vi co BT2)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { title submissions { status } } }"}
+
+### 11 - Pha thu 3: assignment voi argument id (du doan 200 vi co mo rong)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignment(id: 1) { title } }"}
+
+### 12 - Pha thu 4: id lap lai (du doan 200, moi ban ghi chi mot id)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { id id title } }"}
+
+### 13 - Pha thu 5: banana o goc, dung canh assignments (du doan 400, khong co data)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query { banana { id } assignments { id } }"}
+
+### 14 - Pha thu 6: POST thieu Content-Type (du doan 415)
+POST {{baseUrl}}/graphql
+
+{"query":"{ assignments { id } }"}
+
+### 15 - Pha thu 7: GET vao diem cuoi chi nhan POST (du doan 405)
+GET {{baseUrl}}/graphql?query=%7B%20assignments%20%7B%20id%20%7D%20%7D
+
+### 16 - Pha thu 8: sai khoa q thay cho query (du doan 400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"q":"{ assignments { id } }"}
+
+### 17 - Alias: hai danh sach voi hai bo loc (200)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query { dangMo: assignments(isOpen:true) { id title } daDong: assignments(isOpen:false) { id title } }"}
+
+### 18 - Variables va tham so status (200)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query ChiTiet($id:ID!, $status:String) { assignment(id:$id) { title submissions(status:$status) { studentCode status } } }","variables":{"id":1,"status":"graded"}}
+
+### 19 - SDL dang chay (200)
+GET {{baseUrl}}/graphql/schema
+
+### 20 - Truy van thieu ngoac dong (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { id }"}
+
+### 21 - Truong la trong selection set long (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { submissions { score } } }"}
+
+### 22 - Mutation bi tu choi vi bai da dong (400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"mutation Nop($a:ID!, $c:String!) { submitAssignment(assignmentId:$a, studentCode:$c) { studentCode status } }","variables":{"a":3,"c":"SV003"}}
+
+### 23 - Mutation tao luot nop: chay sau khi do byte (200)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"mutation Nop($a:ID!, $c:String!) { submitAssignment(assignmentId:$a, studentCode:$c) { studentCode status } }","variables":{"a":2,"c":"SV003"}}
+
+### 24 - Doc lai sau ca 23: dem duoc 2 neu may chu vua khoi dong (200)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignment(id:2) { submissionCount } }"}
