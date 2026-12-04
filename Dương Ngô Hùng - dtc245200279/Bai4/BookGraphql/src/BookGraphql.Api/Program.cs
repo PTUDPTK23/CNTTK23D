@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -78,9 +79,12 @@ static List<string> ParseBookFields(string query)
 
 record GraphqlRequest(string? Query);
 
-sealed record GraphqlResponse(Dictionary<string, object?>? Data, string[]? Errors)
+// Phan hoi chi co "data" (thanh cong) hoac "errors" (that bai); bo khoa null va hasErrors cho dung dang GraphQL.
+sealed record GraphqlResponse(
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Dictionary<string, object?>? Data,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string[]? Errors)
 {
-    public bool HasErrors => Errors is { Length: > 0 };
+    [JsonIgnore] public bool HasErrors => Errors is { Length: > 0 };
     public static GraphqlResponse FromData(Dictionary<string, object?> data) => new(data, null);
     public static GraphqlResponse FromError(string message) => new(null, [message]);
 }
