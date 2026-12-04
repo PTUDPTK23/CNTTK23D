@@ -1,0 +1,50 @@
+@endpoint = http://localhost:5000/graphql
+
+### Truy vấn A - danh sách rút gọn
+POST {{endpoint}}
+Content-Type: application/json
+
+{
+  "query": "query A { books { id title } }"
+}
+
+### Truy vấn B - tìm theo id
+POST {{endpoint}}
+Content-Type: application/json
+
+{
+  "query": "query B { bookById(id: 3) { title author publicationYear } }"
+}
+
+### Truy vấn C - lọc theo thể loại và đếm tổng số
+POST {{endpoint}}
+Content-Type: application/json
+
+{
+  "query": "query C { booksByGenre(genre: \"GraphQL\") { id title pages } bookCount }"
+}
+
+### Phá thử 1 - field không tồn tại
+POST {{endpoint}}
+Content-Type: application/json
+
+{
+  "query": "query { books { isbn } }"
+}
+
+### Phá thử 2 - id không tồn tại
+POST {{endpoint}}
+Content-Type: application/json
+
+{
+  "query": "query { bookById(id: 999) { title } }"
+}
+
+### Phá thử 3 - sai kiểu dữ liệu
+POST {{endpoint}}
+Content-Type: application/json
+
+{
+  "query": "query { bookById(id: \"abc\") { title } }"
+}
+
