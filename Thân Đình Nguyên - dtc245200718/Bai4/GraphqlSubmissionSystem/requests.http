@@ -1,0 +1,54 @@
+@host = http://localhost:5000
+
+### 1. Kiểm tra API
+GET {{host}}/
+
+### 2. Danh sách cho sinh viên
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignments { id title isOpen } }"}
+
+### 3. Bảng điều khiển giảng viên
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignments { id title dueDate submissionCount } }"}
+
+### 4. Chỉ lấy id và title
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignments { id title } }"}
+
+### 5. Trường không tồn tại
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignments { id score } }"}
+
+### 6. Truy vấn rỗng
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":""}
+
+### 7. Sai chữ hoa chữ thường
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignments { id Title } }"}
+
+### 8. GET vào đường dẫn chỉ nhận POST
+GET {{host}}/graphql
+
+### 9. POST thiếu Content-Type
+POST {{host}}/graphql
+
+{"query":"query { assignments { id title } }"}
+
+### 10. BT1: kiểm tra maxPoints
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignments { id title maxPoints } }"}
