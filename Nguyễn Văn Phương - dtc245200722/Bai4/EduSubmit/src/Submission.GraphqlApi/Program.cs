@@ -47,6 +47,9 @@ app.MapPost("/graphql", (GraphqlRequest request) =>
         : Results.Ok(response);
 });
 
+// Chi de so sanh (buoc 7): REST tra du moi truong, ke ca mang submissions
+app.MapGet("/api/assignments", () => Results.Ok(assignments));
+
 app.Run();
 
 // Than yeu cau: { "query": "..." }
