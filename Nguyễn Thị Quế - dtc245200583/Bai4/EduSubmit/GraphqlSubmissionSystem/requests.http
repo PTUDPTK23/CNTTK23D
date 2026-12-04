@@ -1,0 +1,79 @@
+@baseUrl = http://localhost:5000
+
+### Service information
+GET {{baseUrl}}/
+
+### REST: full assignment list (used for byte comparison)
+GET {{baseUrl}}/api/assignments
+
+### GraphQL: student assignment list
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title isOpen } }"
+}
+
+### GraphQL: instructor dashboard with computed submissionCount
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id title dueDate submissionCount } }"
+}
+
+### Break 1: field names are case-sensitive (expected 400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { Title } }"
+}
+
+### Break 2: nested selections are unsupported (expected 400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { title submissions { status } } }"
+}
+
+### Break 3: arguments are unsupported (expected 400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignment(id: 1) { title } }"
+}
+
+### Break 4: duplicate fields are removed (expected 200)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { assignments { id id title } }"
+}
+
+### Break 5: unknown top-level field is ignored by the teaching parser (expected 200)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { banana { id } assignments { id } }"
+}
+
+### Break 6: missing Content-Type (expected 415)
+POST {{baseUrl}}/graphql
+
+{"query":"query { assignments { id } }"}
+
+### Break 7: GET is not mapped on GraphQL (expected 405)
+GET {{baseUrl}}/graphql?query=query%20%7B%20assignments%20%7B%20id%20%7D%20%7D
+
+### Break 8: wrong JSON property name leaves Query null (expected 400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "q": "query { assignments { id } }"
+}

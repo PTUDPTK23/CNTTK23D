@@ -1,0 +1,61 @@
+@baseUrl = http://localhost:5200
+
+### 1. Service information
+GET {{baseUrl}}/
+
+### 2. Compact selection (expected 200)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title } }"
+}
+
+### 3. Full selection (expected 200)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title author year genre } }"
+}
+
+### 4. Unsupported field (expected 400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id price } }"
+}
+
+### 5. Empty query (expected 400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### 6. Invalid query shape (expected 400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { book(id: 3) { title } }"
+}
+
+### 7. Field names are case-sensitive (expected 400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { Title } }"
+}
+
+### 8. GET is not mapped on the GraphQL endpoint (expected 405)
+GET {{baseUrl}}/graphql
+
+### 9. Unsupported content type (expected 415)
+POST {{baseUrl}}/graphql
+Content-Type: text/plain
+
+{"query":"query { books { title } }"}
