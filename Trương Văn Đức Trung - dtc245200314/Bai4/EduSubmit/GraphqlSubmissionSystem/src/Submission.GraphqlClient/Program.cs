@@ -63,7 +63,7 @@ static async Task<byte[]> SendGraphqlQueryAsync(HttpClient http, string title, s
     Console.WriteLine(new string('-', title.Length));
     using var response = await http.PostAsJsonAsync("/graphql", new GraphqlRequest(query));
     var responseBytes = await response.Content.ReadAsByteArrayAsync();
-    var body = JsonSerializer.Deserialize<GraphqlResponse>(responseBytes);
+    var body = JsonSerializer.Deserialize<GraphqlResponse>(responseBytes, new JsonSerializerOptions(JsonSerializerDefaults.Web));
 
     if (!response.IsSuccessStatusCode)
     {
@@ -81,5 +81,6 @@ static async Task<byte[]> SendGraphqlQueryAsync(HttpClient http, string title, s
 
 record GraphqlRequest(string Query);
 record GraphqlResponse(JsonElement? Data, string[]? Errors);
+
 
 
