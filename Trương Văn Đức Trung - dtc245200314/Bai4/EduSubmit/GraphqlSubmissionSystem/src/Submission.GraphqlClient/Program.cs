@@ -38,9 +38,16 @@ var invalidQuery = """
 
 try
 {
-    await SendGraphqlQueryAsync(http, "Truy van gon cho danh sach bai tap", compactQuery);
+    var compactResponseBytes = await SendGraphqlQueryAsync(
+        http, "Truy van gon cho danh sach bai tap", compactQuery);
     await SendGraphqlQueryAsync(http, "Truy van cho bang dieu khien giang vien", dashboardQuery);
     await SendGraphqlQueryAsync(http, "Truy van loi - truong khong ho tro", invalidQuery);
+
+    var restResponseBytes = await http.GetByteArrayAsync("/api/assignments");
+    Console.WriteLine();
+    Console.WriteLine("So sanh kich thuoc phan hoi cho man hinh danh sach");
+    Console.WriteLine($"REST GET /api/assignments: {restResponseBytes.Length} byte");
+    Console.WriteLine($"GraphQL POST /graphql: {compactResponseBytes.Length} byte (id, title, isOpen)");
     return 0;
 }
 catch (HttpRequestException exception)
@@ -74,4 +81,5 @@ static async Task<byte[]> SendGraphqlQueryAsync(HttpClient http, string title, s
 
 record GraphqlRequest(string Query);
 record GraphqlResponse(JsonElement? Data, string[]? Errors);
+
 
