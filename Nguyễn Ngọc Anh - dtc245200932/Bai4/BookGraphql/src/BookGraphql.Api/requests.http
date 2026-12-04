@@ -1,0 +1,34 @@
+### Ca 1: Kiem tra dich vu hoat dong
+GET http://localhost:5200/
+
+### Ca 2: Lay danh sach title (200 OK)
+POST http://localhost:5200/graphql
+Content-Type: application/json
+
+{
+  "query": "{ books { title } }"
+}
+
+### Ca 3: Lay nhieu truong id, title, author (200 OK)
+POST http://localhost:5200/graphql
+Content-Type: application/json
+
+{
+  "query": "{ books { id title author } }"
+}
+
+### Ca 4: Hoi truong khong ton tai 'price' (400 Bad Request)
+POST http://localhost:5200/graphql
+Content-Type: application/json
+
+{
+  "query": "{ books { title price } }"
+}
+
+### Ca 5: Truy van rong (400 Bad Request)
+POST http://localhost:5200/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
