@@ -132,3 +132,14 @@ Ba ca trong `GraphqlSubmissionSystem/requests.http` lần lượt kiểm tra que
 ### EduSubmit GraphQL – Bước 5: định hình Assignment
 
 `ShapeAssignment` tạo dictionary chỉ gồm các trường được hỏi. `dueDate` được đổi sang chuỗi `yyyy-MM-dd`; `submissionCount` được tính từ `assignment.Submissions.Count`, không gửi cả danh sách submission về máy khách. Query `id title dueDate submissionCount` trả HTTP 200 với ba assignment và các số lượt nộp lần lượt là 2, 1, 0.
+
+### EduSubmit GraphQL – Bước 6: máy khách gửi ba truy vấn
+
+`Submission.GraphqlClient` dùng `HttpClient.PostAsJsonAsync` gửi truy vấn dạng văn bản tới `/graphql`, đọc `data` khi thành công và `errors` khi thất bại. Client gửi ba truy vấn: danh sách sinh viên (`id`, `title`, `isOpen`) trả HTTP 200; bảng điều khiển (`id`, `title`, `dueDate`, `submissionCount`) trả HTTP 200; truy vấn `score` không hỗ trợ trả HTTP 400.
+
+Chạy API và client ở hai terminal trong thư mục Bài4; dừng API cũ trước để ứng dụng dùng mã mới:
+
+```powershell
+dotnet run --project .\GraphqlSubmissionSystem\src\Submission.GraphqlApi --urls http://localhost:5000
+dotnet run --project .\GraphqlSubmissionSystem\src\Submission.GraphqlClient -- http://localhost:5000
+```
