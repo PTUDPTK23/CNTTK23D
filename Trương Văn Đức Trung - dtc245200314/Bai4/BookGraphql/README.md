@@ -47,14 +47,14 @@ Client chạy ba query trên cùng POST /graphql:
 
 | Thao tác | Dự đoán trước khi chạy | Kết quả thật | Giải thích |
 | --- | --- | --- | --- |
-| Query books { id price } | 400 và lỗi tên trường | Chưa chạy | price không nằm trong schema rút gọn |
-| Query books { Title } | 400 | Chưa chạy | Tên trường phân biệt hoa thường |
-| Query book(id: 3) { title } | 400 | Chưa chạy | Parser chỉ hỗ trợ selection set books |
-| POST với query rỗng | 400 | Chưa chạy | Nấc kiểm tra đầu tiên |
-| GET /graphql | 405 | Chưa chạy | Chỉ ánh xạ POST /graphql |
-| POST không có Content-Type | 415 | Chưa chạy | Model binding cần JSON |
-| Tắt API rồi chạy Client | Connection refused | Chưa chạy | Hai project là hai tiến trình độc lập |
-| Query lặp id id title | 200, khóa id chỉ xuất hiện một lần | Chưa chạy | Parser dùng Distinct theo Ordinal |
+| Query books { id price } | 400 và lỗi tên trường | 400, errors chứa Truong khong ho tro: price. | price không nằm trong schema rút gọn |
+| Query books { Title } | 400 | 400, errors chứa Truong khong ho tro: Title. | Tên trường phân biệt hoa thường |
+| Query book(id: 3) { title } | 400 | 400, lỗi truy vấn không đúng dạng books { fields }. | Parser chỉ hỗ trợ selection set books |
+| POST với query rỗng | 400 | 400, errors chứa Truy van GraphQL khong duoc rong. | Nấc kiểm tra đầu tiên |
+| GET /graphql | 405 | 405 Method Not Allowed. | Chỉ ánh xạ POST /graphql |
+| POST không có Content-Type | 415 | 415 Unsupported Media Type. | Model binding cần JSON |
+| Tắt API rồi chạy Client | Connection refused | HttpRequestException: connection refused; client thoát mã 2. | Hai project là hai tiến trình độc lập |
+| Query lặp id id title | 200, khóa id chỉ xuất hiện một lần | 200, mỗi phần tử chỉ có id và title; id trùng được loại bỏ. | Parser dùng Distinct theo Ordinal |
 
 ## PI 4.2 - ba truy vấn viết tay cho BookGraphql mở rộng
 
