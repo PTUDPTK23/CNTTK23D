@@ -1,6 +1,6 @@
 # Bài 4 - REST và GraphQL
 
-Mã sinh viên: dtc245200314  
+Mã sinh viên: dtc245200314
 Sinh viên: Trương Văn Đức Trung
 
 Bài làm gồm hai phần:
