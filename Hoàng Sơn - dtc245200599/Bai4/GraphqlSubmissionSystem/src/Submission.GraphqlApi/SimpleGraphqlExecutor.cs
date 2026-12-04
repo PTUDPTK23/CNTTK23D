@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
@@ -26,7 +27,30 @@ internal sealed class SimpleGraphqlExecutor(IReadOnlyList<Assignment> assignment
             return GraphqlResponse.FromError($"Truong khong ho tro: {string.Join(", ", unsupported)}.");
         }
 
-        return GraphqlResponse.FromData(new() { ["assignments"] = assignments });
+        var shaped = assignments.Select(assignment => ShapeAssignment(assignment, fields)).ToArray();
+        return GraphqlResponse.FromData(new() { ["assignments"] = shaped });
+    }
+
+    private static Dictionary<string, object?> ShapeAssignment(
+        Assignment assignment,
+        IReadOnlyList<string> fields)
+    {
+        var shaped = new Dictionary<string, object?>(StringComparer.Ordinal);
+        foreach (var field in fields)
+        {
+            shaped[field] = field switch
+            {
+                "id" => assignment.Id,
+                "title" => assignment.Title,
+                "description" => assignment.Description,
+                "dueDate" => assignment.DueDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                "isOpen" => assignment.IsOpen,
+                "submissionCount" => assignment.Submissions.Count,
+                _ => throw new InvalidOperationException($"Truong chua duoc xu ly: {field}.")
+            };
+        }
+
+        return shaped;
     }
 
     private static List<string> ParseAssignmentFields(string query)
