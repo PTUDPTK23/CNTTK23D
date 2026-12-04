@@ -41,7 +41,7 @@ Client chạy ba query trên cùng POST /graphql:
 - Query đầy đủ trả id, title, author, year và genre.
 - Query yêu cầu price trả HTTP 400, errors ghi “Truong khong ho tro: price”.
 
-Ảnh chụp console client: ![Ba kết quả truy vấn BookGraphql](docs/evidence/bookgraphql-client.png)
+Output console client thật: [bookgraphql-client.txt](docs/evidence/bookgraphql-client.txt).
 
 ## Bảng phá thử
 
@@ -94,5 +94,6 @@ C. Mutation thêm Clean Architecture:
 ## Ghi chú kỹ thuật
 
 Regex và executor là bản học tập: chưa hỗ trợ argument, biến, alias, mutation hoặc selection lồng. Trường hợp không được hỗ trợ trả lỗi thay vì làm hỏng client. Dictionary giúp JSON chỉ có trường đã hỏi; JsonElement cho client đọc hình dạng phản hồi linh hoạt mà không cần DTO cho từng query.
+
 
 

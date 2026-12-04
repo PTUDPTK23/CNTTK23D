@@ -53,30 +53,30 @@ REST phù hợp thao tác có URL/tài nguyên ổn định, mã HTTP rõ và ca
 - Dashboard: assignments { id title dueDate submissionCount }.
 - Lỗi có chủ ý: assignments { id score }; client in errors và tiếp tục, không sập.
 
-Ảnh client và số byte thực sẽ được thêm sau lượt chạy xác minh.
+Output client thật: [edusubmit-client.txt](docs/evidence/edusubmit-client.txt).
 
 ## So sánh kích thước phản hồi
 
 Chỉ đếm bytes thân phản hồi qua HttpClient, không đếm header hay request:
 
-- REST GET /api/assignments: chờ chạy thật.
-- GraphQL POST /graphql với id/title/isOpen: chờ chạy thật.
+- REST GET /api/assignments: 687 byte.
+- GraphQL POST /graphql với id/title/isOpen: 189 byte, ít hơn REST 72,5% (REST lớn gấp 3,63 lần).
 
 ## Phá thử tám ca: dự đoán trước khi chạy
 
 | Thao tác | Dự đoán | Kết quả thật | Giải thích |
 | --- | --- | --- | --- |
-| Query assignments { Title } | 400 | Chưa chạy | Trường phân biệt hoa thường |
-| Query assignments { submissions { status } } | 400 | Chưa chạy | Parser mini chưa hỗ trợ trường lồng |
-| Query assignment(id: 1) { title } | 400 | Chưa chạy | Chưa hỗ trợ argument hoặc root assignment |
-| Query assignments { id id title } | 200, id chỉ một lần | Chưa chạy | Distinct loại trường trùng |
-| query { banana { id } assignments { id } } | 200, lấy phần assignments | Chưa chạy | Regex tìm assignments và bỏ root không biết |
-| POST không có Content-Type | 415 | Chưa chạy | Model binding yêu cầu application/json |
-| GET /graphql | 405 | Chưa chạy | Chỉ ánh xạ POST |
-| Body { "q": "..." } | 400, Query null | Chưa chạy | Tên khóa không khớp GraphqlRequest.Query |
+| Query assignments { Title } | 400 | 400, errors: Truong khong ho tro: Title. | Trường phân biệt hoa thường |
+| Query assignments { submissions { status } } | 400 | 400, errors: Truy van can co dang ... (selection nested). | Parser mini chưa hỗ trợ trường lồng |
+| Query assignment(id: 1) { title } | 400 | 400, errors: Truy van can co dang ... (argument/root unsupported). | Chưa hỗ trợ argument hoặc root assignment |
+| Query assignments { id id title } | 200, id chỉ một lần | 200, chỉ id/title; trường id trùng đã loại bỏ. | Distinct loại trường trùng |
+| query { banana { id } assignments { id } } | 200, lấy phần assignments | 200, chỉ trả assignments; root banana bị bỏ qua. | Regex tìm assignments và bỏ root không biết |
+| POST không có Content-Type | 415 | 415 UnsupportedMediaType. | Model binding yêu cầu application/json |
+| GET /graphql | 405 | 405 MethodNotAllowed. | Chỉ ánh xạ POST |
+| Body { "q": "..." } | 400, Query null | 400, errors: Truy van GraphQL khong duoc rong. | Tên khóa không khớp GraphqlRequest.Query |
 
 requests.http còn có query score bị từ chối, query rỗng và query bonus maxPoints.
 
 ## Ảnh kết quả chạy
 
-Ảnh sẽ được lưu trong docs/evidence sau khi chạy trong VS Code.
+Kết quả console thật được lưu tại docs/evidence/edusubmit-client.txt; số đo là thân response UTF-8, không gồm header.

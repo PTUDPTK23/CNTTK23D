@@ -1,0 +1,55 @@
+
+Truy van gon cho danh sach bai tap
+----------------------------------
+{
+  "assignments": [
+    {
+      "id": 1,
+      "title": "Bai tap REST API",
+      "isOpen": true
+    },
+    {
+      "id": 2,
+      "title": "Bai tap SignalR",
+      "isOpen": true
+    },
+    {
+      "id": 3,
+      "title": "Bai tap GraphQL",
+      "isOpen": false
+    }
+  ]
+}
+
+Truy van cho bang dieu khien giang vien
+---------------------------------------
+{
+  "assignments": [
+    {
+      "id": 1,
+      "title": "Bai tap REST API",
+      "dueDate": "2026-03-15",
+      "submissionCount": 2
+    },
+    {
+      "id": 2,
+      "title": "Bai tap SignalR",
+      "dueDate": "2026-04-01",
+      "submissionCount": 1
+    },
+    {
+      "id": 3,
+      "title": "Bai tap GraphQL",
+      "dueDate": "2026-04-15",
+      "submissionCount": 0
+    }
+  ]
+}
+
+Truy van loi - truong khong ho tro
+----------------------------------
+Loi 400: Truong khong ho tro: score.
+
+So sanh kich thuoc phan hoi cho man hinh danh sach
+REST GET /api/assignments: 687 byte
+GraphQL POST /graphql: 189 byte (id, title, isOpen)
