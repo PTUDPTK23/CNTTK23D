@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 var assignments = new List<Assignment>
 {
     new(
@@ -28,10 +30,27 @@ var assignments = new List<Assignment>
 
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
+var executor = new SimpleGraphqlExecutor(assignments);
+
+app.MapGet("/", () => Results.Ok(new
+{
+    service = "GraphqlSubmissionApi",
+    graphqlEndpoint = "/graphql"
+}));
+
+app.MapGet("/api/assignments", () => Results.Ok(assignments));
+
+app.MapPost("/graphql", (GraphqlRequest request) =>
+{
+    var response = executor.Execute(request.Query);
+    return response.HasErrors
+        ? (IResult)Results.BadRequest(response)
+        : Results.Ok(response);
+});
 
 app.Run();
 
-sealed record Assignment(
+public sealed record Assignment(
     int Id,
     string Title,
     string Description,
@@ -40,4 +59,19 @@ sealed record Assignment(
     int MaxPoints,
     List<Submission> Submissions);
 
-sealed record Submission(string StudentCode, string Status);
+public sealed record Submission(string StudentCode, string Status);
+public sealed record GraphqlRequest(string? Query);
+
+public sealed record GraphqlResponse(
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    Dictionary<string, object?>? Data,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    string[]? Errors)
+{
+    [JsonIgnore]
+    public bool HasErrors => Errors is { Length: > 0 };
+
+    public static GraphqlResponse FromData(Dictionary<string, object?> data) => new(data, null);
+
+    public static GraphqlResponse FromError(string message) => new(null, [message]);
+}
