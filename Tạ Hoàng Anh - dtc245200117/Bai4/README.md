@@ -94,6 +94,31 @@ Các ca dưới đây được chạy thật với API tại `http://localhost:5
 
 Ca 1–5 dùng cùng một API đang chạy; ca 6 được thử sau khi dừng API. Bài học: parser tối giản có giới hạn cú pháp, model binding phụ thuộc `Content-Type`, và client phải xử lý mất kết nối nếu cần retry.
 
+## EduSubmit GraphQL – câu hỏi thiết kế
+
+| Câu hỏi | Trả lời |
+|---|---|
+| Trường nào cần cho từng màn hình? | Danh sách sinh viên chọn `id`, `title`, `isOpen`; bảng điều khiển giảng viên chọn `id`, `title`, `dueDate`, `submissionCount`. |
+| Kiểu dữ liệu và quan hệ ra sao? | `Assignment` có `id`, `title`, `description`, `maxPoints`, `dueDate`, `isOpen`, `submissionCount`; một `Assignment` có nhiều `Submission`. |
+| Điểm vào là gì? | `Query.assignments` không nhận tham số trong bản giáo trình; request được gửi bằng `POST /graphql`. |
+| Resolver lấy và định dạng dữ liệu thế nào? | Resolver đọc các thuộc tính trực tiếp; định dạng `dueDate` thành `yyyy-MM-dd`; tính `submissionCount` bằng số phần tử trong `Submissions`. |
+| Lỗi và thành công được trả ra sao? | Query rỗng, sai dạng hoặc có trường không hỗ trợ trả HTTP 400 cùng `errors`; query hợp lệ trả HTTP 200 cùng `data`. |
+
+`Dictionary<string, object?>` phù hợp ở API vì mỗi query có thể chọn một tập khóa khác nhau; dictionary chỉ chứa đúng các trường được hỏi. Client dùng `JsonElement` để đọc `data` mà không cần DTO cố định cho từng hình dạng phản hồi. REST vẫn phù hợp với thao tác tài nguyên và CRUD quen thuộc; GraphQL hữu ích cho các màn hình EduSubmit cần chọn tập trường khác nhau hoặc gộp dữ liệu trong một request. Hai cách có thể cùng tồn tại.
+
+### Lộ trình EduSubmit GraphQL theo slide
+
+| Bước | Việc | Tệp chính | Kết quả / bằng chứng |
+|---|---|---|---|
+| 1 | Tạo solution và hai project | Dòng lệnh | Build solution thành công. |
+| 2 | Khai báo `Assignment`, `Submission` và ba bài tập mẫu | `Program.cs` | Dữ liệu mẫu nằm trong bộ nhớ. |
+| 3 | Thêm `MapPost("/graphql")` và tạo executor một lần | `Program.cs` | `GET /` giới thiệu service; `POST /graphql` là điểm vào. |
+| 4 | Kiểm tra query rỗng, dạng truy vấn và trường được hỗ trợ | `SimpleGraphqlExecutor.cs` | Trường lạ như `score` trả HTTP 400. |
+| 5 | Định hình assignment và tính `submissionCount` | `SimpleGraphqlExecutor.cs` | Chỉ trả trường được yêu cầu; `curl` nhận đúng các khóa. |
+| 6 | Gửi query cho hai màn hình và một query lỗi | `Client/Program.cs` | Hai phản hồi thành công và một khối lỗi. |
+| 7 | Đo kích thước phản hồi REST và GraphQL | `Client/Program.cs` | Số đo ghi bên dưới là từ lần chạy thực tế; có thể khác số minh họa trên slide khi dữ liệu mẫu khác. |
+| 8 | Thêm ca trong `requests.http`, phá thử, hoàn thiện README và PR | `requests.http`, `README.md` | Có các ca kiểm tra và bảng dự đoán/kết quả/giải thích; PR do người dùng tạo. |
+
 ## GraphqlSubmissionSystem – Bước 1–3
 
 Tạo solution `GraphqlSubmissionSystem` cùng cấp với `BookGraphql`, gồm `Submission.GraphqlApi` và `Submission.GraphqlClient`. API có ba assignment mẫu với các trạng thái submission `received`, `processing`, `graded`; `SimpleGraphqlExecutor` được khởi tạo một lần và nhận mọi request qua `POST /graphql`. Ở ba bước đầu, executor cố ý trả lỗi giữ chỗ để các bước sau bổ sung parser và resolver. `GET /` trả HTTP 200 cùng thông tin service.
@@ -125,13 +150,17 @@ Kết quả đã chạy: build thành công, `GET /` trả HTTP 200, và `POST /
 
 ### EduSubmit GraphQL – Bước 4: kiểm tra truy vấn
 
-`SimpleGraphqlExecutor` hiện kiểm tra lần lượt ba nấc: query rỗng, cú pháp không có `assignments { ... }`, rồi trường không thuộc lược đồ. `ParseAssignmentFields` lấy danh sách tên trường bằng Regex; danh sách cho phép là `id`, `title`, `description`, `dueDate`, `isOpen`, `submissionCount`. Trường `score` bị từ chối bằng HTTP 400. Truy vấn hợp lệ sẽ được định hình ở Bước 5.
+`SimpleGraphqlExecutor` hiện kiểm tra lần lượt ba nấc: query rỗng, cú pháp không có `assignments { ... }`, rồi trường không thuộc lược đồ. `ParseAssignmentFields` lấy danh sách tên trường bằng Regex; danh sách cho phép là `id`, `title`, `description`, `maxPoints`, `dueDate`, `isOpen`, `submissionCount`. Trường `score` bị từ chối bằng HTTP 400. Truy vấn hợp lệ sẽ được định hình ở Bước 5.
 
 Ba ca trong `GraphqlSubmissionSystem/requests.http` lần lượt kiểm tra query rỗng, sai dạng và trường `score`; cả ba trả HTTP 400 với thông báo tương ứng.
 
+![EduSubmit GraphQL Bước 4: trường score bị từ chối HTTP 400](docs/edusubmit-graphql-buoc4-invalid-field.png)
+
 ### EduSubmit GraphQL – Bước 5: định hình Assignment
 
-`ShapeAssignment` tạo dictionary chỉ gồm các trường được hỏi. `dueDate` được đổi sang chuỗi `yyyy-MM-dd`; `submissionCount` được tính từ `assignment.Submissions.Count`, không gửi cả danh sách submission về máy khách. Query `id title dueDate submissionCount` trả HTTP 200 với ba assignment và các số lượt nộp lần lượt là 2, 1, 0.
+`ShapeAssignment` tạo dictionary chỉ gồm các trường được hỏi. `maxPoints` được đọc từ thuộc tính của `Assignment`; `dueDate` được đổi sang chuỗi `yyyy-MM-dd`; `submissionCount` được tính từ `assignment.Submissions.Count`, không gửi cả danh sách submission về máy khách. BT1 được cài đặt bằng cách thêm `maxPoints` vào record, dữ liệu mẫu, danh sách trường hỗ trợ và resolver. Query `id title maxPoints` trả HTTP 200; query `id title dueDate submissionCount` trả HTTP 200 với ba assignment và số lượt nộp lần lượt là 2, 1, 0.
+
+![EduSubmit GraphQL Bước 5: chọn trường assignment và tính submissionCount](docs/edusubmit-graphql-buoc5-shaped-assignment.png)
 
 ### EduSubmit GraphQL – Bước 6: máy khách gửi ba truy vấn
 
@@ -144,9 +173,19 @@ dotnet run --project .\GraphqlSubmissionSystem\src\Submission.GraphqlApi --urls 
 dotnet run --project .\GraphqlSubmissionSystem\src\Submission.GraphqlClient -- http://localhost:5000
 ```
 
+![EduSubmit GraphQL Bước 6: client chạy truy vấn danh sách và bắt đầu bảng điều khiển](docs/edusubmit-graphql-buoc6-client-part1.png)
+
+![EduSubmit GraphQL Bước 6: bảng điều khiển và truy vấn score bị từ chối](docs/edusubmit-graphql-buoc6-client-part2.png)
+
 ### EduSubmit GraphQL – Bước 7: đo kích thước phản hồi
 
-API có thêm `GET /api/assignments`, trả toàn bộ dữ liệu assignment cùng danh sách submission. Client so sánh body JSON của endpoint này với GraphQL cùng màn hình danh sách (`id`, `title`, `isOpen`) trên cùng API. Kết quả chạy thật: REST 625 byte, GraphQL 198 byte; GraphQL giảm khoảng 68% kích thước body (số đo phụ thuộc dữ liệu mẫu).
+API có thêm `GET /api/assignments`, trả toàn bộ dữ liệu assignment cùng danh sách submission. Client so sánh body JSON của endpoint này với GraphQL cùng màn hình danh sách (`id`, `title`, `isOpen`) trên cùng API. Kết quả chạy thật sau khi bổ sung BT1 `maxPoints`: REST 673 byte, GraphQL 198 byte; GraphQL giảm khoảng 71% kích thước body. Query màn hình vẫn chỉ lấy `id`, `title`, `isOpen`, còn REST trả toàn bộ assignment và submission. Số đo 596/207 trên slide là số minh họa của bộ dữ liệu trong tài liệu; ảnh terminal kèm theo ghi kết quả chạy thực tế của phiên bản này.
+
+![EduSubmit GraphQL Bước 7: kết quả truy vấn danh sách](docs/edusubmit-graphql-buoc7-client-part1.png)
+
+![EduSubmit GraphQL Bước 7: kết quả truy vấn dashboard](docs/edusubmit-graphql-buoc7-client-part2.png)
+
+![EduSubmit GraphQL Bước 7: lỗi score và so sánh kích thước phản hồi](docs/edusubmit-graphql-buoc7-byte-comparison.png)
 
 ### EduSubmit GraphQL – Bước 8: phá thử
 
