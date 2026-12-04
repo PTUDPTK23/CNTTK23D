@@ -13,6 +13,9 @@ static class BookQueries
 
     public static GraphqlResponse ExecuteQuery(string? query)
     {
+        if (query is { Length: > BookQueryParser.MaxQueryLength })
+            return GraphqlResponse.FromError($"Truy van khong duoc dai qua {BookQueryParser.MaxQueryLength} ky tu.");
+
         if (string.IsNullOrWhiteSpace(query))
             return GraphqlResponse.FromError("Truy van GraphQL khong duoc rong.");
 
