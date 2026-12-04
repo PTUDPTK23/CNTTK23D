@@ -6,7 +6,7 @@ sealed class SimpleGraphqlExecutor
 {
     // "Luoc do" thu nho: may khach chi duoc chon trong cac ten nay
     private static readonly string[] SupportedAssignmentFields =
-        ["id", "title", "description", "dueDate", "isOpen", "submissionCount"];
+        ["id", "title", "description", "dueDate", "isOpen", "submissionCount", "maxPoints"];
 
     private readonly List<Assignment> _assignments;
 
@@ -65,6 +65,8 @@ sealed class SimpleGraphqlExecutor
                 "isOpen" => assignment.IsOpen,
                 // Truong tinh ra: dem danh sach luot nop, khong luu san
                 "submissionCount" => assignment.Submissions.Count,
+                // BT1: diem toi da, doc thang thuoc tinh
+                "maxPoints" => assignment.MaxPoints,
                 _ => null
             };
         }

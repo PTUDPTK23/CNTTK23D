@@ -7,6 +7,7 @@
 //   dueDate: String
 //   isOpen: Boolean!
 //   submissionCount: Int!   # truong tinh ra, khong luu san
+//   maxPoints: Int!         # BT1: diem toi da
 // }
 // type Query {
 //   assignments: [Assignment!]!
@@ -20,15 +21,15 @@ var assignments = new List<Assignment>
 {
     new(Id: 1, Title: "Bai tap REST API",
         Description: "Xay dung API quan ly bai tap va luot nop.",
-        DueDate: new DateOnly(2026, 3, 15), IsOpen: true,
+        DueDate: new DateOnly(2026, 3, 15), IsOpen: true, MaxPoints: 10,
         Submissions: [new Submission("SV001", "received"), new Submission("SV002", "graded")]),
     new(Id: 2, Title: "Bai tap SignalR",
         Description: "Day trang thai luot nop theo thoi gian thuc.",
-        DueDate: new DateOnly(2026, 3, 29), IsOpen: true,
+        DueDate: new DateOnly(2026, 3, 29), IsOpen: true, MaxPoints: 10,
         Submissions: [new Submission("SV001", "processing")]),
     new(Id: 3, Title: "Bai tap GraphQL",
         Description: "Xay dung diem cuoi /graphql cho danh sach bai tap.",
-        DueDate: new DateOnly(2026, 4, 12), IsOpen: false,
+        DueDate: new DateOnly(2026, 4, 12), IsOpen: false, MaxPoints: 20,
         Submissions: [])
 };
 
@@ -57,5 +58,5 @@ record GraphqlRequest(string? Query);
 
 // Kieu du lieu: Status la chuoi received / processing / graded nhu Bai 3
 record Assignment(int Id, string Title, string Description, DateOnly DueDate,
-    bool IsOpen, List<Submission> Submissions);
+    bool IsOpen, int MaxPoints, List<Submission> Submissions);
 record Submission(string StudentCode, string Status);
