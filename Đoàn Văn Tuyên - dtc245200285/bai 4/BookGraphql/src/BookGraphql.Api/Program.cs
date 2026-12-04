@@ -16,6 +16,9 @@ app.MapGet("/", () => Results.Ok(new
     graphqlEndpoint = "/graphql"
 }));
 
+app.MapPost("/graphql", (GraphqlRequest request) => Results.Ok(request));
+
 app.Run();
 
 record Book(int Id, string Title, string Author, int Year, string Genre);
+record GraphqlRequest(string Query);
