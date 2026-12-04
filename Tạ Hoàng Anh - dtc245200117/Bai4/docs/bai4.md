@@ -122,3 +122,9 @@ Kết quả đã chạy: build thành công, `GET /` trả HTTP 200, và `POST /
 Ảnh chạy thật: request JSON được parse thành công; executor hiện trả lỗi giữ chỗ cho các bước tiếp theo.
 
 ![GraphqlSubmissionSystem – Bước 1–3: kết quả gọi API](graphqlsubmission-buoc1-3-terminal.png)
+
+### EduSubmit GraphQL – Bước 4: kiểm tra truy vấn
+
+`SimpleGraphqlExecutor` hiện kiểm tra lần lượt ba nấc: query rỗng, cú pháp không có `assignments { ... }`, rồi trường không thuộc lược đồ. `ParseAssignmentFields` lấy danh sách tên trường bằng Regex; danh sách cho phép là `id`, `title`, `description`, `dueDate`, `isOpen`, `submissionCount`. Trường `score` bị từ chối bằng HTTP 400. Truy vấn hợp lệ sẽ được định hình ở Bước 5.
+
+Ba ca trong `GraphqlSubmissionSystem/requests.http` lần lượt kiểm tra query rỗng, sai dạng và trường `score`; cả ba trả HTTP 400 với thông báo tương ứng.
