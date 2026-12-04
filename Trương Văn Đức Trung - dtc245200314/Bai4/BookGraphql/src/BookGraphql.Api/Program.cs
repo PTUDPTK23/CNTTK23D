@@ -9,7 +9,10 @@ app.MapGet("/", () => Results.Ok(new
 }));
 
 app.MapPost("/graphql", (GraphqlRequest request) =>
-    Results.Ok(new { accepted = request.Query }));
+{
+    var response = BookGraphqlExecutor.Execute(request.Query, books);
+    return response.HasErrors ? Results.BadRequest(response) : Results.Ok(response);
+});
 
 app.Run();
 
