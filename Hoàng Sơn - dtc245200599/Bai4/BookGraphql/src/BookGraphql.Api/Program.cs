@@ -19,9 +19,56 @@ app.MapGet("/", () => Results.Ok(new
 }));
 
 app.MapPost("/graphql", (GraphqlRequest request) =>
-    Results.Ok(new { fields = ParseBookFields(request.Query ?? "") }));
+    ExecuteQuery(request.Query, books));
 
 app.Run();
+
+static IResult ExecuteQuery(string? query, List<Book> books)
+{
+    if (string.IsNullOrWhiteSpace(query))
+    {
+        return QueryError("Truy van GraphQL khong duoc rong.");
+    }
+
+    var requestedFields = ParseBookFields(query);
+    if (requestedFields.Count == 0)
+    {
+        return QueryError("Truy van can co dang: query { books { id title } }.");
+    }
+
+    var supportedFields = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "id", "title", "author", "year", "genre"
+    };
+    var unsupportedFields = requestedFields
+        .Where(field => !supportedFields.Contains(field))
+        .ToArray();
+
+    if (unsupportedFields.Length > 0)
+    {
+        return QueryError(
+            $"Truong khong ho tro: {string.Join(", ", unsupportedFields)}. " +
+            "Cac truong ho tro: id, title, author, year, genre.");
+    }
+
+    var selectedBooks = books.Select(book => requestedFields.ToDictionary(
+        field => field,
+        field => field switch
+        {
+            "id" => (object)book.Id,
+            "title" => book.Title,
+            "author" => book.Author,
+            "year" => book.Year,
+            "genre" => book.Genre,
+            _ => throw new InvalidOperationException($"Truong chua duoc xu ly: {field}.")
+        },
+        StringComparer.Ordinal)).ToArray();
+
+    return Results.Ok(new { data = new { books = selectedBooks } });
+}
+
+static IResult QueryError(string message) =>
+    Results.BadRequest(new { data = (object?)null, errors = new[] { message } });
 
 static List<string> ParseBookFields(string query)
 {
