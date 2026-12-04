@@ -32,9 +32,25 @@ var assignments = new List<Assignment>
         Submissions: [])
 };
 
-app.MapGet("/", () => Results.Ok(new { service = "EduSubmitGraphqlApi", assignments = assignments.Count }));
+// Executor tao mot lan, dung lai cho moi yeu cau
+var executor = new SimpleGraphqlExecutor(assignments);
+
+// GET / : gioi thieu dich vu
+app.MapGet("/", () => Results.Ok(new { service = "EduSubmitGraphqlApi", graphqlEndpoint = "/graphql" }));
+
+// Mot diem cuoi duy nhat cho moi truy van GraphQL
+app.MapPost("/graphql", (GraphqlRequest request) =>
+{
+    var response = executor.Execute(request.Query);
+    return response.HasErrors
+        ? Results.BadRequest(response)
+        : Results.Ok(response);
+});
 
 app.Run();
+
+// Than yeu cau: { "query": "..." }
+record GraphqlRequest(string? Query);
 
 // Kieu du lieu: Status la chuoi received / processing / graded nhu Bai 3
 record Assignment(int Id, string Title, string Description, DateOnly DueDate,
