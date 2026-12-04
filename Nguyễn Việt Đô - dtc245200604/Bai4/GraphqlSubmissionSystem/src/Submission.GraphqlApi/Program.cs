@@ -7,11 +7,11 @@ var app = builder.Build();
 
 List<Assignment> assignments =
 [
-    new(1, "Bai tap REST API", "Xay dung API quan ly bai tap va luot nop.", new(2026, 3, 15), true,
+    new(1, "Bai tap REST API", "Xay dung API quan ly bai tap va luot nop.", new(2026, 3, 15), true, 100,
         [new("SV001", "received"), new("SV002", "graded")]),
-    new(2, "Bai tap SignalR", "Gui trang thai luot nop theo thoi gian thuc.", new(2026, 3, 22), true,
+    new(2, "Bai tap SignalR", "Gui trang thai luot nop theo thoi gian thuc.", new(2026, 3, 22), true, 100,
         [new("SV001", "processing")]),
-    new(3, "Bai tap GraphQL", "Truy van cac truong can thiet cho tung man hinh.", new(2026, 3, 29), false, [])
+    new(3, "Bai tap GraphQL", "Truy van cac truong can thiet cho tung man hinh.", new(2026, 3, 29), false, 100, [])
 ];
 
 app.MapGet("/", () => Results.Ok(new { service = "Submission.GraphqlApi", graphqlEndpoint = "/graphql" }));
@@ -40,6 +40,6 @@ app.Run();
 
 sealed record GraphqlRequest(string? Query);
 
-sealed record Assignment(int Id, string Title, string Description, DateOnly DueDate, bool IsOpen,
+sealed record Assignment(int Id, string Title, string Description, DateOnly DueDate, bool IsOpen, int MaxPoints,
     List<Submission> Submissions);
 sealed record Submission(string StudentCode, string Status);

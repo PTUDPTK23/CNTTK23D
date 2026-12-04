@@ -3,7 +3,7 @@ using System.Globalization;
 sealed class SimpleGraphqlExecutor(List<Assignment> assignments)
 {
     private static readonly HashSet<string> AssignmentScalars =
-        ["id", "title", "description", "dueDate", "isOpen", "submissionCount"];
+        ["id", "title", "description", "dueDate", "isOpen", "submissionCount", "maxPoints"];
 
     public IResult Execute(string? query)
     {
@@ -33,7 +33,9 @@ sealed class SimpleGraphqlExecutor(List<Assignment> assignments)
             string? children = (type, field.Name) switch
             {
                 ("Query", "assignments") => "Assignment",
+                ("Assignment", "submissions") => "Submission",
                 ("Assignment", _) when AssignmentScalars.Contains(field.Name) => null,
+                ("Submission", "studentCode" or "status") => null,
                 _ => throw new GraphqlException($"Truong khong ho tro: {field.Name}. Kieu: {type}.")
             };
             if (children is not null && field.Selection is null)
@@ -56,15 +58,24 @@ sealed class SimpleGraphqlExecutor(List<Assignment> assignments)
             "dueDate" => assignment.DueDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             "isOpen" => assignment.IsOpen,
             "submissionCount" => assignment.Submissions.Count,
+            "maxPoints" => assignment.MaxPoints,
+            "submissions" => assignment.Submissions.Select(s => ShapeSubmission(s, f.Selection!)).ToArray(),
             _ => throw new InvalidOperationException("Truong chua duoc kiem tra.")
         });
+
+    private static Dictionary<string, object?> ShapeSubmission(Submission submission, List<Field> fields) =>
+        Shape(fields, f => f.Name == "studentCode" ? submission.StudentCode : submission.Status);
 
     private static Dictionary<string, object?> Shape(List<Field> fields, Func<Field, object?> resolve)
     {
         var result = new Dictionary<string, object?>();
-        foreach (var field in fields)
-            if (!result.ContainsKey(field.Name))
-                result.Add(field.Name, resolve(field));
+        foreach (var group in fields.GroupBy(f => f.Name))
+        {
+            var first = group.First();
+            var field = first.Selection is null || group.Count() == 1 ? first
+                : first with { Selection = group.SelectMany(f => f.Selection!).ToList() };
+            result.Add(field.Name, resolve(field));
+        }
         return result;
     }
 
