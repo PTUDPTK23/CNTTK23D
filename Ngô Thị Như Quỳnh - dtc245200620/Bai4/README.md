@@ -11,7 +11,8 @@ Bài 4/
 │   └── LoiGiai/             # BT2: parser đệ quy cho truy vấn lồng, cổng 5300
 ├── Shared/                 # Máy khách HTTP dùng chung, JsonElement + xử lý errors
 ├── MinhChung/              # Build, log máy khách, kết quả HTTP và phép đo byte
-├── scripts/verify.py       # Kiểm thử tích hợp HTTP; Python standard library
+├── scripts/                # Kiểm thử tích hợp và hiển thị minh chứng HTTP
+├── output/pdf/             # Mẫu PI 4.2 hai trang để in và chép tay
 ├── KiemTra.ps1             # Restore, build và chạy kiểm thử tự động
 ├── Directory.Build.props   # .NET 10, nullable, cảnh báo được coi là lỗi
 └── NuGet.Config            # Không cần nguồn NuGet bên ngoài
@@ -61,6 +62,20 @@ Script build cả hai solution và BT2, mở các API bằng tiến trình riên
 
 Lần chạy đã lưu: **41/41 ca đạt**, cả 3 mục build đều **0 warning, 0 error**. Xem [bảng kiểm thử thực tế](MinhChung/KetQuaKiemThu.md), [log build](MinhChung/build.txt), [máy khách BookGraphql](MinhChung/BookGraphql-client.txt) và [máy khách EduSubmit](MinhChung/EduSubmit-client.txt).
 
+## Ảnh chụp kết quả chạy thật
+
+Ảnh dưới đây chụp trực tiếp cửa sổ terminal gửi 3 truy vấn đến API đang chạy bằng .NET HttpClient trong PowerShell. Nội dung JSON và HTTP status được lấy trực tiếp từ phản hồi; ảnh không dựng lại từ log. Log chạy hai chương trình C# vẫn được giữ riêng trong `MinhChung` và đã qua bộ kiểm thử tự động.
+
+![BookGraphql: hai truy vấn hợp lệ và trường price trả 400](MinhChung/AnhChay/BookGraphql-terminal.png)
+
+![EduSubmit: hai màn hình, lỗi score và số byte đo trực tiếp](MinhChung/AnhChay/EduSubmit-terminal.png)
+
+Muốn hiển thị lại, bật API tương ứng rồi chạy `./scripts/HienThiMinhChung.ps1 -Bai BookGraphql` hoặc `-Bai EduSubmit` từ thư mục gốc. Script chỉ gửi yêu cầu HTTP đến localhost, giữ kết quả hiển thị 90 giây.
+
+## PI 4.2 - bản tham khảo và phiếu viết tay
+
+[Mở PDF hai trang](output/pdf/PI4.2-Mau-chep-tay.pdf): trang 1 có đầy đủ đáp án A/B/C; trang 2 là phiếu có dòng kẻ để tự chép. In trang 2, điền họ tên/MSSV và chép ba truy vấn bằng tay. Đây là mẫu để hoàn thành thao tác viết tay, chưa phải bản viết tay của sinh viên.
+
 ## Thiết kế - 5 câu hỏi
 
 | Câu hỏi | BookGraphql | EduSubmit |
@@ -98,7 +113,7 @@ BT3 gọi tuần tự 10 lần sau warm-up. REST nhận đủ tài nguyên: **6.
 | Mục | Tệp / cách kiểm tra |
 |---|---|
 | BookGraphql đủ 8 bước | Source API, client, schema, requests.http, README; lịch sử commit B1 đến B8. |
-| PI 4.2, truy vấn A/B/C | [PI4.2-TruyVan.graphql](BookGraphql/PI4.2-TruyVan.graphql), theo lược đồ mở rộng trang 47. Nếu thu bản viết tay, cần chép lại 3 truy vấn ra giấy. |
+| PI 4.2, truy vấn A/B/C | [Truy vấn](BookGraphql/PI4.2-TruyVan.graphql) và [mẫu PDF để in/chép tay](output/pdf/PI4.2-Mau-chep-tay.pdf); thao tác viết trên giấy cần sinh viên tự thực hiện. |
 | EduSubmit đủ 8 bước | Source API, `SimpleGraphqlExecutor.cs`, client và phép đo byte. |
 | BT1 maxPoints | Có ở record, dữ liệu mẫu, SDL, supported fields, switch và ca kiểm thử riêng. |
 | BT2 truy vấn lồng | `EduSubmit/LoiGiai`, parser đệ quy riêng, cổng 5300. |

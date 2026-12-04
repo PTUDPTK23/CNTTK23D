@@ -27,6 +27,12 @@ Xem [README chung](../README.md) để chạy, kiểm tra 5 câu hỏi thiết k
 
 Xem [log chạy máy khách](../MinhChung/EduSubmit-client.txt), [log khi API tắt](../MinhChung/EduSubmit-offline-client.txt), [số đo máy](../MinhChung/do-byte.json) và [bảng kiểm thử](../MinhChung/KetQuaKiemThu.md).
 
+## Ảnh chụp terminal
+
+Ảnh chụp cửa sổ gửi HTTP thực tế đến API bằng script `HienThiMinhChung.ps1`; các ca tương ứng cũng đã chạy bằng client C# trong log phía trên.
+
+![EduSubmit - ba truy vấn HTTP thực tế](../MinhChung/AnhChay/EduSubmit-terminal.png)
+
 ## Bảng phá thử - 8 ca
 
 Dự đoán được khai báo trước khi gửi yêu cầu. Tất cả kết quả đã được chạy thật trên bản cơ bản.
