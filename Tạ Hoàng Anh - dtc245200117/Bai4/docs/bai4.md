@@ -20,3 +20,11 @@ Ghi SDL minh họa cho kiểu `Book` với `id`, `title`, `author`, `year`, `gen
 Kết quả bước này: SDL và record có cùng cấu trúc, danh sách `books` có 5 phần tử. Chưa có endpoint GraphQL để truy vấn dữ liệu; phần đó sẽ được thêm ở bước sau.
 
 ![Build solution thành công sau Bước 2](graphql-buoc2-build.png)
+
+### Bước 3 – Điểm cuối GraphQL
+
+Thêm `GET /` trả JSON giới thiệu dịch vụ với `service: "BookGraphqlApi"` và `graphqlEndpoint: "/graphql"`. Thêm điểm cuối duy nhất `POST /graphql`; ASP.NET Core bind thân JSON `{ "query": "..." }` vào `GraphqlRequest`. Ở bước này endpoint tạm trả lại request; bộ thực thi truy vấn sẽ được bổ sung sau. Solution build thành công.
+
+![BookGraphql API đang chạy tại cổng 5200](graphql-buoc3-server.png)
+
+![GET / trả HTTP 200 và JSON giới thiệu dịch vụ](graphql-buoc3-get-root.png)

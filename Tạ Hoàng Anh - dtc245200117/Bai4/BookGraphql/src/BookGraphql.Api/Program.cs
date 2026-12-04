@@ -14,8 +14,17 @@ var books = new List<Book>
     new(5, "Web API Design", "Brian Mulloy", 2012, "Web")
 };
 
-app.MapGet("/", () => "Hello World!");
+app.MapGet("/", () => Results.Ok(new
+{
+    service = "BookGraphqlApi",
+    graphqlEndpoint = "/graphql"
+}));
+
+// Bước 3: tạm trả lại request; ExecuteQuery sẽ được thêm ở bước 5.
+app.MapPost("/graphql", (GraphqlRequest request) => Results.Ok(request));
 
 app.Run();
+
+record GraphqlRequest(string Query);
 
 record Book(int Id, string Title, string Author, int Year, string Genre);
