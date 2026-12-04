@@ -28,3 +28,10 @@ Thêm `GET /` trả JSON giới thiệu dịch vụ với `service: "BookGraphql
 ![BookGraphql API đang chạy tại cổng 5200](docs/graphql-buoc3-server.png)
 
 ![GET / trả HTTP 200 và JSON giới thiệu dịch vụ](docs/graphql-buoc3-get-root.png)
+
+### Bước 4 – ParseBookFields đọc tên trường
+
+Thêm `ParseBookFields`: chuẩn hóa khoảng trắng bằng Regex, tìm đoạn `books { ... }` và tách nội dung nhóm `fields` thành danh sách tên trường, loại bỏ mục trùng theo `Ordinal`. Ví dụ `query { books { id title } }` cho danh sách `id`, `title`. Bản parser học tập này chưa xử lý query lồng, argument hoặc alias.
+
+
+![BookGraphql API chạy sau khi thêm ParseBookFields](docs/graphql-buoc4-server.png)
