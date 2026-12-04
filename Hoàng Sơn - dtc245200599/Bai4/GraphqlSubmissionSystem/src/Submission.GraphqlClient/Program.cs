@@ -25,6 +25,32 @@ const string invalidQuery = """
 await SendQueryAsync("Truy van gon cho danh sach bai tap", compactQuery);
 await SendQueryAsync("Truy van cho bang dieu khien giang vien", dashboardQuery);
 await SendQueryAsync("Truy van loi - truong khong ho tro", invalidQuery);
+await ComparePayloadSizesAsync();
+
+async Task ComparePayloadSizesAsync()
+{
+    try
+    {
+        var restBytes = (await http.GetByteArrayAsync("/api/assignments")).Length;
+        using var response = await http.PostAsJsonAsync("/graphql", new GraphqlRequest(compactQuery));
+        response.EnsureSuccessStatusCode();
+        var graphqlBytes = (await response.Content.ReadAsByteArrayAsync()).Length;
+
+        Console.WriteLine("So sanh kich thuoc phan hoi");
+        Console.WriteLine($"REST GET /api/assignments: {restBytes} byte");
+        Console.WriteLine($"GraphQL POST /graphql: {graphqlBytes} byte");
+        Console.WriteLine(FormattableString.Invariant(
+            $"GraphQL giam {(1.0 - (double)graphqlBytes / restBytes):P1} so byte."));
+    }
+    catch (HttpRequestException ex)
+    {
+        Console.WriteLine($"Khong do duoc phan hoi: {ex.Message}");
+    }
+    catch (TaskCanceledException)
+    {
+        Console.WriteLine("Het thoi gian khi do kich thuoc phan hoi.");
+    }
+}
 
 async Task SendQueryAsync(string title, string query)
 {
