@@ -52,6 +52,20 @@ Máy khách: `PostAsJsonAsync` gửi truy vấn, kiểm tra **mã trạng thái*
 
 ## Kết quả chạy (04/12/2026)
 
+**Terminal 1 – máy chủ** (`--urls http://localhost:5200`):
+
+![May chu](img/b7-may-chu.png)
+
+**Terminal 2 – máy khách**, phần đầu (truy vấn rút gọn: mỗi cuốn 2 khóa):
+
+![May khach phan dau](img/b7-may-khach-1.png)
+
+**Terminal 2 – máy khách**, phần cuối (truy vấn đầy đủ 5 khóa và truy vấn lỗi `price` → 400):
+
+![May khach phan cuoi](img/b7-may-khach-2.png)
+
+Output dạng chữ:
+
 ```
 Truy van rut gon - chi can id va title
 --------------------------------------
