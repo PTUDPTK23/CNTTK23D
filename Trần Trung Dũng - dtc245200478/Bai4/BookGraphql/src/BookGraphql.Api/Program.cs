@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
 
 var books = new List<Book>
 {
@@ -29,6 +30,25 @@ app.MapPost("/graphql", (GraphqlRequest request) =>
 });
 
 app.Run();
+
+static List<string> ParseBookFields(string query)
+{
+    var normalized = Regex.Replace(query, @"\s+", " ");
+    var match = Regex.Match(
+        normalized,
+        @"books\s*\{\s*(?<fields>[A-Za-z\s]+?)\s*\}",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    if (!match.Success)
+    {
+        return [];
+    }
+
+    return match.Groups["fields"].Value
+        .Split(" ", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        .Distinct(StringComparer.Ordinal)
+        .ToList();
+}
 
 sealed record Book(int Id, string Title, string Author, int Year, string Genre);
 sealed record GraphqlRequest(string? Query);
