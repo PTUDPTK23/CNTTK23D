@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 
@@ -16,9 +18,29 @@ app.MapGet("/", () => Results.Ok(new
     graphqlEndpoint = "/graphql"
 }));
 
-app.MapPost("/graphql", (GraphqlRequest request) => Results.Ok(request));
+app.MapPost("/graphql", (GraphqlRequest request) =>
+    Results.Ok(new { fields = ParseBookFields(request.Query ?? "") }));
 
 app.Run();
+
+static List<string> ParseBookFields(string query)
+{
+    var normalized = Regex.Replace(query, @"\s+", " ").Trim();
+    var match = Regex.Match(
+        normalized,
+        @"\A(?:query\s*)?\{\s*books\s*\{\s*(?<fields>[A-Za-z\s]+?)\s*\}\s*\}\z",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    if (!match.Success)
+    {
+        return [];
+    }
+
+    return match.Groups["fields"].Value
+        .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        .Distinct(StringComparer.Ordinal)
+        .ToList();
+}
 
 record Book(int Id, string Title, string Author, int Year, string Genre);
 record GraphqlRequest(string? Query);
