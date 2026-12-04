@@ -36,7 +36,13 @@ public sealed class SimpleGraphqlExecutor
             return GraphqlResponse.FromError(
                 $"Truong khong ho tro: {string.Join(", ", unsupportedFields)}.");
 
-        return GraphqlResponse.FromError("ShapeAssignment chua duoc cai dat.");
+        var shapedAssignments = _assignments
+            .Select(assignment => ShapeAssignment(assignment, requestedFields))
+            .ToArray();
+
+        return new GraphqlResponse(
+            new Dictionary<string, object?> { ["assignments"] = shapedAssignments },
+            null);
     }
 
     private static List<string> ParseAssignmentFields(string query)
@@ -56,4 +62,25 @@ public sealed class SimpleGraphqlExecutor
             .ToList();
     }
 
+    private static Dictionary<string, object?> ShapeAssignment(
+        Assignment assignment,
+        IReadOnlyList<string> requestedFields)
+    {
+        var shaped = new Dictionary<string, object?>();
+        foreach (var field in requestedFields)
+        {
+            shaped[field] = field switch
+            {
+                "id" => assignment.Id,
+                "title" => assignment.Title,
+                "description" => assignment.Description,
+                "dueDate" => assignment.DueDate.ToString("yyyy-MM-dd"),
+                "isOpen" => assignment.IsOpen,
+                "submissionCount" => assignment.Submissions.Count,
+                _ => null
+            };
+        }
+
+        return shaped;
+    }
 }

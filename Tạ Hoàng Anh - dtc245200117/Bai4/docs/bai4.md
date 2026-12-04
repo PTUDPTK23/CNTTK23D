@@ -128,3 +128,7 @@ Kết quả đã chạy: build thành công, `GET /` trả HTTP 200, và `POST /
 `SimpleGraphqlExecutor` hiện kiểm tra lần lượt ba nấc: query rỗng, cú pháp không có `assignments { ... }`, rồi trường không thuộc lược đồ. `ParseAssignmentFields` lấy danh sách tên trường bằng Regex; danh sách cho phép là `id`, `title`, `description`, `dueDate`, `isOpen`, `submissionCount`. Trường `score` bị từ chối bằng HTTP 400. Truy vấn hợp lệ sẽ được định hình ở Bước 5.
 
 Ba ca trong `GraphqlSubmissionSystem/requests.http` lần lượt kiểm tra query rỗng, sai dạng và trường `score`; cả ba trả HTTP 400 với thông báo tương ứng.
+
+### EduSubmit GraphQL – Bước 5: định hình Assignment
+
+`ShapeAssignment` tạo dictionary chỉ gồm các trường được hỏi. `dueDate` được đổi sang chuỗi `yyyy-MM-dd`; `submissionCount` được tính từ `assignment.Submissions.Count`, không gửi cả danh sách submission về máy khách. Query `id title dueDate submissionCount` trả HTTP 200 với ba assignment và các số lượt nộp lần lượt là 2, 1, 0.
