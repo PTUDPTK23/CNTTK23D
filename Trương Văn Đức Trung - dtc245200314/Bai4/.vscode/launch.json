@@ -1,0 +1,49 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "BookGraphql.Api - port 5200",
+      "type": "coreclr",
+      "request": "launch",
+      "program": "${workspaceFolder}/BookGraphql/src/BookGraphql.Api/bin/Debug/net10.0/BookGraphql.Api.dll",
+      "cwd": "${workspaceFolder}/BookGraphql/src/BookGraphql.Api",
+      "console": "internalConsole",
+      "env": {
+        "ASPNETCORE_URLS": "http://localhost:5200"
+      }
+    },
+    {
+      "name": "BookGraphql.Client",
+      "type": "coreclr",
+      "request": "launch",
+      "program": "${workspaceFolder}/BookGraphql/src/BookGraphql.Client/bin/Debug/net10.0/BookGraphql.Client.dll",
+      "cwd": "${workspaceFolder}/BookGraphql/src/BookGraphql.Client",
+      "args": [
+        "http://localhost:5200"
+      ],
+      "console": "internalConsole"
+    },
+    {
+      "name": "Submission.GraphqlApi - port 5000",
+      "type": "coreclr",
+      "request": "launch",
+      "program": "${workspaceFolder}/EduSubmit/GraphqlSubmissionSystem/src/Submission.GraphqlApi/bin/Debug/net10.0/Submission.GraphqlApi.dll",
+      "cwd": "${workspaceFolder}/EduSubmit/GraphqlSubmissionSystem/src/Submission.GraphqlApi",
+      "console": "internalConsole",
+      "env": {
+        "ASPNETCORE_URLS": "http://localhost:5000"
+      }
+    },
+    {
+      "name": "Submission.GraphqlClient",
+      "type": "coreclr",
+      "request": "launch",
+      "program": "${workspaceFolder}/EduSubmit/GraphqlSubmissionSystem/src/Submission.GraphqlClient/bin/Debug/net10.0/Submission.GraphqlClient.dll",
+      "cwd": "${workspaceFolder}/EduSubmit/GraphqlSubmissionSystem/src/Submission.GraphqlClient",
+      "args": [
+        "http://localhost:5000"
+      ],
+      "console": "internalConsole"
+    }
+  ]
+}
