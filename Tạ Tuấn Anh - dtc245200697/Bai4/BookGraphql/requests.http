@@ -1,0 +1,7 @@
+### Kiểm tra endpoint GraphQL
+POST http://localhost:5200/graphql
+Content-Type: application/json
+
+{
+    "query": "query { books { id title } }"
+}

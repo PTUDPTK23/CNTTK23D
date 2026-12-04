@@ -1,3 +1,4 @@
+
 var books = new List<Book>
 {
     new(1, "C# in Depth", "Jon Skeet", 2019, "Programming"),
@@ -10,9 +11,20 @@ var books = new List<Book>
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 
-app.MapGet("/", () => "BookGraphql API");
+app.MapGet("/", () => Results.Ok(new
+{
+    service = "BookGraphqlApi",
+    graphqlEndpoint = "/graphql"
+}));
+
+app.MapPost("/graphql", (GraphqlRequest request) =>
+{
+    return Results.Ok(request);
+});
 
 app.Run();
+
+record GraphqlRequest(string Query);
 
 record Book(
     int Id,
