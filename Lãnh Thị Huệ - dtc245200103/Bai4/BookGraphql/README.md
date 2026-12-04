@@ -102,3 +102,7 @@ Kiểm tra: query rỗng, sai mẫu và trường ngoài danh sách hỗ trợ b
 ### Ghi nhận B6
 
 Resolver: ShapeBook ánh xạ tên trường sang thuộc tính Book và chỉ thêm các trường được yêu cầu vào Dictionary.
+
+### Ghi nhận B7
+
+Phản hồi: truy vấn hợp lệ trả data; truy vấn lỗi trả errors và HTTP 400. HasErrors không xuất hiện trong JSON.
