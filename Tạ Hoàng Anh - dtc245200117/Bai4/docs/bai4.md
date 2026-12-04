@@ -23,7 +23,7 @@ Kết quả bước này: SDL và record có cùng cấu trúc, danh sách `book
 
 ### Bước 3 – Điểm cuối GraphQL
 
-Thêm `GET /` trả JSON giới thiệu dịch vụ với `service: "BookGraphqlApi"` và `graphqlEndpoint: "/graphql"`. Thêm điểm cuối duy nhất `POST /graphql`; ASP.NET Core bind thân JSON `{ "query": "..." }` vào `GraphqlRequest`. Ở bước này endpoint tạm trả lại request; bộ thực thi truy vấn sẽ được bổ sung sau. Solution build thành công.
+Thêm `GET /` trả JSON giới thiệu dịch vụ với `service: "BookGraphqlApi"` và `graphqlEndpoint: "/graphql"`. Thêm điểm cuối duy nhất `POST /graphql`; ASP.NET Core bind thân JSON `{ "query": "..." }` vào `GraphqlRequest`. Ban đầu endpoint tạm trả lại request; từ Bước 5, request được xử lý qua ExecuteQuery. Solution build thành công.
 
 ![BookGraphql API đang chạy tại cổng 5200](graphql-buoc3-server.png)
 
@@ -41,3 +41,10 @@ Thêm `ParseBookFields`: chuẩn hóa khoảng trắng bằng Regex, tìm đoạ
 Nối `POST /graphql` tới `ExecuteQuery`. Bộ xử lý từ chối query rỗng, query không có dạng `books { ... }`, và tên trường không thuộc lược đồ thu nhỏ. Query hợp lệ được phân giải thành danh sách sách chỉ có các trường được yêu cầu. API trả HTTP 400 cùng `errors` khi có lỗi, hoặc HTTP 200 cùng `data` khi hợp lệ. Thuộc tính nội bộ `HasErrors` có `[JsonIgnore]` nên không xuất hiện trong JSON.
 
 ![POST GraphQL với trường không hỗ trợ trả HTTP 400 và errors](graphql-buoc5-invalid-field.png)
+
+
+### Bước 6 – ShapeBook chỉ trả các trường được chọn
+
+`ShapeBook` là bộ phân giải cho từng đối tượng `Book`: duyệt các trường client yêu cầu, ánh xạ tên camelCase sang thuộc tính C# tương ứng rồi chỉ thêm các khóa đó vào kết quả. Query `books { title }` trả HTTP 200 và mỗi sách chỉ có khóa `title`; các trường không được yêu cầu không xuất hiện trong JSON.
+
+![Query chỉ chọn title trả HTTP 200 và từng sách chỉ có khóa title](graphql-buoc6-selected-fields.png)
