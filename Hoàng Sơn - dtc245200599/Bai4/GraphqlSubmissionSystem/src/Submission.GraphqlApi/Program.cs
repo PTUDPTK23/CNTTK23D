@@ -9,6 +9,7 @@ var assignments = new List<Assignment>
         Description: "Xay dung API quan ly bai tap va luot nop.",
         DueDate: new DateOnly(2026, 3, 15),
         IsOpen: true,
+        MaxPoints: 10,
         Submissions: [new("SV001", "received"), new("SV002", "graded")]),
     new(
         Id: 2,
@@ -16,6 +17,7 @@ var assignments = new List<Assignment>
         Description: "Thong bao trang thai luot nop theo thoi gian thuc.",
         DueDate: new DateOnly(2026, 3, 22),
         IsOpen: true,
+        MaxPoints: 15,
         Submissions: [new("SV001", "processing")]),
     new(
         Id: 3,
@@ -23,10 +25,13 @@ var assignments = new List<Assignment>
         Description: "Truy van danh sach bai tap theo cac truong duoc chon.",
         DueDate: new DateOnly(2026, 3, 29),
         IsOpen: false,
+        MaxPoints: 20,
         Submissions: [])
 };
 
-var executor = new SimpleGraphqlExecutor(assignments);
+var executor = new SimpleGraphqlExecutor(
+    assignments,
+    app.Configuration.GetValue<bool>("Graphql:NestedSelections"));
 
 app.MapGet("/", () => Results.Ok(new
 {
@@ -50,6 +55,7 @@ internal sealed record Assignment(
     string Description,
     DateOnly DueDate,
     bool IsOpen,
+    int MaxPoints,
     List<Submission> Submissions);
 
 internal sealed record Submission(string StudentCode, string Status);

@@ -5,6 +5,7 @@ type Assignment {
   dueDate: String!
   isOpen: Boolean!
   submissionCount: Int!
+  maxPoints: Int!
 }
 
 type Query {

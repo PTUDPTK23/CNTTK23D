@@ -1,0 +1,18 @@
+type Assignment {
+  id: ID!
+  title: String!
+  dueDate: String!
+  submissionCount: Int!
+  # Ti le da cham, tu 0 den 1.
+  gradedRate: Float!
+  lateStudents: [Student!]!
+}
+
+type Student {
+  code: String!
+  fullName: String!
+}
+
+type Query {
+  dashboard(courseId: ID!): [Assignment!]!
+}
