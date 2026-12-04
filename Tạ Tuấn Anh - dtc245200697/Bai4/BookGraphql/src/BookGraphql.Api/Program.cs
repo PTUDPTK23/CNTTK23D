@@ -13,6 +13,7 @@ var books = new List<Book>
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 
+// Endpoint kiểm tra API
 app.MapGet("/", () => Results.Ok(new
 {
     service = "BookGraphqlApi",
@@ -34,7 +35,7 @@ app.Run();
 // Bước 4: Phân tích các trường được yêu cầu
 static List<string> ParseBookFields(string query)
 {
-    var normalized = Regex.Replace(query, @"\s+", " ");
+    var normalized = Regex.Replace(query, @"\s+", " ").Trim();
 
     var match = Regex.Match(
         normalized,
@@ -54,19 +55,23 @@ static List<string> ParseBookFields(string query)
 // Bước 5: Thực thi truy vấn GraphQL
 static GraphqlResponse ExecuteQuery(string? query, List<Book> books)
 {
-    // Nấc 1: Kiểm tra truy vấn rỗng
+    // Kiểm tra truy vấn rỗng
     if (string.IsNullOrWhiteSpace(query))
+    {
         return GraphqlResponse.FromError(
             "Truy van GraphQL khong duoc rong.");
+    }
 
-    // Nấc 2: Kiểm tra cấu trúc truy vấn
+    // Phân tích các trường được yêu cầu
     var requestedFields = ParseBookFields(query);
 
     if (requestedFields.Count == 0)
+    {
         return GraphqlResponse.FromError(
             "Truy van can co dang: query { books { id title } }.");
+    }
 
-    // Nấc 3: Kiểm tra các trường được hỗ trợ
+    // Các trường được hỗ trợ
     var supportedFields = new HashSet<string>(StringComparer.Ordinal)
     {
         "id",
@@ -76,17 +81,20 @@ static GraphqlResponse ExecuteQuery(string? query, List<Book> books)
         "genre"
     };
 
+    // Kiểm tra trường không được hỗ trợ
     var unsupported = requestedFields
         .Where(f => !supportedFields.Contains(f))
         .ToArray();
 
     if (unsupported.Length > 0)
+    {
         return GraphqlResponse.FromError(
             $"Truong khong ho tro: {string.Join(", ", unsupported)}.");
+    }
 
-    // Nấc 4: Trả dữ liệu sách
+    // Chỉ trả về những trường được yêu cầu
     var shaped = books
-        .Select(b => ShapeBook(b, requestedFields))
+        .Select(book => ShapeBook(book, requestedFields))
         .ToArray();
 
     return GraphqlResponse.FromData(new()
@@ -95,7 +103,7 @@ static GraphqlResponse ExecuteQuery(string? query, List<Book> books)
     });
 }
 
-// Bước 6: Chỉ trả về những trường được yêu cầu
+// Bước 6: Tạo dữ liệu sách theo trường được yêu cầu
 static Dictionary<string, object?> ShapeBook(
     Book book,
     List<string> fields)
@@ -104,15 +112,28 @@ static Dictionary<string, object?> ShapeBook(
 
     foreach (var field in fields)
     {
-        shaped[field] = field switch
+        switch (field)
         {
-            "id" => book.Id,
-            "title" => book.Title,
-            "author" => book.Author,
-            "year" => book.Year,
-            "genre" => book.Genre,
-            _ => null
-        };
+            case "id":
+                shaped["id"] = book.Id;
+                break;
+
+            case "title":
+                shaped["title"] = book.Title;
+                break;
+
+            case "author":
+                shaped["author"] = book.Author;
+                break;
+
+            case "year":
+                shaped["year"] = book.Year;
+                break;
+
+            case "genre":
+                shaped["genre"] = book.Genre;
+                break;
+        }
     }
 
     return shaped;

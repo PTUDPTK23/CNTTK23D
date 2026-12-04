@@ -1,7 +1,24 @@
-### Kiểm tra endpoint GraphQL
-POST http://localhost:5200/graphql
+
+### Kiểm tra GraphQL - Chỉ lấy title
+POST http://localhost:5100/graphql
+Content-Type: application/json
+
+{
+    "query": "query { books { title } }"
+}
+
+### Kiểm tra GraphQL - Lấy id và title
+POST http://localhost:5100/graphql
 Content-Type: application/json
 
 {
     "query": "query { books { id title } }"
+}
+
+### Kiểm tra GraphQL - Lấy đầy đủ thông tin
+POST http://localhost:5100/graphql
+Content-Type: application/json
+
+{
+    "query": "query { books { id title author year genre } }"
 }
