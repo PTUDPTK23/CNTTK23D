@@ -4,7 +4,7 @@ sealed class SimpleGraphqlExecutor
 {
     private static readonly string[] SupportedAssignmentFields =
     [
-        "id", "title", "description", "dueDate", "isOpen", "submissionCount"
+        "id", "title", "description", "dueDate", "isOpen", "submissionCount", "maxPoints"
     ];
 
     private readonly IReadOnlyList<Assignment> _assignments;
@@ -31,20 +31,37 @@ sealed class SimpleGraphqlExecutor
             return GraphqlResponse.FromError(
                 $"Truong khong ho tro: {string.Join(", ", unsupportedFields)}.");
 
-        var shaped = _assignments.Select(assignment => new Dictionary<string, object?>
-        {
-            ["id"] = assignment.Id,
-            ["title"] = assignment.Title,
-            ["description"] = assignment.Description,
-            ["dueDate"] = assignment.DueDate.ToString("yyyy-MM-dd"),
-            ["isOpen"] = assignment.IsOpen,
-            ["submissionCount"] = assignment.Submissions.Count
-        }).ToArray();
+        var shaped = _assignments
+            .Select(assignment => ShapeAssignment(assignment, requestedFields))
+            .ToArray();
 
         return GraphqlResponse.FromData(new Dictionary<string, object?>
         {
             ["assignments"] = shaped
         });
+    }
+
+    private static Dictionary<string, object?> ShapeAssignment(
+        Assignment assignment,
+        IReadOnlyList<string> requestedFields)
+    {
+        var shaped = new Dictionary<string, object?>();
+        foreach (var field in requestedFields)
+        {
+            shaped[field] = field switch
+            {
+                "id" => assignment.Id,
+                "title" => assignment.Title,
+                "description" => assignment.Description,
+                "dueDate" => assignment.DueDate.ToString("yyyy-MM-dd"),
+                "isOpen" => assignment.IsOpen,
+                "submissionCount" => assignment.Submissions.Count,
+                "maxPoints" => assignment.MaxPoints,
+                _ => null
+            };
+        }
+
+        return shaped;
     }
 
     private static List<string> ParseAssignmentFields(string query)
