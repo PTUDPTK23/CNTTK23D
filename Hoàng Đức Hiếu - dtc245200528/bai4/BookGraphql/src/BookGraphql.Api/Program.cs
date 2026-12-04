@@ -82,8 +82,32 @@ static GraphqlResponse ExecuteQuery(string? query, List<Book> books)
             $"Cac truong ho tro: {string.Join(", ", supportedFields)}");
     }
 
-    // Nấc 4: thực thi (tạm trả nguyên cuốn sách, bước 6 sẽ định hình theo trường được hỏi)
-    return GraphqlResponse.FromData(new() { ["books"] = books });
+    // Nấc 4: thực thi – gọi bộ phân giải cho từng cuốn, chỉ giữ trường được hỏi
+    var shaped = books.Select(b => ShapeBook(b, requestedFields)).ToArray();
+    return GraphqlResponse.FromData(new() { ["books"] = shaped });
+}
+
+// Bước 6 – bộ phân giải (resolver) mức đối tượng: mỗi trường một nhánh lấy giá trị.
+// Dictionary -> JSON: khóa nào có trong từ điển thì xuất hiện trong JSON;
+// trường không được hỏi thì không có khóa (không phải null).
+static Dictionary<string, object?> ShapeBook(Book book, List<string> fields)
+{
+    var shaped = new Dictionary<string, object?>();
+
+    foreach (var field in fields)
+    {
+        shaped[field] = field switch
+        {
+            "id" => book.Id,
+            "title" => book.Title,
+            "author" => book.Author,
+            "year" => book.Year,
+            "genre" => book.Genre,
+            _ => null
+        };
+    }
+
+    return shaped;
 }
 
 // Bước 4 – đọc danh sách trường được hỏi trong "books { ... }"
