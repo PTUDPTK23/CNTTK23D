@@ -106,3 +106,7 @@ Resolver: ShapeBook ánh xạ tên trường sang thuộc tính Book và chỉ t
 ### Ghi nhận B7
 
 Phản hồi: truy vấn hợp lệ trả data; truy vấn lỗi trả errors và HTTP 400. HasErrors không xuất hiện trong JSON.
+
+### Ghi nhận B8
+
+Máy khách và minh chứng: client chạy ba truy vấn; requests.http có 8 ca. Ảnh smoke check nằm ở mục Kết quả chạy.
