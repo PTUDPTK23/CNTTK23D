@@ -1,0 +1,25 @@
+@host = http://localhost:5000
+
+### 1. BT2 đọc lượt nộp theo bài tập - 200
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { title submissions { studentCode status } } }"}
+
+### 2. BT2 trường không tồn tại trong Submission - 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { submissions { score } } }"}
+
+### 3. BT2 thiếu tập chọn của submissions - 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { submissions } }"}
+
+### 4. BT2 thiếu dấu đóng - 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { submissions { studentCode } }"}
