@@ -1,4 +1,4 @@
-
+using System.Text.RegularExpressions;
 var books = new List<Book>
 {
     new(1, "C# in Depth", "Jon Skeet", 2019, "Programming"),
@@ -23,6 +23,25 @@ app.MapPost("/graphql", (GraphqlRequest request) =>
 });
 
 app.Run();
+
+static List<string> ParseBookFields(string query)
+{
+    var normalized = Regex.Replace(query, @"\s+", " ");
+
+    var match = Regex.Match(
+        normalized,
+        @"books\s*\{\s*(?<fields>[A-Za-z\s]+?)\s*\}",
+        RegexOptions.IgnoreCase);
+
+    if (!match.Success)
+        return [];
+
+    return match.Groups["fields"].Value
+        .Split(' ', StringSplitOptions.RemoveEmptyEntries
+                   | StringSplitOptions.TrimEntries)
+        .Distinct(StringComparer.Ordinal)
+        .ToList();
+}
 
 record GraphqlRequest(string Query);
 
