@@ -14,6 +14,7 @@
 //
 // Tên trường trong truy vấn viết camelCase (title), thuộc tính C# viết PascalCase (Title).
 
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -145,9 +146,12 @@ record Book(int Id, string Title, string Author, int Year, string Genre);
 // Hợp đồng thân yêu cầu: khóa "query" khớp thuộc tính Query (không phân biệt hoa thường)
 record GraphqlRequest(string? Query);
 
-// Phản hồi GraphQL: có data khi thành công hoặc errors khi thất bại
+// Phản hồi GraphQL: có data khi thành công hoặc errors khi thất bại.
+// Chuẩn GraphQL: errors là mảng đối tượng { message, locations, path }; bản học tập rút gọn thành mảng chuỗi.
 sealed record GraphqlResponse(Dictionary<string, object?>? Data, string[]? Errors)
 {
+    // [JsonIgnore]: HasErrors chỉ dùng trong code, không được lộ ra JSON (không thuộc chuẩn GraphQL)
+    [JsonIgnore]
     public bool HasErrors => Errors is { Length: > 0 };
 
     public static GraphqlResponse FromData(Dictionary<string, object?> data) => new(data, null);
