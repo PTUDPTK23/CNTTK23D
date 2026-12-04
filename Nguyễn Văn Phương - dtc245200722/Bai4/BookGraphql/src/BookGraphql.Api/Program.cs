@@ -32,8 +32,11 @@ app.MapGet("/", () => Results.Ok(new { service = "BookGraphqlApi", graphqlEndpoi
 // Mot diem cuoi duy nhat cho moi truy van: POST /graphql, than { "query": "..." }
 app.MapPost("/graphql", (GraphqlRequest request) =>
 {
-    // Tam thoi tra lai yeu cau de kiem tra model binding (buoc 5 se thay bang ExecuteQuery)
-    return Results.Ok(request);
+    var response = ExecuteQuery(request.Query, books);
+    // Co loi -> 400, hop le -> 200; than luon la GraphqlResponse
+    return response.HasErrors
+        ? Results.BadRequest(response)
+        : Results.Ok(response);
 });
 
 app.Run();
@@ -58,8 +61,71 @@ static List<string> ParseBookFields(string query)
         .ToList();
 }
 
+// Buoc 5: kiem tra theo 4 nac, sai o nac nao tra loi ngay o nac do
+static GraphqlResponse ExecuteQuery(string? query, List<Book> books)
+{
+    // Nac 1: truy van rong
+    if (string.IsNullOrWhiteSpace(query))
+    {
+        return GraphqlResponse.FromError("Truy van GraphQL khong duoc rong.");
+    }
+
+    // Nac 2: phai co dang books { ... }
+    var requestedFields = ParseBookFields(query);
+    if (requestedFields.Count == 0)
+    {
+        return GraphqlResponse.FromError("Truy van can co dang: query { books { id title } }.");
+    }
+
+    // Nac 3: doi chieu "luoc do" thu nho (phan biet hoa thuong)
+    var supportedFields = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "id", "title", "author", "year", "genre"
+    };
+    var unsupported = requestedFields.Where(f => !supportedFields.Contains(f)).ToArray();
+    if (unsupported.Length > 0)
+    {
+        return GraphqlResponse.FromError(
+            $"Truong khong ho tro: {string.Join(", ", unsupported)}. " +
+            $"Cac truong ho tro: {string.Join(", ", supportedFields)}");
+    }
+
+    // Nac 4: goi bo phan giai cho tung cuon sach
+    var shaped = books.Select(b => ShapeBook(b, requestedFields)).ToArray();
+    return GraphqlResponse.FromData(new() { ["books"] = shaped });
+}
+
+// Buoc 6: bo phan giai muc doi tuong, chi giu lai khoa duoc hoi
+static Dictionary<string, object?> ShapeBook(Book book, List<string> fields)
+{
+    var shaped = new Dictionary<string, object?>();
+    foreach (var field in fields)
+    {
+        shaped[field] = field switch
+        {
+            "id" => book.Id,
+            "title" => book.Title,
+            "author" => book.Author,
+            "year" => book.Year,
+            "genre" => book.Genre,
+            _ => null
+        };
+    }
+    return shaped;
+}
+
 // Than yeu cau GraphQL: khoa "query" khop thuoc tinh Query
 record GraphqlRequest(string? Query);
+
+// Phan hoi GraphQL: co data khi thanh cong, errors khi that bai
+sealed record GraphqlResponse(Dictionary<string, object?>? Data, string[]? Errors)
+{
+    public bool HasErrors => Errors is { Length: > 0 };
+
+    public static GraphqlResponse FromData(Dictionary<string, object?> data) => new(data, null);
+
+    public static GraphqlResponse FromError(string message) => new(null, [message]);
+}
 
 // Kieu du lieu C#: ten thuoc tinh PascalCase khop voi truong camelCase trong luoc do
 record Book(int Id, string Title, string Author, int Year, string Genre);
