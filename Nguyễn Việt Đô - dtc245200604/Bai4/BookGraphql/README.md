@@ -36,7 +36,11 @@ dotnet run --project src/BookGraphql.Client
 
 ## Kết quả chạy
 
-Ba lần `POST` đến cùng một URL. Dưới đây là phần trích từ lần chạy thật trên cổng `5200`; mỗi khối thành công được rút còn cuốn đầu tiên:
+Ba lần `POST` đến cùng một URL. Ảnh chụp máy khách dưới đây dùng cổng thử `15200` và trình bày mỗi cuốn trên một dòng:
+
+![Kết quả thật của ba truy vấn BookGraphql](images/ket-qua-chay.png)
+
+Trích lần chạy trên cổng mặc định `5200`, giữ lại cuốn đầu tiên trong mỗi khối thành công:
 
 ```text
 Truy van rut gon - id va title
