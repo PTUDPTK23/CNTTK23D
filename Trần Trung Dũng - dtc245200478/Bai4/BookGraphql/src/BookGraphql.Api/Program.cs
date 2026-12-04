@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 var books = new List<Book>
 {
     new(1, "C# in Depth", "Jon Skeet", 2019, "Programming"),
@@ -10,6 +12,37 @@ var books = new List<Book>
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 
+app.MapGet("/", () => Results.Ok(new
+{
+    service = "BookGraphqlApi",
+    graphqlEndpoint = "/graphql"
+}));
+
+app.MapPost("/graphql", (GraphqlRequest request) =>
+{
+    var response = GraphqlResponse.FromError(
+        "Truy van can co dang: query { books { id title } }.");
+
+    return response.HasErrors
+        ? (IResult)Results.BadRequest(response)
+        : Results.Ok(response);
+});
+
 app.Run();
 
 sealed record Book(int Id, string Title, string Author, int Year, string Genre);
+sealed record GraphqlRequest(string? Query);
+
+sealed record GraphqlResponse(
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    Dictionary<string, object?>? Data,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    string[]? Errors)
+{
+    [JsonIgnore]
+    public bool HasErrors => Errors is { Length: > 0 };
+
+    public static GraphqlResponse FromData(Dictionary<string, object?> data) => new(data, null);
+
+    public static GraphqlResponse FromError(string message) => new(null, [message]);
+}
