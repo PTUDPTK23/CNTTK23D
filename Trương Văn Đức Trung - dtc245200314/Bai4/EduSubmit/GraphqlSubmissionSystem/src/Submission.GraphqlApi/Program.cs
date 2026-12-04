@@ -35,7 +35,12 @@ app.MapGet("/", () => Results.Ok(new
     graphqlEndpoint = "/graphql"
 }));
 app.MapGet("/api/assignments", () => Results.Ok(assignments));
-app.MapPost("/graphql", (GraphqlRequest request) => Results.Ok(new { accepted = request.Query }));
+var executor = new SimpleGraphqlExecutor(assignments);
+app.MapPost("/graphql", (GraphqlRequest request) =>
+{
+    var response = executor.Execute(request.Query);
+    return response.HasErrors ? Results.BadRequest(response) : Results.Ok(response);
+});
 
 app.Run();
 
@@ -50,4 +55,5 @@ record Assignment(
 
 record Submission(string StudentCode, string Status);
 record GraphqlRequest(string? Query);
+
 
