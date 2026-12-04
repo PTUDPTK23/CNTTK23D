@@ -1,0 +1,66 @@
+@baseUrl = http://localhost:5200
+
+### 01 - GET / -> 200
+GET {{baseUrl}}/
+
+### 02 - Danh sach gon, dung 2 khoa -> 200
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query { books { id title } }"}
+
+### 03 - Day du 5 truong -> 200
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query { books { id title author year genre } }"}
+
+### 04 - Truong price khong ho tro -> 400 + errors
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ books { id price } }"}
+
+### 05 - Rong -> 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":""}
+
+### 06 - Sai hoa thuong -> 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ books { Title } }"}
+
+### 07 - Co than nhung KHONG Content-Type -> 415
+POST {{baseUrl}}/graphql
+
+{"query":"{ books { title } }"}
+
+### 08 - GET /graphql -> 405
+GET {{baseUrl}}/graphql
+
+### 09 - Argument chua ho tro trong ban Regex -> 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ book(id: 3) { title } }"}
+
+### 10 - Field trung -> 200, id xuat hien 1 lan
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ books { id id title } }"}
+
+### 11 - Sai khoa q -> 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"q":"{ books { id } }"}
+
+### 12 - Gioi han Regex: bo qua truong goc banana -> 200
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query { banana { id } books { id } }"}

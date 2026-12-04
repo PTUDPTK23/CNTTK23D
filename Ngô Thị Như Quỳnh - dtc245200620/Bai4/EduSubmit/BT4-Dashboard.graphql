@@ -1,0 +1,20 @@
+# Bai tap thiet ke, khong yeu cau cai dat. Ti le da cham = graded / tong so,
+# bang 0 khi chua co luot nop. lateStudents can danh sach lop va submittedAt
+# de phan biet chua nop, nop tre; du lieu toi gian hien tai chua du.
+type Assignment {
+  id: ID!
+  title: String!
+  dueDate: String!
+  submissionCount: Int!
+  gradedRate: Float!
+  lateStudents: [Student!]!
+}
+type Student { code: String! fullName: String! }
+type Query { dashboard(courseId: ID!): [Assignment!]! }
+
+query BangDieuKhien {
+  dashboard(courseId: "PTUDPT") {
+    title submissionCount gradedRate
+    lateStudents { code fullName }
+  }
+}
