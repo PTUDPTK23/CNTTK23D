@@ -82,3 +82,7 @@ Mở `requests.http` trong VS Code và gửi từng request. Dự đoán/kết q
 
 Regex chỉ hiểu truy vấn đơn giản `books { field ... }`. Argument, variable, mutation, alias, truy vấn lồng và cú pháp GraphQL tổng quát chưa được thực thi; tài liệu giới thiệu các phần đó như kỹ thuật/luyện tập mở rộng. Trong ứng dụng thật nên dùng thư viện GraphQL có parser và kiểm tra SDL chuẩn.
 
+
+### Ghi nhận B2
+
+Dữ liệu mẫu: record Book ánh xạ id, title, author, year, genre; API khởi tạo năm sách trong bộ nhớ. SDL mô tả hợp đồng dữ liệu.
