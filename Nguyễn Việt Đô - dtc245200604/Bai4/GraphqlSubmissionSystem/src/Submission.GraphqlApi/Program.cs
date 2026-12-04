@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 var builder = WebApplication.CreateBuilder(args);
 if (string.IsNullOrWhiteSpace(builder.Configuration["urls"]))
     builder.WebHost.UseUrls("http://localhost:5000");
@@ -14,7 +16,29 @@ List<Assignment> assignments =
 
 app.MapGet("/", () => Results.Ok(new { service = "Submission.GraphqlApi", graphqlEndpoint = "/graphql" }));
 app.MapGet("/api/assignments", () => Results.Ok(assignments));
+var executor = new SimpleGraphqlExecutor();
+app.MapPost("/graphql", async (HttpRequest request) =>
+{
+    if (!request.HasJsonContentType())
+        return SimpleGraphqlExecutor.Error("Content-Type phai la application/json.", StatusCodes.Status415UnsupportedMediaType);
+
+    GraphqlRequest? body;
+    try
+    {
+        body = await request.ReadFromJsonAsync<GraphqlRequest>(request.HttpContext.RequestAborted);
+    }
+    catch (JsonException)
+    {
+        return SimpleGraphqlExecutor.Error("Than yeu cau JSON khong hop le.");
+    }
+
+    return body is null
+        ? SimpleGraphqlExecutor.Error("Than yeu cau phai la mot doi tuong JSON.")
+        : executor.Execute(body.Query);
+});
 app.Run();
+
+sealed record GraphqlRequest(string? Query);
 
 sealed record Assignment(int Id, string Title, string Description, DateOnly DueDate, bool IsOpen,
     List<Submission> Submissions);
