@@ -1,0 +1,60 @@
+### GET thong tin dich vu
+GET http://localhost:5200/
+
+### Truy van gon
+POST http://localhost:5200/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title } }"
+}
+
+### Truy van day du
+POST http://localhost:5200/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title author year genre } }"
+}
+
+### Truong khong ho tro: price
+POST http://localhost:5200/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id price } }"
+}
+
+### Query rong
+POST http://localhost:5200/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### Sai chu hoa thuong: Title
+POST http://localhost:5200/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { Title } }"
+}
+
+### Sai dang: book(id: 3) chua duoc ho tro trong ban toi gian
+POST http://localhost:5200/graphql
+Content-Type: application/json
+
+{
+  "query": "query { book(id: 3) { title } }"
+}
+
+### GET /graphql: chi ho tro POST, mong doi 405
+GET http://localhost:5200/graphql
+
+### POST khong co Content-Type: application/json, mong doi 415
+POST http://localhost:5200/graphql
+
+{
+  "query": "query { books { id title } }"
+}
