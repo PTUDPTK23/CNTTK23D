@@ -1,5 +1,5 @@
-
 using System.Text.RegularExpressions;
+using System.Text.Json.Serialization;
 
 var books = new List<Book>
 {
@@ -150,10 +150,12 @@ record Book(
     string Genre
 );
 
+
 sealed record GraphqlResponse(
     Dictionary<string, object?>? Data,
     string[]? Errors)
 {
+    [JsonIgnore]
     public bool HasErrors => Errors is { Length: > 0 };
 
     public static GraphqlResponse FromData(
@@ -163,3 +165,4 @@ sealed record GraphqlResponse(
     public static GraphqlResponse FromError(string message)
         => new(null, [message]);
 }
+

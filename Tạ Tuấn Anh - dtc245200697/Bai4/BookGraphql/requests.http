@@ -1,5 +1,6 @@
 
-### Kiểm tra GraphQL - Chỉ lấy title
+
+### Ca 1: Kiểm tra GraphQL - Chỉ lấy title
 POST http://localhost:5100/graphql
 Content-Type: application/json
 
@@ -7,7 +8,7 @@ Content-Type: application/json
     "query": "query { books { title } }"
 }
 
-### Kiểm tra GraphQL - Lấy id và title
+### Ca 2: Kiểm tra GraphQL - Lấy id và title
 POST http://localhost:5100/graphql
 Content-Type: application/json
 
@@ -15,10 +16,26 @@ Content-Type: application/json
     "query": "query { books { id title } }"
 }
 
-### Kiểm tra GraphQL - Lấy đầy đủ thông tin
+### Ca 3: Kiểm tra GraphQL - Lấy đầy đủ thông tin
 POST http://localhost:5100/graphql
 Content-Type: application/json
 
 {
     "query": "query { books { id title author year genre } }"
+}
+
+### Ca 4: Kiểm tra trường không được hỗ trợ (price)
+POST http://localhost:5100/graphql
+Content-Type: application/json
+
+{
+    "query": "query { books { price } }"
+}
+
+### Ca 5: Kiểm tra truy vấn rỗng
+POST http://localhost:5100/graphql
+Content-Type: application/json
+
+{
+    "query": ""
 }
