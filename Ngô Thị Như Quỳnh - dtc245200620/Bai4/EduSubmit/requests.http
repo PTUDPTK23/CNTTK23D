@@ -1,0 +1,81 @@
+@baseUrl = http://localhost:5000
+
+### 01 - GET / -> 200
+GET {{baseUrl}}/
+
+### 02 - REST day du (dung do byte) -> 200
+GET {{baseUrl}}/api/assignments
+
+### 03 - Danh sach sinh vien -> 200
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignments { id title isOpen } }"}
+
+### 04 - Bang dieu khien giang vien -> 200
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignments { id title dueDate submissionCount } }"}
+
+### 05 - BT1 maxPoints -> 200
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { id title maxPoints } }"}
+
+### 06 - Truong la -> 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { id score } }"}
+
+### 07 - Rong -> 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":""}
+
+### 08 - Sai hoa thuong -> 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { Title } }"}
+
+### 09 - Co than nhung KHONG Content-Type -> 415
+POST {{baseUrl}}/graphql
+
+{"query":"{ assignments { id } }"}
+
+### 10 - GET /graphql -> 405
+GET {{baseUrl}}/graphql
+
+### 11 - Truy van long: ban Regex -> 400; xem LoiGiai cho BT2
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { title submissions { status } } }"}
+
+### 12 - Argument: ban Regex -> 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignment(id: 1) { title } }"}
+
+### 13 - Truong trung -> 200, id chi 1 lan
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { id id title } }"}
+
+### 14 - Gioi han Regex: bo qua banana -> 200
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query { banana { id } assignments { id } }"}
+
+### 15 - Sai khoa q -> 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"q":"{ assignments { id } }"}

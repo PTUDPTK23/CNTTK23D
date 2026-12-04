@@ -1,0 +1,15 @@
+# Bai viet PI 4.2 - luoc do MO RONG trang 47, khong chay tren ban Regex co ban.
+# A: ten sach thuoc the loai Web, khong lay truong thua.
+query KeSachWeb {
+  books(genre: "Web") { title }
+}
+
+# B: variables gui rieng: { "id": "3" }
+query ChiTiet($id: ID!) {
+  book(id: $id) { title author year }
+}
+
+# C: them sach va nhan id, title.
+mutation ThemSach {
+  addBook(title: "Clean Architecture", author: "Robert C. Martin") { id title }
+}

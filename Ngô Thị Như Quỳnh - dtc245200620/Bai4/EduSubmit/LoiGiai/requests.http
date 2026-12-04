@@ -1,0 +1,37 @@
+@baseUrl = http://localhost:5300
+
+### BT2: long 2 cap -> 200, dung cac truong duoc hoi
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { title submissionCount submissions { studentCode status } } }"}
+
+### Truong con la -> 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { submissions { score } } }"}
+
+### Thieu dau dong -> 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { id }"}
+
+### Khac ban Regex: truong goc la bi tu choi -> 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ banana { id } assignments { id } }"}
+
+### Object khong co selection -> 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { submissions } }"}
+
+### Scalar co selection -> 400
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { title { id } } }"}
