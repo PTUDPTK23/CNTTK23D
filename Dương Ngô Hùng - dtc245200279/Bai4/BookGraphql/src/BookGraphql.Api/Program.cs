@@ -15,11 +15,34 @@ var books = new List<Book>
 
 app.MapGet("/", () => Results.Ok(new { service = "BookGraphqlApi", graphqlEndpoint = "/graphql" }));
 
-// Tam tra ve danh sach truong doc duoc de kiem tra ParseBookFields.
 app.MapPost("/graphql", (GraphqlRequest request) =>
-    Results.Ok(new { fields = ParseBookFields(request.Query ?? "") }));
+{
+    var response = ExecuteQuery(request.Query, books);
+    return response.HasErrors ? Results.BadRequest(response) : Results.Ok(response);
+});
 
 app.Run();
+
+// Kiem tra theo 4 nac: sai o nac nao thi tra loi ngay o nac do, khong chay tiep.
+static GraphqlResponse ExecuteQuery(string? query, List<Book> books)
+{
+    if (string.IsNullOrWhiteSpace(query))
+        return GraphqlResponse.FromError("Truy van GraphQL khong duoc rong.");
+
+    var requestedFields = ParseBookFields(query);
+    if (requestedFields.Count == 0)
+        return GraphqlResponse.FromError("Truy van can co dang: query { books { id title } }.");
+
+    // "Luoc do" thu nho: may khach chi duoc chon trong cac truong nay.
+    var supportedFields = new HashSet<string>(StringComparer.Ordinal) { "id", "title", "author", "year", "genre" };
+    var unsupported = requestedFields.Where(f => !supportedFields.Contains(f)).ToArray();
+    if (unsupported.Length > 0)
+        return GraphqlResponse.FromError(
+            $"Truong khong ho tro: {string.Join(", ", unsupported)}. Cac truong ho tro: {string.Join(", ", supportedFields)}");
+
+    // Tam tra ca cuon sach; buoc 6 se cat theo truong duoc hoi.
+    return GraphqlResponse.FromData(new() { ["books"] = books });
+}
 
 // Ban hoc tap: chi hieu dang "books { truong1 truong2 }", khong hieu truy van long, argument, alias.
 static List<string> ParseBookFields(string query)
@@ -35,6 +58,13 @@ static List<string> ParseBookFields(string query)
 }
 
 record GraphqlRequest(string? Query);
+
+sealed record GraphqlResponse(Dictionary<string, object?>? Data, string[]? Errors)
+{
+    public bool HasErrors => Errors is { Length: > 0 };
+    public static GraphqlResponse FromData(Dictionary<string, object?> data) => new(data, null);
+    public static GraphqlResponse FromError(string message) => new(null, [message]);
+}
 
 // Luoc do SDL (hop dong):
 // type Book  { id: ID!  title: String!  author: String!  year: Int  genre: String }
