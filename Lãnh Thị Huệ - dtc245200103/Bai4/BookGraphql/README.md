@@ -90,3 +90,7 @@ Dữ liệu mẫu: record Book ánh xạ id, title, author, year, genre; API kh�
 ### Ghi nhận B3
 
 Điểm cuối: GET / giới thiệu BookGraphqlApi; POST /graphql nhận GraphqlRequest có khóa query. API chạy cổng 5200.
+
+### Ghi nhận B4
+
+Phân tích truy vấn: ParseBookFields chuẩn hóa khoảng trắng, Regex lấy phần books { ... }, rồi tách tên trường.
