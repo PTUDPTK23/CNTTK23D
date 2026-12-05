@@ -1,0 +1,56 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiem tra dich vu
+GET {{baseUrl}}/
+Accept: application/json
+
+### 2. REST tra du lieu co dinh
+GET {{baseUrl}}/api/assignments
+Accept: application/json
+
+### 3. GraphQL danh sach gon cho sinh vien
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignments { id title isOpen } }"}
+
+### 4. GraphQL bang dieu khien giang vien
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignments { id title dueDate submissionCount maxPoints } }"}
+
+### 5. Truy van mot truong moi maxPoints
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignments { id maxPoints } }"}
+
+### 6. Truong khong duoc ho tro (du kien 400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignments { id score } }"}
+
+### 7. Truy van rong (du kien 400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":""}
+
+### 8. Sai chu hoa (du kien 400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignments { Title } }"}
+
+### 9. Sai dang truy van (du kien 400)
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignment { id } }"}
+
+### 10. Thieu Content-Type application/json (du kien 415)
+POST {{baseUrl}}/graphql
+
+{"query":"query { assignments { id title } }"}
