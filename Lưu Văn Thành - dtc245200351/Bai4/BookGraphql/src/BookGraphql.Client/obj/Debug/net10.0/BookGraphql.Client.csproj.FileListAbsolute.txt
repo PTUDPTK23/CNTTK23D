@@ -1,0 +1,14 @@
+D:\Code\Bai4\BookGraphql\src\BookGraphql.Client\bin\Debug\net10.0\BookGraphql.Client.exe
+D:\Code\Bai4\BookGraphql\src\BookGraphql.Client\bin\Debug\net10.0\BookGraphql.Client.deps.json
+D:\Code\Bai4\BookGraphql\src\BookGraphql.Client\bin\Debug\net10.0\BookGraphql.Client.runtimeconfig.json
+D:\Code\Bai4\BookGraphql\src\BookGraphql.Client\bin\Debug\net10.0\BookGraphql.Client.dll
+D:\Code\Bai4\BookGraphql\src\BookGraphql.Client\bin\Debug\net10.0\BookGraphql.Client.pdb
+D:\Code\Bai4\BookGraphql\src\BookGraphql.Client\obj\Debug\net10.0\BookGraphql.Client.GeneratedMSBuildEditorConfig.editorconfig
+D:\Code\Bai4\BookGraphql\src\BookGraphql.Client\obj\Debug\net10.0\BookGraphql.Client.AssemblyInfoInputs.cache
+D:\Code\Bai4\BookGraphql\src\BookGraphql.Client\obj\Debug\net10.0\BookGraphql.Client.AssemblyInfo.cs
+D:\Code\Bai4\BookGraphql\src\BookGraphql.Client\obj\Debug\net10.0\BookGraphql.Client.csproj.CoreCompileInputs.cache
+D:\Code\Bai4\BookGraphql\src\BookGraphql.Client\obj\Debug\net10.0\BookGraphql.Client.dll
+D:\Code\Bai4\BookGraphql\src\BookGraphql.Client\obj\Debug\net10.0\refint\BookGraphql.Client.dll
+D:\Code\Bai4\BookGraphql\src\BookGraphql.Client\obj\Debug\net10.0\BookGraphql.Client.pdb
+D:\Code\Bai4\BookGraphql\src\BookGraphql.Client\obj\Debug\net10.0\BookGraphql.Client.genruntimeconfig.cache
+D:\Code\Bai4\BookGraphql\src\BookGraphql.Client\obj\Debug\net10.0\ref\BookGraphql.Client.dll
