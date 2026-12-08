@@ -1,0 +1,68 @@
+@baseUrl = http://localhost:5200
+
+### Thong tin dich vu
+GET {{baseUrl}}/
+
+### Truy van gon: chi id va title
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title } }"
+}
+
+### Truy van day du: ca 5 truong
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id title author year genre } }"
+}
+
+### Truong khong ho tro: price
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id price } }"
+}
+
+### Truy van rong
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+### Sai dang: truy van mot cuon voi argument chua duoc ho tro
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { book(id: 3) { title } }"
+}
+
+### Phan biet hoa thuong
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { Title } }"
+}
+
+### Truong lap duoc loai bo
+POST {{baseUrl}}/graphql
+Content-Type: application/json
+
+{
+  "query": "query { books { id id title } }"
+}
+
+### Sai phuong thuc: chi chap nhan POST
+GET {{baseUrl}}/graphql
+
+### Thieu Content-Type: mong doi 415 Unsupported Media Type
+POST {{baseUrl}}/graphql
+
+{"query":"query { books { id title } }"}
