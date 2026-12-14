@@ -1,3 +1,7 @@
-var app = WebApplication.CreateBuilder(args).Build();
-app.MapGet("/", () => Results.Ok());
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddGrpc();
+builder.Services.AddSingleton<SubmissionHistory>();
+
+var app = builder.Build();
+app.MapGrpcService<GradingEndpoint>();
 app.Run();
