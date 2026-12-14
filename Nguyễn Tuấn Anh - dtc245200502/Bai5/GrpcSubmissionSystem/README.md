@@ -2,11 +2,21 @@
 Bai5 - dtc245200502 - Nguyễn Tuấn Anh
 ## Chạy bài
 
-Từ thư mục `GrpcSubmissionSystem`, chạy `dotnet build GrpcSubmissionSystem.slnx`. Mở hai Terminal riêng để chạy dịch vụ chấm và API.
+### Cách chạy
 
 ```powershell
-dotnet run --project src/Grading.GrpcService --urls http://localhost:5101
-dotnet run --project src/Submission.GrpcApi --urls http://localhost:5000
+# CalcGrpc: 2 cửa sổ, đứng trong Bai5/CalcGrpc
+dotnet run --project src/CalcGrpcService --urls http://localhost:5200
+dotnet run --project src/CalcGrpcClient -- http://localhost:5200
+
+# EduSubmit: 3 cửa sổ, đứng trong Bai5/GrpcSubmissionSystem
+dotnet run --project src/Grading.GrpcService --urls http://localhost:5101    # cửa sổ 1: dịch vụ chấm (gRPC)
+dotnet run --project src/Submission.GrpcApi --urls http://localhost:5000      # cửa sổ 2: API nộp bài (REST)
+dotnet run --project src/Submission.GrpcClient -- http://localhost:5101       # cửa sổ 3: gọi gRPC trực tiếp, đo byte JSON/Protobuf
+dotnet run --project src/Submission.GrpcClient -- http://localhost:5101 SV001 # BT1: xem lịch sử nộp bài của SV001
+```
+
+---
 ```
 
 API nhận JSON ở cổng `5000`, dùng client sinh từ `grading.proto` để gọi dịch vụ chấm qua gRPC ở cổng `5101`, rồi trả điểm bằng JSON.
