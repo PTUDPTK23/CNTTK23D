@@ -119,3 +119,11 @@ Tạo một hợp đồng `grading.proto` với package `edusubmit.grading` và 
 Máy chấm khai báo `GrpcServices="Server"` để sinh `GradingServiceBase`. API và console cùng tham chiếu tệp hợp đồng của máy chấm với `GrpcServices="Client"` để sinh `GradingServiceClient`. Build 0 lỗi và đã tìm thấy đủ ba lớp trong mã sinh.
 
 ![EduSubmit Bước 2 – Lệnh build và tìm các lớp gRPC trong CMD](docs/edusubmit-grpc-buoc2-proto.png)
+
+### EduSubmit gRPC – Bước 3
+
+`GradingService` kế thừa `GradingServiceBase` và chấm theo độ dài câu trả lời sau `Trim()`. Từ 80 ký tự đạt 10 điểm, từ 40 đạt 8, từ 12 đạt 6 và ngắn hơn đạt 3. Kết quả trả mã bài nộp, điểm, nhận xét và tên dịch vụ chấm.
+
+Dùng `AddGrpc()`, `MapGrpcService<GradingService>()` và cấu hình Kestrel chỉ dùng HTTP/2. Từ project máy chấm, chạy `dotnet run --urls http://localhost:5101`. Máy chủ đã lắng nghe ở cổng 5101. Gọi thử bằng `curl.exe -i http://localhost:5101/` qua HTTP/1.1 trả HTTP 400 vì endpoint chỉ nhận HTTP/2.
+
+![EduSubmit Bước 3 – Lệnh chạy máy chấm và cổng 5101 trong CMD](docs/edusubmit-grpc-buoc3-grading.png)
