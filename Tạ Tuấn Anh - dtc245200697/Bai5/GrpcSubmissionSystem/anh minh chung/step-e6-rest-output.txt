@@ -1,0 +1,29 @@
+﻿=== 1. Kiem tra GET http://localhost:5000/ ===
+Submission.GrpcApi dang chay. POST /api/submissions -> gRPC http://localhost:5101
+
+=== 2. POST /api/submissions (60 ky tu -> 8 diem) ===
+submissionId score feedback                                            grader
+------------ ----- --------                                            ------
+        1001     8 Bai nop co cau tra loi ro rang, du thong tin chinh. Grading.GrpcService
+
+=== 3. POST /api/submissions (cau tra loi ngan "ok" -> 3 diem) ===
+submissionId score feedback                                          grader
+------------ ----- --------                                          ------
+        1002     3 Bai nop can bo sung lap luan va vi du cu the hon. Grading.GrpcService
+
+=== 4. POST /api/submissions (cau tra loi dai >= 80 ky tu -> 10 diem) ===
+submissionId score feedback                                            grader
+------------ ----- --------                                            ------
+        1003    10 Bai nop co cau tra loi ro rang, du thong tin chinh. Grading.GrpcService
+
+=== Log cua so 1 (Grading.GrpcService - cong 5101) ===
+Now listening on: http://localhost:5101
+[Grading] cham bai 1001 cua SV001: 8 diem
+[Grading] cham bai 1002 cua SV001: 3 diem
+[Grading] cham bai 1003 cua SV001: 10 diem
+
+=== Log cua so 2 (Submission.GrpcApi - cong 5000) ===
+Now listening on: http://localhost:5000
+[Submission.Api] nhan bai 1001 cua SV001 -> goi gRPC http://localhost:5101
+[Submission.Api] nhan bai 1002 cua SV001 -> goi gRPC http://localhost:5101
+[Submission.Api] nhan bai 1003 cua SV001 -> goi gRPC http://localhost:5101

@@ -1,0 +1,73 @@
+@baseUrl = http://localhost:5000
+
+### Ca 1: Kiểm tra trạng thái Submission.GrpcApi (kỳ vọng 200 OK)
+GET {{baseUrl}}/
+
+### Ca 2: Nộp bài đúng chuẩn (60 ký tự -> kỳ vọng 200 OK, score = 8, grader = Grading.GrpcService)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
+
+### Ca 3: Nộp bài câu trả lời ngắn (< 12 ký tự -> kỳ vọng 200 OK, score = 3)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "ok"
+}
+
+### Ca 4: Nộp bài câu trả lời dài (>= 80 ký tự sau Trim -> kỳ vọng 200 OK, score = 10)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "SV001",
+  "answerText": "gRPC su dung HTTP/2 va Protocol Buffers giup cac dich vu noi bo giao tiep nhanh, gon va an toan kieu luc bien dich."
+}
+
+### Ca 5: Nộp bài thiếu trường answerText
+### Trước khi sửa (E5): 500 ArgumentNullException do chuỗi Protobuf không nhận null.
+### Sau khi sửa (E8): kỳ vọng 400 Bad Request (hoặc 200 nếu gán mặc định chuỗi rỗng).
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001"
+}
+
+### Ca 6: Gửi JSON hỏng cú pháp (kỳ vọng 400 Bad Request)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "thieu dau ngoac kep
+}
+
+### Ca 7: Gọi sai phương thức HTTP (GET thay vì POST -> kỳ vọng 405 Method Not Allowed)
+GET {{baseUrl}}/api/submissions
+
+### Ca 8: Tắt Grading.GrpcService ở cổng 5101 rồi gửi lại yêu cầu bên dưới
+### Ghi chú: Dừng Terminal 1 (Grading.GrpcService), giữ Terminal 2 (Submission.GrpcApi) chạy.
+### Kỳ vọng: 503 Service Unavailable với detail "gRPC Unavailable: Error connecting to subchannel."
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "Kiem tra xu ly loi khi dich vu cham bai noi bo bi tat."
+}
+
+### Ca 9 (BT1): Xem lịch sử chấm bài của sinh viên SV001 qua REST -> gRPC GetSubmissionHistory
+GET {{baseUrl}}/api/submissions/history/SV001
