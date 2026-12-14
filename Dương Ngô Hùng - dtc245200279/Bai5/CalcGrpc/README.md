@@ -104,9 +104,9 @@ nên sau dòng 4 máy chủ thấy `context.CancellationToken` bị hủy và d�
 | `Unavailable` | 503 | Tắt máy chủ |
 | `Internal` | 500 | Máy chủ thiếu Http2 → `HTTP_1_1_REQUIRED` |
 
-## Phá thử: dự đoán trước, chạy sau
+## Phá thử
 
-| Thao tác | Dự đoán của em (ghi trước khi chạy) | Kết quả thật (đã chạy) | Giải thích |
+| Thao tác | Dự đoán | Kết quả thật (đã chạy) | Giải thích |
 |---|---|---|---|
 | Gửi HTTP/1.1 tới `http://localhost:5200/` (như trình duyệt) | Trả dòng chào `CalcGrpcService dang chay.` | **400** `An HTTP/1.x request was sent to an HTTP/2 only endpoint.` | Kestrel bị ép chỉ nói HTTP/2, nên trình duyệt (HTTP/1.1) bị từ chối trước khi tới `MapGet`. [Ảnh](docs/b5-http1-bi-tu-choi.png) |
 | Xóa khối `"Kestrel"` trong `appsettings.json` máy chủ rồi chạy máy khách | Vẫn chạy được vì gRPC tự dùng HTTP/2 | **`Internal`** `… HTTP/2 error code 'HTTP_1_1_REQUIRED'` | Không TLS thì Kestrel mặc định HTTP/1.1, không thương lượng được HTTP/2; máy khách gRPC gửi HTTP/2 nên bị đóng kết nối. [Ảnh](docs/pha-thu-xoa-kestrel-http2.png) |

@@ -1,0 +1,45 @@
+@api = http://localhost:5000
+
+### 1. GET / -> 200, dòng chào
+GET {{api}}/
+
+### 2. Nộp bài đúng -> 200, điểm do Grading.GrpcService chấm (60 ký tự: 8 điểm)
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "SV001", "answerText": "gRPC dung hop dong .proto de tao client stub va server stub." }
+
+### 3. Câu trả lời ngắn -> 200, 3 điểm
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "SV002", "answerText": "ok" }
+
+### 4. Thiếu answerText -> 400 (code mẫu trả 500, đã sửa)
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "SV001" }
+
+### 5. JSON hỏng -> 400
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1,
+
+### 6. Thiếu Content-Type -> 415
+POST {{api}}/api/submissions
+
+{ "assignmentId": 1, "studentId": "SV001", "answerText": "abc" }
+
+### 7. Sai phương thức -> 405
+GET {{api}}/api/submissions
+
+### 8. TẮT Grading.GrpcService (cửa sổ 1) rồi gửi lại -> 503 "Dich vu cham bai khong phan hoi"
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "SV001", "answerText": "gRPC dung hop dong .proto de tao client stub va server stub." }
+
+# Dịch vụ chấm ở cổng 5101 chỉ nói gRPC (HTTP/2 + Protobuf) nên REST Client không gửi được.
+# Gọi gRPC trực tiếp và BT1 GetSubmissionHistory: dotnet run --project src/Submission.GrpcClient
