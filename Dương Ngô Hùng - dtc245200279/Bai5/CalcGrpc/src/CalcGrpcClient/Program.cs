@@ -20,6 +20,12 @@ Console.WriteLine($"Multiply(7, 8) = {mul.Result}");
 var div = await client.DivideAsync(new CalcRequest { A = 100, B = 4 });
 Console.WriteLine($"Divide(100, 4) = {div.Result}");
 
+// Luyện tập bài A: căn bậc hai
+var sqrt = await client.SqrtAsync(new SqrtRequest { Value = 16 });
+Console.WriteLine($"Sqrt(16) = {sqrt.Result}");
+try { await client.SqrtAsync(new SqrtRequest { Value = -4 }); }
+catch (RpcException ex) { Console.WriteLine($"Sqrt(-4) -> Loi RPC: {ex.StatusCode} - {ex.Status.Detail}"); }
+
 // 4. Lỗi: chia cho 0
 try { await client.DivideAsync(new CalcRequest { A = 10, B = 0 }); }
 catch (RpcException ex) { Console.WriteLine($"Divide(10, 0) -> Loi RPC: {ex.StatusCode} - {ex.Status.Detail}"); }

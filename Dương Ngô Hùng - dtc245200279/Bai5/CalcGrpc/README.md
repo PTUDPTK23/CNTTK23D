@@ -2,7 +2,7 @@
 
 Sinh viên: **Dương Ngô Hùng – dtc245200279** – lớp CNTT K23D.
 
-Máy chủ `CalcGrpcService` (cổng **5200**) cung cấp 4 phép tính unary và 1 thủ tục server streaming (bảng cửu chương).
+Máy chủ `CalcGrpcService` (cổng **5200**) cung cấp 4 phép tính và căn bậc hai (unary), cùng 1 thủ tục server streaming (bảng cửu chương).
 Máy khách console `CalcGrpcClient` gọi các thủ tục đó qua lớp `CalculatorClient` **sinh ra từ `calculator.proto`**.
 
 ## Cấu trúc
@@ -13,7 +13,7 @@ CalcGrpc/
 ├─ docs/                                   ảnh chụp từng bước và phá thử
 └─ src/
    ├─ CalcGrpcService/                     máy chủ gRPC, cổng 5200
-   │   ├─ Protos/calculator.proto          HỢP ĐỒNG: 5 rpc, 4 message
+   │   ├─ Protos/calculator.proto          HỢP ĐỒNG: 6 rpc, 5 message
    │   ├─ Services/CalculatorService.cs    kế thừa Calculator.CalculatorBase
    │   ├─ Program.cs                       AddGrpc, MapGrpcService
    │   └─ appsettings.json                 Kestrel Protocols = Http2
@@ -45,12 +45,14 @@ service Calculator {
   rpc Subtract (CalcRequest) returns (CalcReply);
   rpc Multiply (CalcRequest) returns (CalcReply);
   rpc Divide (CalcRequest) returns (CalcReply);
+  rpc Sqrt (SqrtRequest) returns (CalcReply);
   rpc MultiplicationTable (TableRequest) returns (stream TableRow);
 }
 message CalcRequest { double a = 1; double b = 2; }
 message CalcReply   { double result = 1; }
 message TableRequest { int32 number = 1; int32 delay_ms = 2; }
 message TableRow     { int32 step = 1; string line = 2; }
+message SqrtRequest  { double value = 1; }
 ```
 
 **Vì sao `GrpcServices="Server"` và `"Client"`?** Cùng một tệp `.proto`, nhưng mỗi phía chỉ cần một nửa mã sinh:
@@ -92,6 +94,13 @@ Máy chủ in `[Server] da gui dong …` cho từng dòng của luồng. Ở lu�
 nên sau dòng 4 máy chủ thấy `context.CancellationToken` bị hủy và dừng (`Service method 'MultiplicationTable' canceled`):
 
 ![Máy chủ: log streaming và luồng bị hủy](docs/b8-may-chu-log-streaming.png)
+
+## Luyện tập (slide 45, bài A): `Sqrt`
+
+Thêm `rpc Sqrt (SqrtRequest) returns (CalcReply)`: viết `.proto` trước, build, rồi mới viết C#.
+`Sqrt(16) = 4`; `Sqrt(-4)` → `InvalidArgument` "So am khong co can bac hai.". Commit `Bai5 - CalcGrpc LT-A`.
+
+![Sqrt](docs/lt-a-sqrt.png)
 
 ## Mã trạng thái đã gặp
 
