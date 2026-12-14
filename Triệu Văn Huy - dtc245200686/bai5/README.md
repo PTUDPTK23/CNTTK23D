@@ -69,10 +69,9 @@ Kết quả đo thực tế trên `Submission.GrpcClient` với cùng một bả
 
 ### 6.1. Dự án luyện tập `CalcGrpc` (Cổng `5200`)
 
-![Kết quả chạy CalcGrpc](ket-qua-calcgrpc.png)
-> **Chú thích ảnh 1:** Màn hình 2 Terminal chạy `CalcGrpcService` và `CalcGrpcClient` thể hiện đầy đủ các phép tính Unary, bắt lỗi `InvalidArgument` (chia cho 0), `DeadlineExceeded`, `Cancelled` và luồng `Server streaming` bảng cửu chương.
+<img width="975" height="548" alt="image" src="https://github.com/user-attachments/assets/36d2eff8-7186-4420-90aa-4220e2a44075" />
+
 
 ### 6.2. Hệ thống nộp bài `GrpcSubmissionSystem` & Bài tập 1 (Cổng `5000` & `5101`)
 
-![Kết quả chạy GrpcSubmissionSystem](ket-qua-grpcsubmission.png)
-> **Chú thích ảnh 2:** Màn hình 3 Terminal chạy `Grading.GrpcService` (`5101`), `Submission.GrpcApi` (`5000`) và `Submission.GrpcClient` hiển thị log chấm bài nội bộ, số đo byte JSON vs Protobuf và danh sách lịch sử điểm từ `GetSubmissionHistory`.
+<img width="975" height="548" alt="image" src="https://github.com/user-attachments/assets/4486381d-03c6-46ba-884d-e5dc9b037c24" />
