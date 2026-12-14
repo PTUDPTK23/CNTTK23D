@@ -12,7 +12,7 @@
 Cần .NET 10 SDK và kết nối NuGet ở lần build đầu.
 
 ```powershell
-dotnet build Bai5.sln
+dotnet build Bai5.slnx
 ```
 
 Mở ba terminal tại thư mục `Bai5`:
