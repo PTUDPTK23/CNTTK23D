@@ -1,0 +1,56 @@
+### Bai 5 - phan REST cua Submission.GrpcApi (cong 5000)
+### REST Client khong goi duoc gRPC: phan gRPC thu bang Submission.GrpcClient
+### Chay truoc: Grading.GrpcService (5101) va Submission.GrpcApi (5000)
+
+@host = http://localhost:5000
+
+### 1. GET / - dong chao -> 200
+GET {{host}}/
+
+### 2. Nop bai dung (~60 ky tu) -> 200, score 8, grader Grading.GrpcService
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "SV001", "answerText": "gRPC dung hop dong .proto de tao client stub va server stub." }
+
+### 3. Cau tra loi ngan "ok" -> 200, score 3
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "SV002", "answerText": "ok" }
+
+### 4. Cau tra loi >= 80 ky tu -> 200, score 10
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 2, "studentId": "SV001", "answerText": "gRPC chay tren HTTP/2, dong goi Protobuf nhi phan, sinh ma client stub va server stub tu tep .proto chung." }
+
+### 5. Thieu answerText -> 400 INVALID_SUBMISSION (code giao trinh tra 500 ArgumentNullException, da sua)
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "SV001" }
+
+### 6. JSON hong -> 400
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId":
+
+### 7. Thieu Content-Type -> 415
+POST {{host}}/api/submissions
+
+{ "assignmentId": 1, "studentId": "SV001", "answerText": "abc" }
+
+### 8. Sai phuong thuc GET -> 405
+GET {{host}}/api/submissions
+
+### 9. BT1 - lich su cham cua SV001 (API goi gRPC GetSubmissionHistory) -> 200
+GET {{host}}/api/students/SV001/history
+
+### 10. Tat Grading.GrpcService (Ctrl+C cua so 1) roi gui lai -> 503
+### "gRPC Unavailable: Error connecting to subchannel."
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "SV001", "answerText": "Gui khi dich vu cham dang tat." }
