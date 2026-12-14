@@ -28,3 +28,11 @@ Chạy `dotnet build` trong thư mục `CalcGrpc`. Cả hai project build thành
 ![CalcGrpc Bước 3 – Lệnh build và danh sách tệp C# được sinh trong CMD](docs/calcgrpc-buoc3-build.png)
 
 ![CalcGrpc Bước 3 – Lệnh tìm CalculatorBase và CalculatorClient trong mã sinh](docs/calcgrpc-buoc3-generated-types.png)
+
+## CalcGrpc – Bước 4
+
+`CalculatorService` kế thừa `Calculator.CalculatorBase` và triển khai bốn RPC unary gồm `Add`, `Subtract`, `Multiply` và `Divide`. Các phép tính trả `CalcReply` qua `Task.FromResult`. Nếu mẫu số bằng 0, `Divide` ném `RpcException` với mã `InvalidArgument`.
+
+Đã thử tạm đổi `Add` thành `Cong` trong `calculator.proto`. Build báo `CS0115` vì phương thức `Add` trong dịch vụ không còn phương thức tương ứng trong lớp cơ sở. Sau khi khôi phục `Add`, build thành công với 0 cảnh báo và 0 lỗi.
+
+![CalcGrpc Bước 4 – Lệnh build và kết quả 0 lỗi trong CMD](docs/calcgrpc-buoc4-build.png)
