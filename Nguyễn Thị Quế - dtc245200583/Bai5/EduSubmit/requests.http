@@ -1,0 +1,58 @@
+@baseUrl = http://localhost:5000
+
+### 1. REST boundary is reachable
+GET {{baseUrl}}/
+
+### 2. Submit a normal answer (expected score: 8)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
+
+### 3. Short answer (expected score: 3)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "ok"
+}
+
+### 4. Missing answerText (expected HTTP 400)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001"
+}
+
+### 5. Malformed JSON (expected HTTP 400)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":
+
+### 6. Unsupported content type (expected HTTP 415)
+POST {{baseUrl}}/api/submissions
+Content-Type: text/plain
+
+not-json
+
+### 7. Wrong method for submission route (expected HTTP 405)
+GET {{baseUrl}}/api/submissions
+
+### 8. Stop Grading.GrpcService, then send again (expected HTTP 503)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
