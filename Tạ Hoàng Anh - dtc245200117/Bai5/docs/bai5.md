@@ -18,3 +18,13 @@ Khai báo hợp đồng `proto3` trong `CalcGrpc/src/CalcGrpcService/Protos/calc
 `protoc` kiểm tra cú pháp thành công. Ảnh từ CMD hiển thị lệnh `type calculator.proto` và nội dung tệp.
 
 ![CalcGrpc Bước 2 – Lệnh type calculator.proto và nội dung hợp đồng trong CMD](calcgrpc-buoc2-proto.png)
+
+## CalcGrpc – Bước 3
+
+Khai báo `<Protobuf>` trong hai tệp `.csproj`. Máy chủ dùng `GrpcServices="Server"`. Máy khách dùng `GrpcServices="Client"` và trỏ tới cùng tệp `calculator.proto` trong project máy chủ. `ProtoRoot` của máy khách giúp giữ thư mục `Protos` trong đường dẫn mã sinh.
+
+Chạy `dotnet build` trong thư mục `CalcGrpc`. Cả hai project build thành công với 0 cảnh báo, 0 lỗi. Mỗi project sinh `Calculator.cs` và `CalculatorGrpc.cs` bên dưới `obj/Debug/net10.0`. Đã kiểm tra `Calculator.CalculatorBase` được sinh cho máy chủ và `Calculator.CalculatorClient` được sinh cho máy khách.
+
+![CalcGrpc Bước 3 – Lệnh build và danh sách tệp C# được sinh trong CMD](calcgrpc-buoc3-build.png)
+
+![CalcGrpc Bước 3 – Lệnh tìm CalculatorBase và CalculatorClient trong mã sinh](calcgrpc-buoc3-generated-types.png)
