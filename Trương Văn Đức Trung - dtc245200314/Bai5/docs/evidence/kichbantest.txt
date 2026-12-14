@@ -1,0 +1,25 @@
+PASS  1: GET / returns 200
+PASS  2: valid submission returns 200
+PASS  3: 60-character answer scores 8
+PASS  4: grader proves internal gRPC call
+PASS  5: server returns a submission id
+PASS  6: short answer is accepted
+PASS  7: short answer scores 3
+PASS  8: submission ids increase
+PASS  9: missing answerText returns 400
+PASS 10: missing studentId returns 400
+PASS 11: assignmentId zero returns 400
+PASS 12: blank answer returns 400
+PASS 13: malformed JSON returns 400
+PASS 14: wrong Content-Type returns 415
+PASS 15: missing Content-Type returns 415
+PASS 16: history endpoint returns 200
+PASS 17: history echoes student id
+PASS 18: history contains both graded submissions
+PASS 19: history contains first id
+PASS 20: history contains score 8
+PASS 21: history contains score 3
+PASS 22: unknown student history returns 200
+PASS 23: unknown student history is empty
+PASS 24: GET on POST-only route returns 405
+RESULT: 24/24 passed; 0 failed.
