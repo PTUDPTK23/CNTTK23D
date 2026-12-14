@@ -10,6 +10,19 @@ var gradingUrl = args.ElementAtOrDefault(0) ?? "http://localhost:5101";
 using var channel = GrpcChannel.ForAddress(gradingUrl);
 var grading = new GradingService.GradingServiceClient(channel);
 
+if (args.ElementAtOrDefault(1) is { } studentId)
+{
+    var history = await grading.GetSubmissionHistoryAsync(
+        new HistoryRequest { StudentId = studentId },
+        deadline: DateTime.UtcNow.AddSeconds(3));
+    Console.WriteLine($"Lich su nop bai cua {history.StudentId}: {history.Records.Count} bai");
+    foreach (var record in history.Records)
+    {
+        Console.WriteLine($"Bai {record.SubmissionId} (de {record.AssignmentId}): {record.Score} diem luc {record.GradedAt}");
+    }
+    return;
+}
+
 var request = new GradeSubmissionRequest
 {
     SubmissionId = 1001,
