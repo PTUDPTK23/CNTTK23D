@@ -63,3 +63,34 @@ Console.WriteLine($"    Phan hoi : JSON {replyJsonBytes,3} B | Protobuf {replyPb
 Console.WriteLine($"    Tong     : JSON {totalJson,3} B | Protobuf {totalPb,3} B (Protobuf = {ratio:F1}% JSON)");
 Console.WriteLine();
 Console.WriteLine($"Protobuf request (hex): {Convert.ToHexString(req.ToByteArray())}");
+
+Console.WriteLine();
+Console.WriteLine("(4) BT1 - GetSubmissionHistory:");
+await grading.GradeSubmissionAsync(new GradeSubmissionRequest
+{
+    SubmissionId = 1002,
+    AssignmentId = 2,
+    StudentId = "SV001",
+    AnswerText = "gRPC su dung HTTP/2 va Protocol Buffers giup cac dich vu noi bo giao tiep nhanh, gon va an toan kieu luc bien dich."
+}, deadline: DateTime.UtcNow.AddSeconds(3));
+
+var history = await grading.GetSubmissionHistoryAsync(
+    new HistoryRequest { StudentId = "SV001" },
+    deadline: DateTime.UtcNow.AddSeconds(3));
+
+Console.WriteLine($"    Lich su cua {history.StudentId} ({history.Records.Count} ban ghi):");
+foreach (var r in history.Records)
+{
+    Console.WriteLine($"    - bai {r.SubmissionId} (BT {r.AssignmentId}): {r.Score} diem luc {r.GradedAt}");
+}
+
+try
+{
+    await grading.GetSubmissionHistoryAsync(
+        new HistoryRequest { StudentId = "" },
+        deadline: DateTime.UtcNow.AddSeconds(3));
+}
+catch (RpcException ex)
+{
+    Console.WriteLine($"    student_id rong -> Loi RPC: {ex.StatusCode} - {ex.Status.Detail}");
+}

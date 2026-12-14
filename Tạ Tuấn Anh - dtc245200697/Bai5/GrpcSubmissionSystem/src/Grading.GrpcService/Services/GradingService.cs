@@ -3,7 +3,7 @@ using Grpc.Core;
 
 namespace Grading.GrpcService.Services;
 
-public sealed class GradingService : EduSubmit.Grpc.GradingService.GradingServiceBase
+public sealed class GradingService(GradingHistoryStore store) : EduSubmit.Grpc.GradingService.GradingServiceBase
 {
     public override Task<GradeSubmissionReply> GradeSubmission(
         GradeSubmissionRequest request,
@@ -22,6 +22,17 @@ public sealed class GradingService : EduSubmit.Grpc.GradingService.GradingServic
             ? "Bai nop co cau tra loi ro rang, du thong tin chinh."
             : "Bai nop can bo sung lap luan va vi du cu the hon.";
 
+        var record = new GradeRecord
+        {
+            SubmissionId = request.SubmissionId,
+            AssignmentId = request.AssignmentId,
+            StudentId = request.StudentId,
+            Score = score,
+            Feedback = feedback,
+            GradedAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
+        };
+        store.Add(record);
+
         Console.WriteLine($"[Grading] cham bai {request.SubmissionId} cua {request.StudentId}: {score} diem");
 
         return Task.FromResult(new GradeSubmissionReply
@@ -31,5 +42,20 @@ public sealed class GradingService : EduSubmit.Grpc.GradingService.GradingServic
             Feedback = feedback,
             Grader = "Grading.GrpcService"
         });
+    }
+
+    public override Task<HistoryReply> GetSubmissionHistory(
+        HistoryRequest request,
+        ServerCallContext context)
+    {
+        if (string.IsNullOrWhiteSpace(request.StudentId))
+        {
+            throw new RpcException(new Status(StatusCode.InvalidArgument, "Thieu student_id."));
+        }
+
+        var reply = new HistoryReply { StudentId = request.StudentId };
+        reply.Records.AddRange(store.History(request.StudentId));
+        Console.WriteLine($"[Grading] tra lich su cua {request.StudentId}: {reply.Records.Count} ban ghi");
+        return Task.FromResult(reply);
     }
 }

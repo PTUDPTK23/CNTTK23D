@@ -20,12 +20,28 @@ app.MapPost("/api/submissions", async (
     GradingService.GradingServiceClient gradingClient,
     HttpContext httpContext) =>
 {
+    if (string.IsNullOrWhiteSpace(request.StudentId))
+    {
+        return Results.Problem(
+            title: "Du lieu khong hop le",
+            detail: "Thieu truong studentId.",
+            statusCode: 400);
+    }
+
+    if (request.AnswerText is null)
+    {
+        return Results.Problem(
+            title: "Du lieu khong hop le",
+            detail: "Thieu truong answerText.",
+            statusCode: 400);
+    }
+
     var submissionId = Interlocked.Increment(ref nextSubmissionId);
     var submission = new StoredSubmission(
         submissionId,
         request.AssignmentId,
-        request.StudentId,
-        request.AnswerText);
+        request.StudentId.Trim(),
+        request.AnswerText ?? string.Empty);
 
     Console.WriteLine($"[Submission.Api] nhan bai {submission.SubmissionId} cua {submission.StudentId} -> goi gRPC {gradingUrl}");
 
@@ -57,8 +73,51 @@ app.MapPost("/api/submissions", async (
     }
 });
 
+app.MapGet("/api/submissions/history/{studentId}", async (
+    string studentId,
+    GradingService.GradingServiceClient gradingClient,
+    HttpContext httpContext) =>
+{
+    try
+    {
+        var history = await gradingClient.GetSubmissionHistoryAsync(
+            new HistoryRequest { StudentId = studentId },
+            deadline: DateTime.UtcNow.AddSeconds(3),
+            cancellationToken: httpContext.RequestAborted);
+
+        return Results.Ok(new
+        {
+            studentId = history.StudentId,
+            count = history.Records.Count,
+            records = history.Records.Select(r => new
+            {
+                submissionId = r.SubmissionId,
+                assignmentId = r.AssignmentId,
+                studentId = r.StudentId,
+                score = r.Score,
+                feedback = r.Feedback,
+                gradedAt = r.GradedAt
+            })
+        });
+    }
+    catch (RpcException ex) when (ex.StatusCode == StatusCode.InvalidArgument)
+    {
+        return Results.Problem(
+            title: "Du lieu khong hop le",
+            detail: ex.Status.Detail,
+            statusCode: 400);
+    }
+    catch (RpcException ex)
+    {
+        return Results.Problem(
+            title: "Dich vu cham bai khong phan hoi",
+            detail: $"gRPC {ex.StatusCode}: {ex.Status.Detail}",
+            statusCode: 503);
+    }
+});
+
 app.Run();
 
-public sealed record SubmitAssignmentRequest(int AssignmentId, string StudentId, string AnswerText);
+public sealed record SubmitAssignmentRequest(int AssignmentId, string? StudentId, string? AnswerText);
 public sealed record StoredSubmission(int SubmissionId, int AssignmentId, string StudentId, string AnswerText);
 public sealed record SubmissionResult(int SubmissionId, int Score, string Feedback, string Grader);

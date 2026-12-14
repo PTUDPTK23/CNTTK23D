@@ -1,0 +1,66 @@
+﻿=== 1. Submission.GrpcClient (Truc tiep gRPC :5101 + BT1 GetSubmissionHistory) ===
+(1) Ket noi truc tiep Grading.GrpcService tai http://localhost:5101
+(2) Ket qua cham bai qua gRPC:
+    SubmissionId : 1001
+    Score        : 8
+    Feedback     : Bai nop co cau tra loi ro rang, du thong tin chinh.
+    Grader       : Grading.GrpcService
+
+(3) So kich thuoc noi dung goi tin (byte):
+    Yeu cau  : JSON 134 B | Protobuf  79 B (74 B + 5 B khung)
+    Phan hoi : JSON 127 B | Protobuf  84 B (79 B + 5 B khung)
+    Tong     : JSON 261 B | Protobuf 163 B (Protobuf = 62.5% JSON)
+
+Protobuf request (hex): 08E90710011A055356303031223C675250432064756E6720686F7020646F6E67202E70726F746F2064652074616F20636C69656E7420737475622076612073657276657220737475622E
+
+(4) BT1 - GetSubmissionHistory:
+    Lich su cua SV001 (2 ban ghi):
+    - bai 1001 (BT 1): 8 diem luc 2026-12-14 15:47:23
+    - bai 1002 (BT 2): 10 diem luc 2026-12-14 15:47:24
+    student_id rong -> Loi RPC: InvalidArgument - Thieu student_id.
+
+=== 2. REST GET /api/submissions/history/SV001 (API :5000 -> gRPC :5101) ===
+{
+    "studentId":  "SV001",
+    "count":  2,
+    "records":  [
+                    {
+                        "submissionId":  1001,
+                        "assignmentId":  1,
+                        "studentId":  "SV001",
+                        "score":  8,
+                        "feedback":  "Bai nop co cau tra loi ro rang, du thong tin chinh.",
+                        "gradedAt":  "2026-12-14 15:47:23"
+                    },
+                    {
+                        "submissionId":  1002,
+                        "assignmentId":  2,
+                        "studentId":  "SV001",
+                        "score":  10,
+                        "feedback":  "Bai nop co cau tra loi ro rang, du thong tin chinh.",
+                        "gradedAt":  "2026-12-14 15:47:24"
+                    }
+                ]
+}
+
+=== 3. Sau khi sua loi thieu answerText (ky vong 400 Bad Request) ===
+HTTP 400 Bad Request | {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"Du lieu khong hop le","status":400,"detail":"Thieu truong answerText."}
+
+=== 4. Pha thu: Tat Grading.GrpcService -> POST /api/submissions (ky vong 503) ===
+HTTP 503 Service Unavailable | {"type":"https://tools.ietf.org/html/rfc9110#section-15.6.4","title":"Dich vu cham bai khong phan hoi","status":503,"detail":"gRPC DeadlineExceeded: "}
+
+=== Log Grading.GrpcService ===
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:5101
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: d:\github\CNTTK23D\Táº¡ Tuáº¥n Anh - dtc245200697\Bai5\GrpcSubmissionSystem\src\Grading.GrpcService
+[Grading] cham bai 1001 cua SV001: 8 diem
+[Grading] cham bai 1002 cua SV001: 10 diem
+[Grading] tra lich su cua SV001: 2 ban ghi
+info: Grpc.AspNetCore.Server.ServerCallHandler[7]
+      Error status code 'InvalidArgument' with detail 'Thieu student_id.' raised.
+[Grading] tra lich su cua SV001: 2 ban ghi
