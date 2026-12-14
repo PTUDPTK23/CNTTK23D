@@ -1,3 +1,4 @@
+using System.Text.Json;
 using EduSubmit.Grpc;
 using EduSubmit.Grading;
 using Grpc.Core;
@@ -21,10 +22,29 @@ app.MapGet("/", () => new
 });
 
 app.MapPost("/api/submissions", async (
-    SubmitAssignmentRequest request,
+    HttpRequest httpRequest,
     SubmissionIdSequence ids,
     GradingService.GradingServiceClient gradingClient) =>
 {
+    SubmitAssignmentRequest? request;
+    try
+    {
+        request = await httpRequest.ReadFromJsonAsync<SubmitAssignmentRequest>();
+    }
+    catch (JsonException)
+    {
+        return Results.BadRequest(new { error = "JSON khong hop le." });
+    }
+    catch (BadHttpRequestException exception) when (exception.StatusCode == StatusCodes.Status415UnsupportedMediaType)
+    {
+        return Results.StatusCode(StatusCodes.Status415UnsupportedMediaType);
+    }
+
+    if (request is null)
+    {
+        return Results.BadRequest(new { error = "Body JSON khong duoc rong." });
+    }
+
     if (request.AssignmentId <= 0)
     {
         return Results.BadRequest(new { error = "assignmentId phai lon hon 0." });
@@ -68,8 +88,27 @@ app.MapPost("/api/submissions", async (
     }
 });
 
-app.MapPost("/api/grading", (GradeRequest request, SubmissionIdSequence ids) =>
+app.MapPost("/api/grading", async (HttpRequest httpRequest, SubmissionIdSequence ids) =>
 {
+    GradeRequest? request;
+    try
+    {
+        request = await httpRequest.ReadFromJsonAsync<GradeRequest>();
+    }
+    catch (JsonException)
+    {
+        return Results.BadRequest(new { error = "JSON khong hop le." });
+    }
+    catch (BadHttpRequestException exception) when (exception.StatusCode == StatusCodes.Status415UnsupportedMediaType)
+    {
+        return Results.StatusCode(StatusCodes.Status415UnsupportedMediaType);
+    }
+
+    if (request is null)
+    {
+        return Results.BadRequest(new { error = "Body JSON khong duoc rong." });
+    }
+
     if (request.AssignmentId <= 0)
     {
         return Results.BadRequest(new { error = "assignmentId phai lon hon 0." });

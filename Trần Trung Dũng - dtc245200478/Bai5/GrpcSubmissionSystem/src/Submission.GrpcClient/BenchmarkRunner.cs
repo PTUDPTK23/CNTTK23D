@@ -40,9 +40,23 @@ public static class BenchmarkRunner
             StudentId = request.StudentId,
             AnswerText = request.AnswerText
         };
+        var sampleReply = new BenchmarkReply(
+            1001,
+            8,
+            "Bai nop co cau tra loi ro rang, du thong tin chinh.",
+            "Grading.GrpcService");
+        var jsonReplyBytes = JsonSerializer.SerializeToUtf8Bytes(sampleReply, JsonOptions);
+        var grpcReply = new GradeSubmissionReply
+        {
+            SubmissionId = sampleReply.SubmissionId,
+            Score = sampleReply.Score,
+            Feedback = sampleReply.Feedback,
+            Grader = sampleReply.Grader
+        };
 
         Console.WriteLine("So sanh 100 lan cham cung mot cau tra loi");
         Console.WriteLine($"Noi dung request: JSON {jsonBody.Length} byte | Protobuf {grpcRequest.CalculateSize()} byte");
+        Console.WriteLine($"Noi dung response: JSON {jsonReplyBytes.Length} byte | Protobuf {grpcReply.CalculateSize()} byte");
         Console.WriteLine("Do byte tren socket TCP (gom header, khung, request va response; HTTP khong TLS).");
 
         // Warm each persistent connection once; exclude connection setup from the 100-call sample.
@@ -113,4 +127,6 @@ public static class BenchmarkRunner
         string StudentId,
         string AnswerText,
         int SubmissionId);
+
+    private sealed record BenchmarkReply(int SubmissionId, int Score, string Feedback, string Grader);
 }
