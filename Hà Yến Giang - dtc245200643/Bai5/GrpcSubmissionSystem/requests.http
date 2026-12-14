@@ -1,0 +1,50 @@
+## 1. Kiểm tra API đang chạy
+GET http://localhost:5000/
+Accept: text/plain
+
+## 2. Nộp bài thành công
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong proto de tao client stub va server stub."
+}
+
+## 3. Nộp bài với câu trả lời ngắn
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "ok"
+}
+
+## 4. Nộp bài thiếu answerText
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+{
+  "assignmentId": 1,
+  "studentId": "SV003"
+}
+
+## 5. Gửi JSON sai cú pháp
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV004",
+  "answerText":
+}
+
+## 6. Gửi yêu cầu không có Content-Type JSON
+POST http://localhost:5000/api/submissions
+
+{"assignmentId":1,"studentId":"SV005","answerText":"Test Content-Type"}
+
+## 7. Kiểm tra phương thức GET không được hỗ trợ
+GET http://localhost:5000/api/submissions
+Accept: application/json
