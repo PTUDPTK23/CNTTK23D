@@ -1,0 +1,7 @@
+**/bin/
+**/obj/
+.vs/
+.vscode/.cache/
+TestResults/
+*.user
+*.suo
