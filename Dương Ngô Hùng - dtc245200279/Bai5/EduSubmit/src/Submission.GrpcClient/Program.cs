@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using System.Text.Json;
 using EduSubmit.Grpc;
 using Google.Protobuf;
@@ -12,7 +12,7 @@ using var channel = GrpcChannel.ForAddress(gradingUrl);
 var grading = new GradingService.GradingServiceClient(channel);
 Console.WriteLine($"(1) Goi gRPC truc tiep toi Grading.GrpcService tai {gradingUrl}");
 
-var req = new GradeSubmissionRequest { SubmissionId = 1001, AssignmentId = 1, StudentId = "SV001", AnswerText = answer };
+var req = new GradeSubmissionRequest { SubmissionId = 5001, AssignmentId = 1, StudentId = "SV001", AnswerText = answer };
 GradeSubmissionReply reply;
 try
 {
@@ -43,3 +43,11 @@ Console.WriteLine($"    Protobuf / JSON (yeu cau): {100 * Pb(req) / Js(reqJson)}
 
 Console.WriteLine("\n(4) Yeu cau dang Protobuf (hex), khong co ten truong:");
 Console.WriteLine($"    {Convert.ToHexString(req.ToByteArray())}");
+
+// (5) BT1: lịch sử chấm của SV001 (gồm các bài nộp qua REST ở cổng 5000 và bài 5001 vừa gọi trực tiếp).
+Console.WriteLine("\n(5) BT1 - GetSubmissionHistory(SV001):");
+var history = await grading.GetSubmissionHistoryAsync(new HistoryRequest { StudentId = "SV001" });
+foreach (var r in history.Records)
+    Console.WriteLine($"    bai {r.SubmissionId} (bai tap {r.AssignmentId}): {r.Score,2} diem luc {r.GradedAt}");
+try { await grading.GetSubmissionHistoryAsync(new HistoryRequest { StudentId = "" }); }
+catch (RpcException ex) { Console.WriteLine($"    student_id rong -> {ex.StatusCode}: {ex.Status.Detail}"); }

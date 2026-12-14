@@ -24,6 +24,10 @@ app.MapPost("/api/submissions", async (
     GradingService.GradingServiceClient gradingClient,
     HttpContext http) =>
 {
+    // Sửa lỗi code mẫu: thiếu answerText thì Protobuf ném ArgumentNullException (500). Kiểm tra ở biên, trả 400.
+    if (string.IsNullOrWhiteSpace(request.StudentId) || string.IsNullOrWhiteSpace(request.AnswerText))
+        return Results.BadRequest(new { error = "studentId va answerText khong duoc rong." });
+
     var submission = new StoredSubmission(Interlocked.Increment(ref nextSubmissionId),
         request.AssignmentId, request.StudentId, request.AnswerText);
     try
@@ -53,6 +57,6 @@ app.MapPost("/api/submissions", async (
 
 app.Run();
 
-record SubmitAssignmentRequest(int AssignmentId, string StudentId, string AnswerText);
+record SubmitAssignmentRequest(int AssignmentId, string? StudentId, string? AnswerText);
 record StoredSubmission(int SubmissionId, int AssignmentId, string StudentId, string AnswerText);
 record SubmissionResult(int SubmissionId, int Score, string Feedback, string Grader);
