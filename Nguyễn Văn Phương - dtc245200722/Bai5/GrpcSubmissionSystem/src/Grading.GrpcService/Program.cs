@@ -1,6 +1,13 @@
+using Grading.GrpcService.Services;
+
 var builder = WebApplication.CreateBuilder(args);
+
+// Dang ky phan loi gRPC
+builder.Services.AddGrpc();
+
 var app = builder.Build();
 
-app.MapGet("/", () => "Hello World!");
+// Tuyen /edusubmit.grading.GradingService/*
+app.MapGrpcService<GradingService>();
 
 app.Run();
