@@ -1,0 +1,42 @@
+@host = http://localhost:5000
+
+### 1. Trạng thái API - 200
+GET {{host}}/
+
+### 2. Câu trả lời hợp lệ - 200, 8 điểm
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"dtc245200724","answerText":"gRPC dung Protobuf va hop dong chung giua API va dich vu cham."}
+
+### 3. Câu trả lời ngắn - 200, 3 điểm
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"dtc245200724","answerText":"ok"}
+
+### 4. Thiếu answerText - 400
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"dtc245200724"}
+
+### 5. JSON hỏng - 400
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":
+
+### 6. Thiếu Content-Type - 415
+POST {{host}}/api/submissions
+
+{"assignmentId":1,"studentId":"dtc245200724","answerText":"ok"}
+
+### 7. Sai phương thức - 405
+GET {{host}}/api/submissions
+
+### 8. Dừng Grading.GrpcService nhưng giữ REST API chạy - 503
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"dtc245200724","answerText":"ok"}
