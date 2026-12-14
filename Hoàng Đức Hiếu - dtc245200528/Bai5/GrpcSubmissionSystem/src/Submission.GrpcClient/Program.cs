@@ -42,6 +42,23 @@ try
         grader = reply.Grader
     }), GrpcSize(reply));
     Console.WriteLine($"    Protobuf (hex) : {Convert.ToHexString(request.ToByteArray())[..40]}...");
+
+    Console.WriteLine();
+    Console.WriteLine("(3) BT1 - GetSubmissionHistory(SV001)");
+    var history = await grading.GetSubmissionHistoryAsync(
+        new HistoryRequest { StudentId = "SV001" }, deadline: DateTime.UtcNow.AddSeconds(3));
+    foreach (var r in history.Records)
+        Console.WriteLine($"    bai {r.SubmissionId} (bai tap {r.AssignmentId}): {r.Score} diem luc {r.GradedAt}");
+
+    try
+    {
+        await grading.GetSubmissionHistoryAsync(
+            new HistoryRequest(), deadline: DateTime.UtcNow.AddSeconds(3));
+    }
+    catch (RpcException ex) when (ex.StatusCode == StatusCode.InvalidArgument)
+    {
+        Console.WriteLine($"    student_id rong -> Loi RPC: {ex.StatusCode} - {ex.Status.Detail}");
+    }
     return 0;
 }
 catch (RpcException ex)
