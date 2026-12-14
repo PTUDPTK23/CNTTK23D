@@ -14,6 +14,9 @@ Console.WriteLine($"Add(10, 20) = {addReply.Result}");
 var multiplyReply = await client.MultiplyAsync(new CalcRequest { A = 7, B = 8 });
 Console.WriteLine($"Multiply(7, 8) = {multiplyReply.Result}");
 
+var divideReply = await client.DivideAsync(new CalcRequest { A = 100, B = 4 });
+Console.WriteLine($"Divide(100, 4) = {divideReply.Result}");
+
 try
 {
     await client.DivideAsync(new CalcRequest { A = 10, B = 0 });
@@ -43,4 +46,35 @@ try
 catch (RpcException ex) when (ex.StatusCode == StatusCode.Cancelled)
 {
     Console.WriteLine($"Add bi huy -> Loi RPC: {ex.StatusCode}");
+}
+
+Console.WriteLine();
+Console.WriteLine("Server streaming: bang cuu chuong 7");
+using (var call = client.MultiplicationTable(new TableRequest { Number = 7, DelayMs = 200 }))
+{
+    await foreach (var row in call.ResponseStream.ReadAllAsync())
+    {
+        Console.WriteLine($"nhan dong {row.Step,2}: {row.Line}");
+    }
+}
+
+Console.WriteLine();
+Console.WriteLine("Luong co deadline 700 ms, moi dong 200 ms");
+using (var call = client.MultiplicationTable(
+    new TableRequest { Number = 9, DelayMs = 200 },
+    deadline: DateTime.UtcNow.AddMilliseconds(700)))
+{
+    var received = 0;
+    try
+    {
+        await foreach (var row in call.ResponseStream.ReadAllAsync())
+        {
+            Console.WriteLine($"nhan dong {row.Step,2}: {row.Line}");
+            received++;
+        }
+    }
+    catch (RpcException ex) when (ex.StatusCode == StatusCode.DeadlineExceeded)
+    {
+        Console.WriteLine($"-> Loi RPC: {ex.StatusCode} sau {received} dong");
+    }
 }
