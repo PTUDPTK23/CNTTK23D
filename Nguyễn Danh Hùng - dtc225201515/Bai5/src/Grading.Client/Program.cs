@@ -1,0 +1,11 @@
+using EduGrpc;
+using Grpc.Net.Client;
+using System.Diagnostics;
+using var channel = GrpcChannel.ForAddress("http://localhost:5000");
+var client = new GradingService.GradingServiceClient(channel); var student = args.FirstOrDefault() ?? "SV001";
+var reply = await client.GradeSubmissionAsync(new GradeRequest { StudentId = student, AssignmentId = "1001", AnswerText = "Bài làm gRPC đầy đủ" });
+Console.WriteLine($"GradeSubmission: {reply.SubmissionId} score={reply.Score}");
+var history = await client.GetSubmissionHistoryAsync(new HistoryRequest { StudentId = student }); Console.WriteLine($"GetSubmissionHistory: {history.Records.Count} record(s)");
+using var call = client.WatchSubmissions(new WatchRequest { StudentId = student }); Console.WriteLine("WatchSubmissions: streaming started");
+var sw = Stopwatch.StartNew(); for (var i = 0; i < 100; i++) await client.GradeSubmissionAsync(new GradeRequest { StudentId = student, AssignmentId = "bench", AnswerText = "benchmark" }); sw.Stop();
+Console.WriteLine($"gRPC 100 calls: {sw.ElapsedMilliseconds} ms");
