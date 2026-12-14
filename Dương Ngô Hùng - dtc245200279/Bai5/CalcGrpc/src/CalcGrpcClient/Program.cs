@@ -20,3 +20,19 @@ Console.WriteLine($"Multiply(7, 8) = {mul.Result}");
 var div = await client.DivideAsync(new CalcRequest { A = 100, B = 4 });
 Console.WriteLine($"Divide(100, 4) = {div.Result}");
 
+// 4. Lỗi: chia cho 0
+try { await client.DivideAsync(new CalcRequest { A = 10, B = 0 }); }
+catch (RpcException ex) { Console.WriteLine($"Divide(10, 0) -> Loi RPC: {ex.StatusCode} - {ex.Status.Detail}"); }
+
+// 5. Deadline đã qua
+try { await client.AddAsync(new CalcRequest { A = 1, B = 2 }, deadline: DateTime.UtcNow.AddMilliseconds(-1)); }
+catch (RpcException ex) { Console.WriteLine($"Add voi deadline qua khu -> Loi RPC: {ex.StatusCode}"); }
+
+// 6. Hủy
+using (var cts = new CancellationTokenSource())
+{
+    cts.Cancel();
+    try { await client.AddAsync(new CalcRequest { A = 3, B = 4 }, cancellationToken: cts.Token); }
+    catch (RpcException ex) { Console.WriteLine($"Add bi huy -> Loi RPC: {ex.StatusCode}"); }
+}
+
