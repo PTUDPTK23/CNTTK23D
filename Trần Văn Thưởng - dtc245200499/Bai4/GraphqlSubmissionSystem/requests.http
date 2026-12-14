@@ -1,0 +1,55 @@
+### Root service metadata
+GET http://localhost:5000/
+
+### REST list, for payload comparison
+GET http://localhost:5000/api/assignments
+
+### Student list: filter open assignments and choose compact fields
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{"query":"{ assignments(isOpen: true) { id title isOpen } }"}
+
+### Instructor dashboard
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{"query":"{ instructorAssignments { id title dueDate submissionCount } }"}
+
+### Nested submission view
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{"query":"{ instructorAssignments { id title submissions { studentCode status } } }"}
+
+### Unsupported field -> 400
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { id title score } }"}
+
+### Wrong case -> 400
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { Title } }"}
+
+### Empty query -> 400
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{"query":""}
+
+### Malformed JSON -> 400
+POST http://localhost:5000/graphql
+Content-Type: application/json
+
+{"query":
+
+### GET /graphql -> 405
+GET http://localhost:5000/graphql
+
+### Missing Content-Type -> 415
+POST http://localhost:5000/graphql
+
+{"query":"{ assignments { id } }"}
