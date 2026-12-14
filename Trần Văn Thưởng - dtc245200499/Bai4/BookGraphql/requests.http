@@ -1,0 +1,46 @@
+### Root service metadata
+GET http://localhost:5200/
+
+### Compact shape
+POST http://localhost:5200/graphql
+Content-Type: application/json
+
+{"query":"{ books { id title } }"}
+
+### Full shape
+POST http://localhost:5200/graphql
+Content-Type: application/json
+
+{"query":"{ books { id title author year genre maxPoints } }"}
+
+### Invalid field -> 400
+POST http://localhost:5200/graphql
+Content-Type: application/json
+
+{"query":"{ books { id price } }"}
+
+### Wrong case -> 400
+POST http://localhost:5200/graphql
+Content-Type: application/json
+
+{"query":"{ books { Title } }"}
+
+### Empty query -> 400
+POST http://localhost:5200/graphql
+Content-Type: application/json
+
+{"query":""}
+
+### Malformed JSON -> 400
+POST http://localhost:5200/graphql
+Content-Type: application/json
+
+{"query":
+
+### GET /graphql -> 405
+GET http://localhost:5200/graphql
+
+### Missing Content-Type -> 415
+POST http://localhost:5200/graphql
+
+{"query":"{ books { id } }"}
