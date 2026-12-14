@@ -1,0 +1,26 @@
+﻿PASS 01: GET / returns 200
+PASS 02: health response names Submission.GrpcApi
+PASS 03: valid REST submission returns 200
+PASS 04: valid answer is graded 8
+PASS 05: reply identifies the grading service
+PASS 06: API assigns a positive submission ID
+PASS 07: history endpoint returns 200
+PASS 08: history response preserves the student ID
+PASS 09: history contains the submitted item
+PASS 10: history record keeps the grade
+PASS 11: unknown student has empty history
+PASS 12: short answer is accepted
+PASS 13: short answer receives 3 points
+PASS 14: 80-character answer is accepted
+PASS 15: 80-character answer receives 10 points
+PASS 16: missing answerText returns 400
+PASS 17: null answerText returns 400
+PASS 18: empty answerText returns 400
+PASS 19: whitespace answerText returns 400
+PASS 20: assignmentId zero returns 400
+PASS 21: missing studentId returns 400
+PASS 22: malformed JSON returns 400
+PASS 23: missing Content-Type returns 415
+PASS 24: GET on POST-only route returns 405
+
+Kết quả: 24/24 đạt, 0 lỗi. API: http://localhost:5000

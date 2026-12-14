@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1840" viewBox="0 0 1400 1840">
+  <rect width="1400" height="1840" fill="#10151f"/>
+  <text x="64" y="76" fill="#f4f7fb" font-family="Segoe UI,Arial,sans-serif" font-size="38" font-weight="700">Bai 5 · Phan 3 · Minh chung kiem chung</text>
+  <text x="64" y="116" fill="#9aa9bc" font-family="Segoe UI,Arial,sans-serif" font-size="20">Tong hop tu log chay thuc te · 14-12-2026 · Khong phai anh chup VS Code</text>
+
+  <rect x="56" y="148" width="1288" height="285" rx="18" fill="#192231" stroke="#344259" stroke-width="2"/>
+  <text x="88" y="198" fill="#69b7ff" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="700">Client gRPC va benchmark BT3</text>
+  <g fill="#dce6f2" font-family="Cascadia Code,Consolas,monospace" font-size="22">
+    <text x="88" y="244">GradeSubmission(2001) = 8; Grading.GrpcService</text>
+    <text x="88" y="280">BT1 history SV001: 1 ban ghi</text>
+    <text x="88" y="316">BT2 WatchSubmissions: nhan bai 3001</text>
+    <text x="88" y="352">BT4 notification 1: Graded</text>
+    <text x="88" y="388">Payload: JSON 134 B · Protobuf + gRPC frame 79 B</text>
+  </g>
+  <text x="88" y="414" fill="#a8b6c8" font-family="Cascadia Code,Consolas,monospace" font-size="18">100 lan: REST 57,400 B / 39.3 ms · gRPC 47,741 B / 52.6 ms · 83%</text>
+
+  <rect x="56" y="461" width="1288" height="795" rx="18" fill="#192231" stroke="#344259" stroke-width="2"/>
+  <text x="88" y="511" fill="#70dfa5" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="700">KichBanTest · 24/24 PASS · 0 loi</text>
+  <g fill="#dce6f2" font-family="Cascadia Code,Consolas,monospace" font-size="18">
+    <text x="88" y="552">PASS 01 GET / returns 200</text><text x="88" y="580">PASS 02 health response names Submission.GrpcApi</text>
+    <text x="88" y="608">PASS 03 valid REST submission returns 200</text><text x="88" y="636">PASS 04 valid answer is graded 8</text>
+    <text x="88" y="664">PASS 05 reply identifies the grading service</text><text x="88" y="692">PASS 06 API assigns a positive submission ID</text>
+    <text x="88" y="720">PASS 07 history endpoint returns 200</text><text x="88" y="748">PASS 08 history response preserves the student ID</text>
+    <text x="88" y="776">PASS 09 history contains the submitted item</text><text x="88" y="804">PASS 10 history record keeps the grade</text>
+    <text x="88" y="832">PASS 11 unknown student has empty history</text><text x="88" y="860">PASS 12 short answer is accepted</text>
+    <text x="88" y="888">PASS 13 short answer receives 3 points</text><text x="88" y="916">PASS 14 80-character answer is accepted</text>
+    <text x="88" y="944">PASS 15 80-character answer receives 10 points</text><text x="88" y="972">PASS 16 missing answerText returns 400</text>
+    <text x="88" y="1000">PASS 17 null answerText returns 400</text><text x="88" y="1028">PASS 18 empty answerText returns 400</text>
+    <text x="88" y="1056">PASS 19 whitespace answerText returns 400</text><text x="88" y="1084">PASS 20 assignmentId zero returns 400</text>
+    <text x="88" y="1112">PASS 21 missing studentId returns 400</text><text x="88" y="1140">PASS 22 malformed JSON returns 400</text>
+    <text x="88" y="1168">PASS 23 missing Content-Type returns 415</text><text x="88" y="1196">PASS 24 GET on POST-only route returns 405</text>
+  </g>
+
+  <rect x="56" y="1284" width="1288" height="486" rx="18" fill="#192231" stroke="#344259" stroke-width="2"/>
+  <text x="88" y="1334" fill="#ffc76b" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="700">Pha thu va build sau khi khoi phuc</text>
+  <g fill="#dce6f2" font-family="Cascadia Code,Consolas,monospace" font-size="19">
+    <text x="88" y="1380">Sai GradingUrl: HTTP 503 · gRPC DeadlineExceeded</text>
+    <text x="88" y="1418">Tat HTTP/2: HTTP 503 · HTTP_1_1_REQUIRED (0xd)</text>
+    <text x="88" y="1456">GrpcServices=Server: build fail CS0426 (3 errors, 0 warnings)</text>
+    <text x="88" y="1508">CalcGrpc.slnx: build succeeded · 0 warnings · 0 errors</text>
+    <text x="88" y="1546">GrpcSubmissionSystem.slnx: build succeeded · 0 warnings · 0 errors</text>
+    <text x="88" y="1584">KiemThu.csproj: build succeeded · 0 warnings · 0 errors</text>
+  </g>
+  <text x="88" y="1650" fill="#9aa9bc" font-family="Segoe UI,Arial,sans-serif" font-size="18">Nguon chi tiet: part3-verified-run.txt, part3-24-tests.txt, part3-additional-checks.txt</text>
+  <text x="88" y="1690" fill="#9aa9bc" font-family="Segoe UI,Arial,sans-serif" font-size="18">Thoi gian benchmark thay doi theo may; so do tren la ket qua mot lan chay da ghi log.</text>
+</svg>

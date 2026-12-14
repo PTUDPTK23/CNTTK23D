@@ -1,0 +1,56 @@
+@baseUrl = http://localhost:5000
+
+### API gateway health
+GET {{baseUrl}}/
+
+### Submit an answer (expected: score 8)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}
+
+### BT1: read grading history for one student
+GET {{baseUrl}}/api/submissions/history/SV001
+
+### Missing answerText (expected: 400)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001"
+}
+
+### Empty answerText (expected: 400)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "   "
+}
+
+### Missing studentId (expected: 400)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "answerText": "A valid answer."
+}
+
+### BT3: single REST benchmark request (API on port 5102)
+POST http://localhost:5102/api/grading
+Content-Type: application/json
+
+{
+  "submissionId": 1001,
+  "assignmentId": 1,
+  "studentId": "BENCH",
+  "answerText": "gRPC dung hop dong .proto de tao client stub va server stub."
+}

@@ -1,0 +1,23 @@
+Phần 3 - các phép thử bổ sung
+Ngày xác minh: 2026-12-14
+
+1) GradingUrl trỏ tới dịch vụ không chạy (http://localhost:5999)
+Kết quả: HTTP 503
+Detail: gRPC DeadlineExceeded
+
+2) Grading service chỉ bật HTTP/1.1 (không có HTTP/2)
+Kết quả: API trả HTTP 503
+Detail: gRPC Internal; HTTP/2 server closed connection; HTTP_1_1_REQUIRED (0xd)
+
+3) Submission.GrpcApi đổi GrpcServices="Client" thành GrpcServices="Server"
+Kết quả: build thất bại như dự đoán; project được khôi phục ngay sau phép thử.
+Compiler: CS0426: GradingServiceClient does not exist in type GradingService
+Số lỗi: 3; cảnh báo: 0.
+
+4) Build chính thức sau khi khôi phục project
+CalcGrpc.slnx: thành công; 0 cảnh báo, 0 lỗi.
+GrpcSubmissionSystem.slnx: thành công; 0 cảnh báo, 0 lỗi.
+KiemThu.csproj: thành công; 0 cảnh báo, 0 lỗi.
+
+5) Bộ kiểm tra tích hợp KiemThu
+Kết quả lần chạy đúng thư mục project: 24/24 đạt, 0 lỗi.

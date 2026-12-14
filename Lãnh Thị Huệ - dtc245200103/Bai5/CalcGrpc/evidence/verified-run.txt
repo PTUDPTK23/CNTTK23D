@@ -1,0 +1,43 @@
+﻿CalcGrpc client verification transcript
+Server endpoint: http://localhost:5200
+Server was already running on port 5200; client output below was captured from a fresh run.
+Server-side streaming and cancellation logs are shown in the screenshots in this evidence folder.
+
+Server: http://localhost:5200
+Add(10, 20) = 30
+Subtract(10, 3) = 7
+Multiply(7, 8) = 56
+Divide(100, 4) = 25
+Divide(10, 0) -> Lỗi RPC: InvalidArgument - Không thể chia cho 0.
+Sqrt(16) = 4
+Sqrt(-4) -> Lỗi RPC: InvalidArgument - Số âm không có căn bậc hai trong tập số thực.
+
+Thử bảng cửu chương không hợp lệ (số 10)
+MultiplicationTable(10) -> Lỗi RPC: InvalidArgument - Số phải từ 1 đến 9.
+Add với deadline quá khứ -> Lỗi RPC: DeadlineExceeded
+Add bị hủy -> Lỗi RPC: Cancelled
+
+Server streaming: bảng cửu chương 7
+7 x 1 = 7
+7 x 2 = 14
+7 x 3 = 21
+7 x 4 = 28
+7 x 5 = 35
+7 x 6 = 42
+7 x 7 = 49
+7 x 8 = 56
+7 x 9 = 63
+7 x 10 = 70
+
+Server streaming với deadline 700 ms (mỗi dòng cách nhau 200 ms)
+9 x 1 = 9
+9 x 2 = 18
+9 x 3 = 27
+9 x 4 = 36
+-> Lỗi RPC sau 4 dòng: DeadlineExceeded
+
+Countdown từ 5 với deadline 2,5 giây
+Countdown: 5
+Countdown: 4
+Countdown: 3
+-> Countdown lỗi sau 3 phần tử: DeadlineExceeded

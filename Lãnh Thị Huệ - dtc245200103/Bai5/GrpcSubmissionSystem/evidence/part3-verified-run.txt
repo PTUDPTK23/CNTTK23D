@@ -1,0 +1,68 @@
+﻿=== Direct gRPC client: BT1, BT2, BT4 ===
+GradeSubmission(2001) = 8; Grading.GrpcService
+BT1 history SV001: 1 bản ghi
+Payload mẫu: JSON 134 B; Protobuf + gRPC frame 79 B.
+BT2 WatchSubmissions: nhận bài 3001
+BT4 notification 1: Graded
+=== BT3: 100-call TCP byte/time comparison ===
+Một request: JSON 134 B; Protobuf + frame 79 B.
+REST x100: sent 27200 B, received 30200 B, total 57400 B, 39,3 ms
+gRPC x100: sent 34490 B, received 13251 B, total 47741 B, 52,6 ms
+gRPC/REST byte ratio: 83%; timings vary by run. TCP counters include transport/protocol bytes, warm-up excluded.
+=== KichBanTest: 24 integration cases ===
+PASS 01: GET / returns 200
+PASS 02: health response names Submission.GrpcApi
+PASS 03: valid REST submission returns 200
+PASS 04: valid answer is graded 8
+PASS 05: reply identifies the grading service
+PASS 06: API assigns a positive submission ID
+PASS 07: history endpoint returns 200
+PASS 08: history response preserves the student ID
+PASS 09: history contains the submitted item
+PASS 10: history record keeps the grade
+PASS 11: unknown student has empty history
+PASS 12: short answer is accepted
+PASS 13: short answer receives 3 points
+PASS 14: 80-character answer is accepted
+PASS 15: 80-character answer receives 10 points
+PASS 16: missing answerText returns 400
+PASS 17: null answerText returns 400
+PASS 18: empty answerText returns 400
+PASS 19: whitespace answerText returns 400
+PASS 20: assignmentId zero returns 400
+PASS 21: missing studentId returns 400
+PASS 22: malformed JSON returns 400
+PASS 23: missing Content-Type returns 415
+PASS 24: GET on POST-only route returns 405
+
+Kết quả: 24/24 đạt, 0 lỗi. API: http://localhost:5000
+=== Grading service log ===
+Using launch settings from GrpcSubmissionSystem\src\Grading.GrpcService\Properties\launchSettings.json...
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:5101
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: D:\Code_demo\Bai5\GrpcSubmissionSystem\src\Grading.GrpcService
+info: Grading.GrpcService.Services.GradingService[0]
+      [Grading] chấm bài 2001 của SV001: 8 điểm
+info: Grading.GrpcService.Services.GradingService[0]
+      [Grading] chấm bài 3001 của WATCH001: 8 điểm
+info: Grading.GrpcService.Services.GradingService[0]
+      WatchSubmissions canceled for WATCH001
+info: Grading.GrpcService.Services.NotificationService[0]
+      [Notification] gửi Graded cho SV001
+info: Grading.GrpcService.Services.NotificationService[0]
+      WatchNotifications canceled for SV001
+info: Grading.GrpcService.Services.GradingService[0]
+      [Grading] chấm bài 1001 của TEST6ab76134: 8 điểm
+info: Grading.GrpcService.Services.GradingService[0]
+      [Grading] chấm bài 1002 của TEST6ab76134: 3 điểm
+info: Grading.GrpcService.Services.GradingService[0]
+      [Grading] chấm bài 1003 của TEST6ab76134: 3 điểm
+info: Grading.GrpcService.Services.GradingService[0]
+      [Grading] chấm bài 1004 của TEST6ab76134: 10 điểm
+info: Grading.GrpcService.Services.GradingService[0]
+      [Grading] chấm bài 1005 của TEST6ab76134: 10 điểm
