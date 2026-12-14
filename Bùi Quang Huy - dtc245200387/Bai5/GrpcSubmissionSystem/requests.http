@@ -1,0 +1,48 @@
+@baseUrl = http://localhost:5000
+
+### 200 OK — API nộp bài đang chạy
+GET {{baseUrl}}/
+
+### 200 OK — Chấm bài mẫu, score = 8
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"gRPC dung hop dong .proto de tao client stub va server stub."}
+
+### 200 OK — Câu trả lời ngắn, score = 3
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"ok"}
+
+### 200 OK — Câu trả lời 80 ký tự, score = 10
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"12345678901234567890123456789012345678901234567890123456789012345678901234567890"}
+
+### 400 Bad Request — Thiếu answerText
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001"}
+
+### 400 Bad Request — JSON hỏng
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":
+
+### 415 Unsupported Media Type — Thiếu Content-Type
+POST {{baseUrl}}/api/submissions
+
+{"assignmentId":1,"studentId":"SV001","answerText":"ok"}
+
+### 405 Method Not Allowed — Dùng GET cho tuyến chỉ nhận POST
+GET {{baseUrl}}/api/submissions
+
+### 503 Service Unavailable — Tắt Grading.GrpcService ở cổng 5101 trước khi gửi
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"ok"}
