@@ -1,0 +1,42 @@
+@baseUrl = http://localhost:5000
+
+### 1. API REST ở biên ngoài
+GET {{baseUrl}}/
+
+### 2. Bài nộp hợp lệ -> gRPC -> JSON
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"gRPC dung hop dong .proto de tao client stub va server stub."}
+
+### 3. Trả lời ngắn: score 3
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"ok"}
+
+### 4. Thiếu answerText: 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001"}
+
+### 5. JSON hỏng: 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":
+
+### 6. Thiếu Content-Type: 415
+POST {{baseUrl}}/api/submissions
+
+{"assignmentId":1,"studentId":"SV001","answerText":"answer"}
+
+### 7. Lịch sử gRPC của SV001
+GET {{baseUrl}}/api/submissions/SV001/history
+
+### 8. Khi Grading.GrpcService tắt: POST phải trả 503
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV002","answerText":"service is offline"}
