@@ -1,0 +1,39 @@
+@host = http://localhost:5000
+
+### 1. GET / - API dang chay
+GET {{host}}/
+
+### 2. Nop bai hop le
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"gRPC dung hop dong .proto de tao client stub va server stub."}
+
+### 3. Cau tra loi ngan - diem 3
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"ok"}
+
+### 4. Thieu answerText - mong doi 400
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001"}
+
+### 5. JSON hong - mong doi 400
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,
+
+### 6. Thieu Content-Type - mong doi 415
+POST {{host}}/api/submissions
+
+{"assignmentId":1,"studentId":"SV001","answerText":"ok"}
+
+### 7. GET sai phuong thuc - mong doi 405
+GET {{host}}/api/submissions
+
+### 8. Dich vu cham bai tat - mong doi 503
+# Dung server 5101, giu API 5000 chay, roi gui lai yeu cau so 2.
