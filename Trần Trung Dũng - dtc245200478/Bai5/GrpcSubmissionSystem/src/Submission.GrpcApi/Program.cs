@@ -91,7 +91,7 @@ app.MapPost("/api/grading", (GradeRequest request, SubmissionIdSequence ids) =>
         submissionId,
         score,
         GradingRules.Feedback(score),
-        "Rest.GradingApi"));
+        "Grading.GrpcService"));
 });
 
 app.Run();

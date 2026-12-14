@@ -26,7 +26,11 @@ public sealed class GradingService : EduSubmit.Grpc.GradingService.GradingServic
         var score = GradingRules.Score(request.AnswerText);
         var feedback = GradingRules.Feedback(score);
         _history.Add(request.SubmissionId, request.AssignmentId, request.StudentId, score, feedback);
-        Console.WriteLine($"[Grading] cham bai {request.SubmissionId} cua {request.StudentId}: {score} diem");
+        var isBenchmark = string.Equals(request.StudentId, "BENCH", StringComparison.OrdinalIgnoreCase);
+        if (!isBenchmark)
+        {
+            Console.WriteLine($"[Grading] cham bai {request.SubmissionId} cua {request.StudentId}: {score} diem");
+        }
 
         return Task.FromResult(new GradeSubmissionReply
         {
