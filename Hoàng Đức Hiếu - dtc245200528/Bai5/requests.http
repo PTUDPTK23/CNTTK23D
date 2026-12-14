@@ -1,0 +1,52 @@
+# Chi thu phan REST o cong 5000. REST Client khong gui duoc gRPC (cong 5101).
+# Chay truoc: Grading.GrpcService (5101) va Submission.GrpcApi (5000).
+@api = http://localhost:5000
+
+### 1. Kiem tra API dang chay -> 200
+GET {{api}}/
+
+### 2. Nop bai dung -> 200, score 8, grader "Grading.GrpcService"
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "SV001", "answerText": "gRPC dung hop dong .proto de tao client stub va server stub." }
+
+### 3. Cau tra loi ngan (duoi 12 ky tu) -> 200, score 3
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "SV001", "answerText": "ok" }
+
+### 4. Cau tra loi tu 80 ky tu -> 200, score 10
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "SV002", "answerText": "gRPC dung HTTP/2 va Protobuf; hop dong .proto sinh client stub va server stub cho hai dich vu." }
+
+### 5. Thieu answerText -> 400 INVALID_SUBMISSION
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "SV001" }
+
+### 6. JSON hong -> 400
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId":
+
+### 7. Sai Content-Type -> 415
+POST {{api}}/api/submissions
+Content-Type: text/plain
+
+xin chao
+
+### 8. Sai phuong thuc -> 405
+GET {{api}}/api/submissions
+
+### 9. Tat Grading.GrpcService (Ctrl+C o cua so 1) roi gui lai -> 503
+# detail la "gRPC Unavailable: ..." hoac "gRPC DeadlineExceeded: " (qua han 3 giay)
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "SV001", "answerText": "gRPC dung hop dong .proto de tao client stub va server stub." }
