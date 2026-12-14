@@ -4,12 +4,29 @@ using Google.Protobuf;
 using Grpc.Core;
 using Grpc.Net.Client;
 
-var gradingUrl = args.FirstOrDefault() ?? "http://localhost:5101";
+var historyMode = args.FirstOrDefault() == "history";
+var gradingUrl = args.ElementAtOrDefault(historyMode ? 2 : 0) ?? "http://localhost:5101";
 using var channel = GrpcChannel.ForAddress(gradingUrl);
 var grading = new GradingService.GradingServiceClient(channel);
 
 try
 {
+    if (historyMode)
+    {
+        var studentId = args.ElementAtOrDefault(1) ?? "";
+        var history = await grading.GetSubmissionHistoryAsync(
+            new HistoryRequest { StudentId = studentId },
+            deadline: DateTime.UtcNow.AddSeconds(3));
+
+        Console.WriteLine($"Lich su {history.StudentId}: {history.Records.Count} bai nop");
+        foreach (var record in history.Records)
+        {
+            Console.WriteLine($"Bai nop {record.SubmissionId}, bai tap {record.AssignmentId}: {record.Score} diem, {record.GradedAt}");
+        }
+
+        return;
+    }
+
     var request = new GradeSubmissionRequest
     {
         SubmissionId = 1001,

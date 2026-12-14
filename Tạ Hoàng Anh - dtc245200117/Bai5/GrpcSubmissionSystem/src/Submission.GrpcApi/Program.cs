@@ -10,6 +10,7 @@ builder.Services.AddSingleton(provider =>
     new GradingService.GradingServiceClient(provider.GetRequiredService<GrpcChannel>()));
 
 var app = builder.Build();
+var lastSubmissionId = 1000;
 app.MapGet("/", () => "Submission.GrpcApi dang chay. POST /api/submissions -> gRPC " + gradingUrl);
 app.MapPost("/api/submissions", async (
     SubmitAssignmentRequest request,
@@ -23,7 +24,7 @@ app.MapPost("/api/submissions", async (
         return Results.BadRequest(new { error = "Can assignmentId hop le, studentId va answerText." });
     }
 
-    const int submissionId = 1001;
+    var submissionId = Interlocked.Increment(ref lastSubmissionId);
     try
     {
         var reply = await gradingClient.GradeSubmissionAsync(

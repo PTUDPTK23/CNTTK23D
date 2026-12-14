@@ -161,3 +161,22 @@ Chạy `dotnet run` trong `Submission.GrpcClient` để gọi trực tiếp máy
 Protobuf dùng số trường thay cho tên khóa. Số đo trên tính phần nội dung và khung gRPC của một lượt gọi, chưa tính header HTTP hoặc thời gian truyền.
 
 ![EduSubmit Bước 7 – Lệnh gọi gRPC trực tiếp và số đo JSON/Protobuf](edusubmit-grpc-buoc7-compare.png)
+
+### EduSubmit gRPC – Bước 8
+
+BT1 bổ sung RPC unary `GetSubmissionHistory`. Máy chấm lưu các lượt đã chấm trong bộ nhớ theo mã sinh viên. Kết quả chứa mã bài nộp, mã bài tập, mã sinh viên, điểm, nhận xét và thời điểm UTC. Mã bài nộp REST tăng từ 1001 trong mỗi tiến trình API. Lịch sử được xóa khi khởi động lại máy chấm.
+
+| Thao tác | Dự đoán trước khi chạy | Kết quả thực tế | Giải thích |
+|---|---|---|---|
+| Dừng máy chấm rồi gửi POST | HTTP 503 | HTTP 503, `gRPC Unavailable: Error connecting to subchannel.` | API chuyển lỗi kết nối gRPC thành HTTP 503. |
+| POST JSON thiếu `answerText` | HTTP 400 | HTTP 400 | API kiểm tra trường chuỗi trước khi tạo thông điệp Protobuf. |
+| POST JSON bị cắt | HTTP 400 | HTTP 400 | ASP.NET Core từ chối JSON sai cú pháp khi đọc yêu cầu. |
+| POST JSON với `Content-Type: text/plain` | HTTP 415 | HTTP 415 | API yêu cầu kiểu nội dung JSON. |
+| GET `/api/submissions` | HTTP 405 | HTTP 405 | Tuyến nộp bài chỉ nhận POST. |
+| Gọi HTTP/1.1 vào cổng 5101 | HTTP 400 | HTTP 400, endpoint chỉ nhận HTTP/2 | Máy chấm được cấu hình chỉ nhận HTTP/2. |
+
+Chạy `dotnet run -- history SV001` từ console. Thử nộp xen kẽ hai bài của SV001 với một bài của SV002, lịch sử SV001 trả đúng hai lượt của mình (8 và 10 điểm), còn SV002 chỉ thấy lượt 3 điểm. Sinh viên chưa nộp có danh sách rỗng. Thiếu mã sinh viên trả `InvalidArgument`.
+
+![EduSubmit Bước 8 – Lệnh POST khi tắt máy chấm và phản hồi HTTP 503](edusubmit-grpc-buoc8-503.png)
+
+![EduSubmit Bước 8 – Gọi trực tiếp GetSubmissionHistory trong CMD](edusubmit-grpc-buoc8-history.png)
