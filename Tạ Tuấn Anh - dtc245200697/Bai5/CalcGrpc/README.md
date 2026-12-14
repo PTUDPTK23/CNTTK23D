@@ -34,7 +34,7 @@ Bai5/
 │  ├─ CalcGrpc.slnx
 │  ├─ .gitignore
 │  ├─ README.md                                        # Báo cáo chung cho cả CalcGrpc và EduSubmit gRPC
-│  ├─ anh minh chung/                                  # 8 ảnh minh chứng (B1–B8) + 3 tệp log chạy thật
+│  ├─ anh minh chung/                                  # Thư mục duy nhất chứa 16 ảnh minh chứng (B1–B8, E1–E8) + 6 tệp log
 │  └─ src/
 │     ├─ CalcGrpcService/                              # Máy chủ gRPC (cổng 5200, HTTP/2)
 │     │  ├─ Protos/calculator.proto
@@ -48,7 +48,6 @@ Bai5/
    ├─ GrpcSubmissionSystem.slnx
    ├─ .gitignore
    ├─ requests.http                                    # 9 ca kiểm thử REST ở cổng 5000
-   ├─ anh minh chung/                                  # 8 ảnh minh chứng (E1–E8) + 3 tệp log chạy thật
    └─ src/
       ├─ Grading.GrpcService/                          # Máy chủ chấm bài gRPC (cổng 5101, HTTP/2)
       │  ├─ Protos/grading.proto                       # GradeSubmission + BT1 GetSubmissionHistory
@@ -218,14 +217,14 @@ nhan dong  4: 9 x 4 = 36
 
 | Bước | Nội dung thực hiện | Câu hỏi | Commit Git | Minh chứng |
 |---:|---|---|---|---|
-| **E1** | Tạo solution `GrpcSubmissionSystem.slnx` với 3 project (`Grading.GrpcService`, `Submission.GrpcApi`, `Submission.GrpcClient`), cài gói NuGet và `.gitignore` | ⑤ | `57f9728` — `Bai5 - E1: tao solution` | [step-e1-solution.jpg](../GrpcSubmissionSystem/anh%20minh%20chung/step-e1-solution.jpg) |
-| **E2** | Viết `grading.proto` (`package edusubmit.grading`) và khai báo `<Protobuf>` Server/Client cho 3 project, build sinh mã 0 lỗi | ② ③ | `a21cdad` — `Bai5 - E2: grading.proto` | [step-e2-proto.jpg](../GrpcSubmissionSystem/anh%20minh%20chung/step-e2-proto.jpg) |
-| **E3** | Hiện thực `GradingService` chấm điểm theo độ dài sau `Trim()` (`≥80→10`, `≥40→8`, `≥12→6`, còn lại `3`), cấu hình `AddGrpc`, `MapGrpcService`, Kestrel `Http2` (`:5101`) | ② ⑤ | `6603d82` — `Bai5 - E3: GradingService va HTTP2` | [step-e3-grading-service.jpg](../GrpcSubmissionSystem/anh%20minh%20chung/step-e3-grading-service.jpg) |
-| **E4** | Cấu hình `Submission.GrpcApi`: đọc `"GradingUrl"` từ `appsettings.json`, đăng ký `GrpcChannel` và `GradingServiceClient` vào DI dạng `Singleton`, `GET /` | ⑤ | `6b24e4f` — `Bai5 - E4: Submission.GrpcApi DI va GrpcChannel` | [step-e4-api-di.jpg](../GrpcSubmissionSystem/anh%20minh%20chung/step-e4-api-di.jpg) |
-| **E5** | Xây dựng `POST /api/submissions`: đổi JSON → Protobuf, gọi `GradeSubmissionAsync` (`deadline` 3 s), trả JSON hoặc `503` khi dịch vụ chấm lỗi | ① ④ | `aa45d0a` — `Bai5 - E5: POST api submissions goi gRPC` | [step-e5-post-endpoint.jpg](../GrpcSubmissionSystem/anh%20minh%20chung/step-e5-post-endpoint.jpg) |
-| **E6** | Tạo [requests.http](../GrpcSubmissionSystem/requests.http) (9 ca REST ở cổng `5000`) và chạy thật 3 cửa sổ, quan sát log hai dịch vụ | ① | `7cad1ff` — `Bai5 - E6: chay thu hai dich vu va requests.http` | [step-e6-rest-demo.jpg](../GrpcSubmissionSystem/anh%20minh%20chung/step-e6-rest-demo.jpg) · [log](../GrpcSubmissionSystem/anh%20minh%20chung/step-e6-rest-output.txt) |
-| **E7** | Viết `Submission.GrpcClient` gọi gRPC trực tiếp `:5101` và đo JSON (`134 B`) vs Protobuf (`79 B`), in chuỗi hex | ③ | `af58148` — `Bai5 - E7: Submission.GrpcClient do JSON va Protobuf` | [step-e7-client-benchmark.jpg](../GrpcSubmissionSystem/anh%20minh%20chung/step-e7-client-benchmark.jpg) · [log](../GrpcSubmissionSystem/anh%20minh%20chung/step-e7-client-output.txt) |
-| **E8** | Phá thử (tắt dịch vụ chấm → `503`, sửa lỗi thiếu `answerText` từ `500` → `400`) và hoàn thiện **BT1 `GetSubmissionHistory`** (gRPC + REST) | ④ | `a815646` — `Bai5 - E8: pha thu va BT1 GetSubmissionHistory` | [step-e8-bt1-phathu.jpg](../GrpcSubmissionSystem/anh%20minh%20chung/step-e8-bt1-phathu.jpg) · [log](../GrpcSubmissionSystem/anh%20minh%20chung/step-e8-bt1-phathu-output.txt) |
+| **E1** | Tạo solution `GrpcSubmissionSystem.slnx` với 3 project (`Grading.GrpcService`, `Submission.GrpcApi`, `Submission.GrpcClient`), cài gói NuGet và `.gitignore` | ⑤ | `57f9728` — `Bai5 - E1: tao solution` | [step-e1-solution.jpg](anh%20minh%20chung/step-e1-solution.jpg) |
+| **E2** | Viết `grading.proto` (`package edusubmit.grading`) và khai báo `<Protobuf>` Server/Client cho 3 project, build sinh mã 0 lỗi | ② ③ | `a21cdad` — `Bai5 - E2: grading.proto` | [step-e2-proto.jpg](anh%20minh%20chung/step-e2-proto.jpg) |
+| **E3** | Hiện thực `GradingService` chấm điểm theo độ dài sau `Trim()` (`≥80→10`, `≥40→8`, `≥12→6`, còn lại `3`), cấu hình `AddGrpc`, `MapGrpcService`, Kestrel `Http2` (`:5101`) | ② ⑤ | `6603d82` — `Bai5 - E3: GradingService va HTTP2` | [step-e3-grading-service.jpg](anh%20minh%20chung/step-e3-grading-service.jpg) |
+| **E4** | Cấu hình `Submission.GrpcApi`: đọc `"GradingUrl"` từ `appsettings.json`, đăng ký `GrpcChannel` và `GradingServiceClient` vào DI dạng `Singleton`, `GET /` | ⑤ | `6b24e4f` — `Bai5 - E4: Submission.GrpcApi DI va GrpcChannel` | [step-e4-api-di.jpg](anh%20minh%20chung/step-e4-api-di.jpg) |
+| **E5** | Xây dựng `POST /api/submissions`: đổi JSON → Protobuf, gọi `GradeSubmissionAsync` (`deadline` 3 s), trả JSON hoặc `503` khi dịch vụ chấm lỗi | ① ④ | `aa45d0a` — `Bai5 - E5: POST api submissions goi gRPC` | [step-e5-post-endpoint.jpg](anh%20minh%20chung/step-e5-post-endpoint.jpg) |
+| **E6** | Tạo [requests.http](../GrpcSubmissionSystem/requests.http) (9 ca REST ở cổng `5000`) và chạy thật 3 cửa sổ, quan sát log hai dịch vụ | ① | `7cad1ff` — `Bai5 - E6: chay thu hai dich vu va requests.http` | [step-e6-rest-demo.jpg](anh%20minh%20chung/step-e6-rest-demo.jpg) · [log](anh%20minh%20chung/step-e6-rest-output.txt) |
+| **E7** | Viết `Submission.GrpcClient` gọi gRPC trực tiếp `:5101` và đo JSON (`134 B`) vs Protobuf (`79 B`), in chuỗi hex | ③ | `af58148` — `Bai5 - E7: Submission.GrpcClient do JSON va Protobuf` | [step-e7-client-benchmark.jpg](anh%20minh%20chung/step-e7-client-benchmark.jpg) · [log](anh%20minh%20chung/step-e7-client-output.txt) |
+| **E8** | Phá thử (tắt dịch vụ chấm → `503`, sửa lỗi thiếu `answerText` từ `500` → `400`) và hoàn thiện **BT1 `GetSubmissionHistory`** (gRPC + REST) | ④ | `a815646` — `Bai5 - E8: pha thu va BT1 GetSubmissionHistory` | [step-e8-bt1-phathu.jpg](anh%20minh%20chung/step-e8-bt1-phathu.jpg) · [log](anh%20minh%20chung/step-e8-bt1-phathu-output.txt) |
 
 ### Tệp kiểm thử REST (`../GrpcSubmissionSystem/requests.http`)
 
@@ -243,28 +242,28 @@ Tệp [requests.http](../GrpcSubmissionSystem/requests.http) gồm **9 ca REST**
 ### Ảnh minh chứng `EduSubmit gRPC` (Bước E1 → Bước E8)
 
 #### Bước E1 — Solution 3 project và cài gói NuGet
-![EduSubmit E1](../GrpcSubmissionSystem/anh%20minh%20chung/step-e1-solution.jpg)
+![EduSubmit E1](anh%20minh%20chung/step-e1-solution.jpg)
 
 #### Bước E2 — Hợp đồng `grading.proto` và `<Protobuf>` Server/Client
-![EduSubmit E2](../GrpcSubmissionSystem/anh%20minh%20chung/step-e2-proto.jpg)
+![EduSubmit E2](anh%20minh%20chung/step-e2-proto.jpg)
 
 #### Bước E3 — `GradingService` và Kestrel HTTP/2 (`:5101`)
-![EduSubmit E3](../GrpcSubmissionSystem/anh%20minh%20chung/step-e3-grading-service.jpg)
+![EduSubmit E3](anh%20minh%20chung/step-e3-grading-service.jpg)
 
 #### Bước E4 — `Submission.GrpcApi` đăng ký `GrpcChannel` và `GradingServiceClient` vào DI
-![EduSubmit E4](../GrpcSubmissionSystem/anh%20minh%20chung/step-e4-api-di.jpg)
+![EduSubmit E4](anh%20minh%20chung/step-e4-api-di.jpg)
 
 #### Bước E5 — Endpoint `POST /api/submissions` (JSON → Protobuf → gRPC → JSON)
-![EduSubmit E5](../GrpcSubmissionSystem/anh%20minh%20chung/step-e5-post-endpoint.jpg)
+![EduSubmit E5](anh%20minh%20chung/step-e5-post-endpoint.jpg)
 
 #### Bước E6 — Chạy thật 3 cửa sổ và log hai dịch vụ
-![EduSubmit E6](../GrpcSubmissionSystem/anh%20minh%20chung/step-e6-rest-demo.jpg)
+![EduSubmit E6](anh%20minh%20chung/step-e6-rest-demo.jpg)
 
 #### Bước E7 — `Submission.GrpcClient` gọi trực tiếp `:5101` và đo JSON vs Protobuf
-![EduSubmit E7](../GrpcSubmissionSystem/anh%20minh%20chung/step-e7-client-benchmark.jpg)
+![EduSubmit E7](anh%20minh%20chung/step-e7-client-benchmark.jpg)
 
 #### Bước E8 — Phá thử & BT1 `GetSubmissionHistory`
-![EduSubmit E8](../GrpcSubmissionSystem/anh%20minh%20chung/step-e8-bt1-phathu.jpg)
+![EduSubmit E8](anh%20minh%20chung/step-e8-bt1-phathu.jpg)
 
 ---
 

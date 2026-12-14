@@ -1,4 +1,4 @@
-﻿=== 1. Kiem tra GET http://localhost:5000/ ===
+=== 1. Kiem tra GET http://localhost:5000/ ===
 Submission.GrpcApi dang chay. POST /api/submissions -> gRPC http://localhost:5101
 
 === 2. POST /api/submissions (60 ky tu -> 8 diem) ===
