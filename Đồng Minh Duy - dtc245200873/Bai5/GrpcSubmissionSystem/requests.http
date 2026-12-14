@@ -7,19 +7,19 @@ GET {{host}}/
 POST {{host}}/api/submissions
 Content-Type: application/json
 
-{"assignmentId":1,"studentId":"dtc245200173","answerText":"gRPC dung hop dong .proto de tao client stub va server stub."}
+{"assignmentId":1,"studentId":"dtc245200873","answerText":"gRPC dung hop dong .proto de tao client stub va server stub."}
 
 ### 3. Cau tra loi ngan, diem 3 | 200
 POST {{host}}/api/submissions
 Content-Type: application/json
 
-{"assignmentId":1,"studentId":"dtc245200173","answerText":"ok"}
+{"assignmentId":1,"studentId":"dtc245200873","answerText":"ok"}
 
 ### 4. Thieu answerText | 400
 POST {{host}}/api/submissions
 Content-Type: application/json
 
-{"assignmentId":1,"studentId":"dtc245200173"}
+{"assignmentId":1,"studentId":"dtc245200873"}
 
 ### 5. JSON hong | 400
 POST {{host}}/api/submissions
@@ -30,7 +30,7 @@ Content-Type: application/json
 ### 6. Thieu Content-Type | 415
 POST {{host}}/api/submissions
 
-{"assignmentId":1,"studentId":"dtc245200173","answerText":"ok"}
+{"assignmentId":1,"studentId":"dtc245200873","answerText":"ok"}
 
 ### 7. Sai phuong thuc | 405
 GET {{host}}/api/submissions
@@ -39,4 +39,4 @@ GET {{host}}/api/submissions
 POST {{host}}/api/submissions
 Content-Type: application/json
 
-{"assignmentId":1,"studentId":"dtc245200173","answerText":"ok"}
+{"assignmentId":1,"studentId":"dtc245200873","answerText":"ok"}

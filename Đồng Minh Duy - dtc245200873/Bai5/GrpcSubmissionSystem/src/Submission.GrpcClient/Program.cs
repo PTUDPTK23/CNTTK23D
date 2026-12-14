@@ -5,7 +5,7 @@ using Grpc.Core;
 using Grpc.Net.Client;
 
 var address = args.FirstOrDefault() ?? "http://localhost:5101";
-var student = args.Length > 1 ? args[1] : "dtc245200173";
+var student = args.Length > 1 ? args[1] : "dtc245200873";
 using var channel = GrpcChannel.ForAddress(address);
 var grading = new GradingService.GradingServiceClient(channel);
 
