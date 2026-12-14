@@ -1,0 +1,32 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CalcGrpcService", "src\CalcGrpcService\CalcGrpcService.csproj", "{D8BD7F30-70CB-4AE2-AEF3-92400E5CE001}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CalcGrpcClient", "src\CalcGrpcClient\CalcGrpcClient.csproj", "{D8BD7F30-70CB-4AE2-AEF3-92400E5CE002}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Grading.GrpcService", "src\Grading.GrpcService\Grading.GrpcService.csproj", "{D8BD7F30-70CB-4AE2-AEF3-92400E5CE003}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Submission.GrpcApi", "src\Submission.GrpcApi\Submission.GrpcApi.csproj", "{D8BD7F30-70CB-4AE2-AEF3-92400E5CE004}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Submission.GrpcClient", "src\Submission.GrpcClient\Submission.GrpcClient.csproj", "{D8BD7F30-70CB-4AE2-AEF3-92400E5CE005}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{D8BD7F30-70CB-4AE2-AEF3-92400E5CE001}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D8BD7F30-70CB-4AE2-AEF3-92400E5CE001}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D8BD7F30-70CB-4AE2-AEF3-92400E5CE002}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D8BD7F30-70CB-4AE2-AEF3-92400E5CE002}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D8BD7F30-70CB-4AE2-AEF3-92400E5CE003}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D8BD7F30-70CB-4AE2-AEF3-92400E5CE003}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D8BD7F30-70CB-4AE2-AEF3-92400E5CE004}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D8BD7F30-70CB-4AE2-AEF3-92400E5CE004}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D8BD7F30-70CB-4AE2-AEF3-92400E5CE005}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D8BD7F30-70CB-4AE2-AEF3-92400E5CE005}.Debug|Any CPU.Build.0 = Debug|Any CPU
+	EndGlobalSection
+EndGlobal
