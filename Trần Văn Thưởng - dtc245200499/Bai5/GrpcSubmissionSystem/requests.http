@@ -1,0 +1,46 @@
+### API boundary metadata
+GET http://localhost:5000/
+
+### Valid submission -> HTTP 200, score from Grading.GrpcService
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"gRPC dung hop dong .proto de tao client stub va server stub."}
+
+### Short answer -> HTTP 200 with the lowest score band
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV002","answerText":"ok"}
+
+### Missing answerText -> HTTP 400
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV003"}
+
+### Missing studentId -> HTTP 400
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"","answerText":"A sufficiently long answer."}
+
+### Invalid JSON -> HTTP 400
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{"assignmentId":
+
+### GET route instead of POST -> HTTP 405
+GET http://localhost:5000/api/submissions
+
+### Missing JSON Content-Type -> HTTP 415
+POST http://localhost:5000/api/submissions
+
+{"assignmentId":1,"studentId":"SV001","answerText":"hello"}
+
+### If grading service is stopped, this POST returns HTTP 503
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"Retry after grading is back."}
