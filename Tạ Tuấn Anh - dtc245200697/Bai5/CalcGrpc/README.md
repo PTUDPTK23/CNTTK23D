@@ -34,7 +34,9 @@ Bai5/
 │  ├─ CalcGrpc.slnx
 │  ├─ .gitignore
 │  ├─ README.md                                        # Báo cáo chung cho cả CalcGrpc và EduSubmit gRPC
-│  ├─ anh minh chung/                                  # Thư mục duy nhất chứa 16 ảnh minh chứng (B1–B8, E1–E8) + 6 tệp log
+│  ├─ anh minh chung/                                  # Thư mục minh chứng duy nhất (chia 2 thư mục con rõ ràng)
+│  │  ├─ CalcGrpc/                                     # 8 ảnh + 3 tệp log của CalcGrpc (Bước 1 -> Bước 8)
+│  │  └─ GrpcSubmissionSystem/                         # 8 ảnh + 3 tệp log của EduSubmit gRPC (Bước 1 -> Bước 8)
 │  └─ src/
 │     ├─ CalcGrpcService/                              # Máy chủ gRPC (cổng 5200, HTTP/2)
 │     │  ├─ Protos/calculator.proto
@@ -140,14 +142,14 @@ Số đo trực tiếp từ `Submission.GrpcClient` (Bước E7) với cùng m�
 
 | Bước | Nội dung thực hiện | Câu hỏi | Commit Git | Minh chứng |
 |---:|---|---|---|---|
-| **1** | Tạo solution `CalcGrpc.slnx`, 2 project (`web` & `console`), cài gói gRPC, `.gitignore` | ⑤ | `657e899` — `Bai5 - B1: tao solution CalcGrpc` | [step-1-solution.jpg](anh%20minh%20chung/step-1-solution.jpg) |
-| **2** | Viết hợp đồng `calculator.proto` (5 rpc: 4 Unary + 1 Server streaming; 4 message) | ② ③ | `75c45c1` — `Bai5 - B2: viet hop dong calculator.proto` | [step-2-proto.jpg](anh%20minh%20chung/step-2-proto.jpg) |
-| **3** | Khai báo `<Protobuf>` Server/Client trong `.csproj`, build sinh `Calculator.cs` & `CalculatorGrpc.cs` | ⑤ | `9205352` — `Bai5 - B3: sinh ma tu proto` | [step-3-generated-code.jpg](anh%20minh%20chung/step-3-generated-code.jpg) |
-| **4** | Hiện thực `CalculatorService : Calculator.CalculatorBase` (4 phép tính + chia 0 ném `InvalidArgument`) | ② ④ | `1a7a7bd` — `Bai5 - B4: hien thuc CalculatorService` | [step-4-service.jpg](anh%20minh%20chung/step-4-service.jpg) |
-| **5** | Cấu hình `Program.cs` (`AddGrpc`, `MapGrpcService`) và Kestrel `Protocols = Http2` (`:5200`) | ⑤ | `c948cf1` — `Bai5 - B5: cau hinh may chu gRPC HTTP2` | [step-5-host.jpg](anh%20minh%20chung/step-5-host.jpg) |
-| **6** | Máy khách console tạo `GrpcChannel` → `CalculatorClient` → gọi 4 phép tính Unary | ① | `e34b99b` — `Bai5 - B6: may khach goi unary` | [step-6-unary.jpg](anh%20minh%20chung/step-6-unary.jpg) · [log](anh%20minh%20chung/step-6-unary-output.txt) |
-| **7** | Xử lý 3 cơ chế chống treo: `InvalidArgument` (chia 0), `DeadlineExceeded`, `Cancelled` | ④ | `a998445` — `Bai5 - B7: xu ly loi deadline va huy` | [step-7-errors.jpg](anh%20minh%20chung/step-7-errors.jpg) · [log](anh%20minh%20chung/step-7-errors-output.txt) |
-| **8** | Cài đặt Server Streaming `MultiplicationTable` (bảng 7 đủ 10 dòng; bảng 9 deadline 700 ms dừng sau 4 dòng) | ② | `b044cf5` — `Bai5 - B8: server streaming` | [step-8-streaming.jpg](anh%20minh%20chung/step-8-streaming.jpg) · [log](anh%20minh%20chung/step-8-streaming-output.txt) |
+| **1** | Tạo solution `CalcGrpc.slnx`, 2 project (`web` & `console`), cài gói gRPC, `.gitignore` | ⑤ | `657e899` — `Bai5 - B1: tao solution CalcGrpc` | [CalcGrpc-Buoc-1-Tao-solution.jpg](anh%20minh%20chung/CalcGrpc/CalcGrpc-Buoc-1-Tao-solution.jpg) |
+| **2** | Viết hợp đồng `calculator.proto` (5 rpc: 4 Unary + 1 Server streaming; 4 message) | ② ③ | `75c45c1` — `Bai5 - B2: viet hop dong calculator.proto` | [CalcGrpc-Buoc-2-Hop-dong-calculator-proto.jpg](anh%20minh%20chung/CalcGrpc/CalcGrpc-Buoc-2-Hop-dong-calculator-proto.jpg) |
+| **3** | Khai báo `<Protobuf>` Server/Client trong `.csproj`, build sinh `Calculator.cs` & `CalculatorGrpc.cs` | ⑤ | `9205352` — `Bai5 - B3: sinh ma tu proto` | [CalcGrpc-Buoc-3-Sinh-ma-tu-proto.jpg](anh%20minh%20chung/CalcGrpc/CalcGrpc-Buoc-3-Sinh-ma-tu-proto.jpg) |
+| **4** | Hiện thực `CalculatorService : Calculator.CalculatorBase` (4 phép tính + chia 0 ném `InvalidArgument`) | ② ④ | `1a7a7bd` — `Bai5 - B4: hien thuc CalculatorService` | [CalcGrpc-Buoc-4-Hien-thuc-CalculatorService.jpg](anh%20minh%20chung/CalcGrpc/CalcGrpc-Buoc-4-Hien-thuc-CalculatorService.jpg) |
+| **5** | Cấu hình `Program.cs` (`AddGrpc`, `MapGrpcService`) và Kestrel `Protocols = Http2` (`:5200`) | ⑤ | `c948cf1` — `Bai5 - B5: cau hinh may chu gRPC HTTP2` | [CalcGrpc-Buoc-5-Cau-hinh-may-chu-HTTP2.jpg](anh%20minh%20chung/CalcGrpc/CalcGrpc-Buoc-5-Cau-hinh-may-chu-HTTP2.jpg) |
+| **6** | Máy khách console tạo `GrpcChannel` → `CalculatorClient` → gọi 4 phép tính Unary | ① | `e34b99b` — `Bai5 - B6: may khach goi unary` | [CalcGrpc-Buoc-6-May-khach-goi-unary.jpg](anh%20minh%20chung/CalcGrpc/CalcGrpc-Buoc-6-May-khach-goi-unary.jpg) · [log](anh%20minh%20chung/CalcGrpc/CalcGrpc-Buoc-6-Ket-qua-chay-unary.txt) |
+| **7** | Xử lý 3 cơ chế chống treo: `InvalidArgument` (chia 0), `DeadlineExceeded`, `Cancelled` | ④ | `a998445` — `Bai5 - B7: xu ly loi deadline va huy` | [CalcGrpc-Buoc-7-Loi-deadline-va-huy.jpg](anh%20minh%20chung/CalcGrpc/CalcGrpc-Buoc-7-Loi-deadline-va-huy.jpg) · [log](anh%20minh%20chung/CalcGrpc/CalcGrpc-Buoc-7-Ket-qua-loi-deadline-huy.txt) |
+| **8** | Cài đặt Server Streaming `MultiplicationTable` (bảng 7 đủ 10 dòng; bảng 9 deadline 700 ms dừng sau 4 dòng) | ② | `b044cf5` — `Bai5 - B8: server streaming` | [CalcGrpc-Buoc-8-Server-streaming-bang-cuu-chuong.jpg](anh%20minh%20chung/CalcGrpc/CalcGrpc-Buoc-8-Server-streaming-bang-cuu-chuong.jpg) · [log](anh%20minh%20chung/CalcGrpc/CalcGrpc-Buoc-8-Ket-qua-server-streaming.txt) |
 
 ### Kết quả chạy thực tế `CalcGrpc`
 
@@ -177,28 +179,28 @@ nhan dong  4: 9 x 4 = 36
 ### Ảnh minh chứng `CalcGrpc` (Bước 1 → Bước 8)
 
 #### Bước 1 — Tạo solution và cài gói NuGet
-![CalcGrpc B1](anh%20minh%20chung/step-1-solution.jpg)
+![CalcGrpc Bước 1](anh%20minh%20chung/CalcGrpc/CalcGrpc-Buoc-1-Tao-solution.jpg)
 
 #### Bước 2 — Hợp đồng `calculator.proto`
-![CalcGrpc B2](anh%20minh%20chung/step-2-proto.jpg)
+![CalcGrpc Bước 2](anh%20minh%20chung/CalcGrpc/CalcGrpc-Buoc-2-Hop-dong-calculator-proto.jpg)
 
 #### Bước 3 — Mã sinh tự động từ `.proto`
-![CalcGrpc B3](anh%20minh%20chung/step-3-generated-code.jpg)
+![CalcGrpc Bước 3](anh%20minh%20chung/CalcGrpc/CalcGrpc-Buoc-3-Sinh-ma-tu-proto.jpg)
 
 #### Bước 4 — Hiện thực `CalculatorService`
-![CalcGrpc B4](anh%20minh%20chung/step-4-service.jpg)
+![CalcGrpc Bước 4](anh%20minh%20chung/CalcGrpc/CalcGrpc-Buoc-4-Hien-thuc-CalculatorService.jpg)
 
 #### Bước 5 — Cấu hình máy chủ gRPC HTTP/2 (`:5200`)
-![CalcGrpc B5](anh%20minh%20chung/step-5-host.jpg)
+![CalcGrpc Bước 5](anh%20minh%20chung/CalcGrpc/CalcGrpc-Buoc-5-Cau-hinh-may-chu-HTTP2.jpg)
 
 #### Bước 6 — Máy khách gọi Unary
-![CalcGrpc B6](anh%20minh%20chung/step-6-unary.jpg)
+![CalcGrpc Bước 6](anh%20minh%20chung/CalcGrpc/CalcGrpc-Buoc-6-May-khach-goi-unary.jpg)
 
 #### Bước 7 — Xử lý lỗi, deadline và hủy lời gọi
-![CalcGrpc B7](anh%20minh%20chung/step-7-errors.jpg)
+![CalcGrpc Bước 7](anh%20minh%20chung/CalcGrpc/CalcGrpc-Buoc-7-Loi-deadline-va-huy.jpg)
 
 #### Bước 8 — Server Streaming bảng cửu chương
-![CalcGrpc B8](anh%20minh%20chung/step-8-streaming.jpg)
+![CalcGrpc Bước 8](anh%20minh%20chung/CalcGrpc/CalcGrpc-Buoc-8-Server-streaming-bang-cuu-chuong.jpg)
 
 ---
 
@@ -217,14 +219,14 @@ nhan dong  4: 9 x 4 = 36
 
 | Bước | Nội dung thực hiện | Câu hỏi | Commit Git | Minh chứng |
 |---:|---|---|---|---|
-| **E1** | Tạo solution `GrpcSubmissionSystem.slnx` với 3 project (`Grading.GrpcService`, `Submission.GrpcApi`, `Submission.GrpcClient`), cài gói NuGet và `.gitignore` | ⑤ | `57f9728` — `Bai5 - E1: tao solution` | [step-e1-solution.jpg](anh%20minh%20chung/step-e1-solution.jpg) |
-| **E2** | Viết `grading.proto` (`package edusubmit.grading`) và khai báo `<Protobuf>` Server/Client cho 3 project, build sinh mã 0 lỗi | ② ③ | `a21cdad` — `Bai5 - E2: grading.proto` | [step-e2-proto.jpg](anh%20minh%20chung/step-e2-proto.jpg) |
-| **E3** | Hiện thực `GradingService` chấm điểm theo độ dài sau `Trim()` (`≥80→10`, `≥40→8`, `≥12→6`, còn lại `3`), cấu hình `AddGrpc`, `MapGrpcService`, Kestrel `Http2` (`:5101`) | ② ⑤ | `6603d82` — `Bai5 - E3: GradingService va HTTP2` | [step-e3-grading-service.jpg](anh%20minh%20chung/step-e3-grading-service.jpg) |
-| **E4** | Cấu hình `Submission.GrpcApi`: đọc `"GradingUrl"` từ `appsettings.json`, đăng ký `GrpcChannel` và `GradingServiceClient` vào DI dạng `Singleton`, `GET /` | ⑤ | `6b24e4f` — `Bai5 - E4: Submission.GrpcApi DI va GrpcChannel` | [step-e4-api-di.jpg](anh%20minh%20chung/step-e4-api-di.jpg) |
-| **E5** | Xây dựng `POST /api/submissions`: đổi JSON → Protobuf, gọi `GradeSubmissionAsync` (`deadline` 3 s), trả JSON hoặc `503` khi dịch vụ chấm lỗi | ① ④ | `aa45d0a` — `Bai5 - E5: POST api submissions goi gRPC` | [step-e5-post-endpoint.jpg](anh%20minh%20chung/step-e5-post-endpoint.jpg) |
-| **E6** | Tạo [requests.http](../GrpcSubmissionSystem/requests.http) (9 ca REST ở cổng `5000`) và chạy thật 3 cửa sổ, quan sát log hai dịch vụ | ① | `7cad1ff` — `Bai5 - E6: chay thu hai dich vu va requests.http` | [step-e6-rest-demo.jpg](anh%20minh%20chung/step-e6-rest-demo.jpg) · [log](anh%20minh%20chung/step-e6-rest-output.txt) |
-| **E7** | Viết `Submission.GrpcClient` gọi gRPC trực tiếp `:5101` và đo JSON (`134 B`) vs Protobuf (`79 B`), in chuỗi hex | ③ | `af58148` — `Bai5 - E7: Submission.GrpcClient do JSON va Protobuf` | [step-e7-client-benchmark.jpg](anh%20minh%20chung/step-e7-client-benchmark.jpg) · [log](anh%20minh%20chung/step-e7-client-output.txt) |
-| **E8** | Phá thử (tắt dịch vụ chấm → `503`, sửa lỗi thiếu `answerText` từ `500` → `400`) và hoàn thiện **BT1 `GetSubmissionHistory`** (gRPC + REST) | ④ | `a815646` — `Bai5 - E8: pha thu va BT1 GetSubmissionHistory` | [step-e8-bt1-phathu.jpg](anh%20minh%20chung/step-e8-bt1-phathu.jpg) · [log](anh%20minh%20chung/step-e8-bt1-phathu-output.txt) |
+| **E1** | Tạo solution `GrpcSubmissionSystem.slnx` với 3 project (`Grading.GrpcService`, `Submission.GrpcApi`, `Submission.GrpcClient`), cài gói NuGet và `.gitignore` | ⑤ | `57f9728` — `Bai5 - E1: tao solution` | [GrpcSubmissionSystem-Buoc-1-Tao-solution.jpg](anh%20minh%20chung/GrpcSubmissionSystem/GrpcSubmissionSystem-Buoc-1-Tao-solution.jpg) |
+| **E2** | Viết `grading.proto` (`package edusubmit.grading`) và khai báo `<Protobuf>` Server/Client cho 3 project, build sinh mã 0 lỗi | ② ③ | `a21cdad` — `Bai5 - E2: grading.proto` | [GrpcSubmissionSystem-Buoc-2-Hop-dong-grading-proto.jpg](anh%20minh%20chung/GrpcSubmissionSystem/GrpcSubmissionSystem-Buoc-2-Hop-dong-grading-proto.jpg) |
+| **E3** | Hiện thực `GradingService` chấm điểm theo độ dài sau `Trim()` (`≥80→10`, `≥40→8`, `≥12→6`, còn lại `3`), cấu hình `AddGrpc`, `MapGrpcService`, Kestrel `Http2` (`:5101`) | ② ⑤ | `6603d82` — `Bai5 - E3: GradingService va HTTP2` | [GrpcSubmissionSystem-Buoc-3-Dich-vu-cham-GradingService-HTTP2.jpg](anh%20minh%20chung/GrpcSubmissionSystem/GrpcSubmissionSystem-Buoc-3-Dich-vu-cham-GradingService-HTTP2.jpg) |
+| **E4** | Cấu hình `Submission.GrpcApi`: đọc `"GradingUrl"` từ `appsettings.json`, đăng ký `GrpcChannel` và `GradingServiceClient` vào DI dạng `Singleton`, `GET /` | ⑤ | `6b24e4f` — `Bai5 - E4: Submission.GrpcApi DI va GrpcChannel` | [GrpcSubmissionSystem-Buoc-4-SubmissionApi-DI-GrpcChannel.jpg](anh%20minh%20chung/GrpcSubmissionSystem/GrpcSubmissionSystem-Buoc-4-SubmissionApi-DI-GrpcChannel.jpg) |
+| **E5** | Xây dựng `POST /api/submissions`: đổi JSON → Protobuf, gọi `GradeSubmissionAsync` (`deadline` 3 s), trả JSON hoặc `503` khi dịch vụ chấm lỗi | ① ④ | `aa45d0a` — `Bai5 - E5: POST api submissions goi gRPC` | [GrpcSubmissionSystem-Buoc-5-Endpoint-POST-submissions.jpg](anh%20minh%20chung/GrpcSubmissionSystem/GrpcSubmissionSystem-Buoc-5-Endpoint-POST-submissions.jpg) |
+| **E6** | Tạo [requests.http](../GrpcSubmissionSystem/requests.http) (9 ca REST ở cổng `5000`) và chạy thật 3 cửa sổ, quan sát log hai dịch vụ | ① | `7cad1ff` — `Bai5 - E6: chay thu hai dich vu va requests.http` | [GrpcSubmissionSystem-Buoc-6-Chay-3-cua-so-REST-goi-gRPC.jpg](anh%20minh%20chung/GrpcSubmissionSystem/GrpcSubmissionSystem-Buoc-6-Chay-3-cua-so-REST-goi-gRPC.jpg) · [log](anh%20minh%20chung/GrpcSubmissionSystem/GrpcSubmissionSystem-Buoc-6-Ket-qua-chay-REST-gRPC.txt) |
+| **E7** | Viết `Submission.GrpcClient` gọi gRPC trực tiếp `:5101` và đo JSON (`134 B`) vs Protobuf (`79 B`), in chuỗi hex | ③ | `af58148` — `Bai5 - E7: Submission.GrpcClient do JSON va Protobuf` | [GrpcSubmissionSystem-Buoc-7-Client-do-JSON-va-Protobuf.jpg](anh%20minh%20chung/GrpcSubmissionSystem/GrpcSubmissionSystem-Buoc-7-Client-do-JSON-va-Protobuf.jpg) · [log](anh%20minh%20chung/GrpcSubmissionSystem/GrpcSubmissionSystem-Buoc-7-Ket-qua-do-JSON-Protobuf.txt) |
+| **E8** | Phá thử (tắt dịch vụ chấm → `503`, sửa lỗi thiếu `answerText` từ `500` → `400`) và hoàn thiện **BT1 `GetSubmissionHistory`** (gRPC + REST) | ④ | `a815646` — `Bai5 - E8: pha thu va BT1 GetSubmissionHistory` | [GrpcSubmissionSystem-Buoc-8-Pha-thu-va-BT1-Lich-su-cham.jpg](anh%20minh%20chung/GrpcSubmissionSystem/GrpcSubmissionSystem-Buoc-8-Pha-thu-va-BT1-Lich-su-cham.jpg) · [log](anh%20minh%20chung/GrpcSubmissionSystem/GrpcSubmissionSystem-Buoc-8-Ket-qua-pha-thu-BT1.txt) |
 
 ### Tệp kiểm thử REST (`../GrpcSubmissionSystem/requests.http`)
 
@@ -242,28 +244,28 @@ Tệp [requests.http](../GrpcSubmissionSystem/requests.http) gồm **9 ca REST**
 ### Ảnh minh chứng `EduSubmit gRPC` (Bước E1 → Bước E8)
 
 #### Bước E1 — Solution 3 project và cài gói NuGet
-![EduSubmit E1](anh%20minh%20chung/step-e1-solution.jpg)
+![GrpcSubmissionSystem Bước 1](anh%20minh%20chung/GrpcSubmissionSystem/GrpcSubmissionSystem-Buoc-1-Tao-solution.jpg)
 
 #### Bước E2 — Hợp đồng `grading.proto` và `<Protobuf>` Server/Client
-![EduSubmit E2](anh%20minh%20chung/step-e2-proto.jpg)
+![GrpcSubmissionSystem Bước 2](anh%20minh%20chung/GrpcSubmissionSystem/GrpcSubmissionSystem-Buoc-2-Hop-dong-grading-proto.jpg)
 
 #### Bước E3 — `GradingService` và Kestrel HTTP/2 (`:5101`)
-![EduSubmit E3](anh%20minh%20chung/step-e3-grading-service.jpg)
+![GrpcSubmissionSystem Bước 3](anh%20minh%20chung/GrpcSubmissionSystem/GrpcSubmissionSystem-Buoc-3-Dich-vu-cham-GradingService-HTTP2.jpg)
 
 #### Bước E4 — `Submission.GrpcApi` đăng ký `GrpcChannel` và `GradingServiceClient` vào DI
-![EduSubmit E4](anh%20minh%20chung/step-e4-api-di.jpg)
+![GrpcSubmissionSystem Bước 4](anh%20minh%20chung/GrpcSubmissionSystem/GrpcSubmissionSystem-Buoc-4-SubmissionApi-DI-GrpcChannel.jpg)
 
 #### Bước E5 — Endpoint `POST /api/submissions` (JSON → Protobuf → gRPC → JSON)
-![EduSubmit E5](anh%20minh%20chung/step-e5-post-endpoint.jpg)
+![GrpcSubmissionSystem Bước 5](anh%20minh%20chung/GrpcSubmissionSystem/GrpcSubmissionSystem-Buoc-5-Endpoint-POST-submissions.jpg)
 
 #### Bước E6 — Chạy thật 3 cửa sổ và log hai dịch vụ
-![EduSubmit E6](anh%20minh%20chung/step-e6-rest-demo.jpg)
+![GrpcSubmissionSystem Bước 6](anh%20minh%20chung/GrpcSubmissionSystem/GrpcSubmissionSystem-Buoc-6-Chay-3-cua-so-REST-goi-gRPC.jpg)
 
 #### Bước E7 — `Submission.GrpcClient` gọi trực tiếp `:5101` và đo JSON vs Protobuf
-![EduSubmit E7](anh%20minh%20chung/step-e7-client-benchmark.jpg)
+![GrpcSubmissionSystem Bước 7](anh%20minh%20chung/GrpcSubmissionSystem/GrpcSubmissionSystem-Buoc-7-Client-do-JSON-va-Protobuf.jpg)
 
 #### Bước E8 — Phá thử & BT1 `GetSubmissionHistory`
-![EduSubmit E8](anh%20minh%20chung/step-e8-bt1-phathu.jpg)
+![GrpcSubmissionSystem Bước 8](anh%20minh%20chung/GrpcSubmissionSystem/GrpcSubmissionSystem-Buoc-8-Pha-thu-va-BT1-Lich-su-cham.jpg)
 
 ---
 
