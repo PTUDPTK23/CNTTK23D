@@ -1,0 +1,13 @@
+﻿(1) Ket noi truc tiep Grading.GrpcService tai http://localhost:5101
+(2) Ket qua cham bai qua gRPC:
+    SubmissionId : 1001
+    Score        : 8
+    Feedback     : Bai nop co cau tra loi ro rang, du thong tin chinh.
+    Grader       : Grading.GrpcService
+
+(3) So kich thuoc noi dung goi tin (byte):
+    Yeu cau  : JSON 134 B | Protobuf  79 B (74 B + 5 B khung)
+    Phan hoi : JSON 127 B | Protobuf  84 B (79 B + 5 B khung)
+    Tong     : JSON 261 B | Protobuf 163 B (Protobuf = 62.5% JSON)
+
+Protobuf request (hex): 08E90710011A055356303031223C675250432064756E6720686F7020646F6E67202E70726F746F2064652074616F20636C69656E7420737475622076612073657276657220737475622E
