@@ -1,0 +1,49 @@
+@baseUrl = http://localhost:5000
+
+### 1. API gateway health
+GET {{baseUrl}}/
+
+### 2. Nop bai hop le (cau tra loi duoc cham 8 diem)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "gRPC dung hop dong proto de tao client stub va server stub."
+}
+
+### 3. Cau tra loi ngan (duoi 12 ky tu, du kien 3 diem)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "ok"
+}
+
+### 4. Thieu answerText: API chuyen null thanh chuoi rong, van tra 200 va 3 diem
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002"
+}
+
+### 5. JSON sai cu phap: ASP.NET Core tu choi request voi 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":
+
+### 6. Tat Grading.GrpcService truoc khi gui: API bien tra 503
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV003",
+  "answerText": "Thu nghiem khi dich vu cham bai khong san sang."
+}
