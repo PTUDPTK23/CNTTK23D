@@ -111,3 +111,11 @@ Tạo solution `GrpcSubmissionSystem.slnx` với ba project .NET 10.
 Chạy `dotnet build --tl:off` trong thư mục `GrpcSubmissionSystem`. Cả ba project build thành công với 0 cảnh báo và 0 lỗi.
 
 ![EduSubmit Bước 1 – Lệnh CMD và kết quả build ba project](docs/edusubmit-grpc-buoc1-build.png)
+
+### EduSubmit gRPC – Bước 2
+
+Tạo một hợp đồng `grading.proto` với package `edusubmit.grading` và namespace C# `EduSubmit.Grpc`. RPC unary `GradeSubmission` nhận `GradeSubmissionRequest` và trả `GradeSubmissionReply`. Số thứ tự trong mỗi message là định danh của trường trong dữ liệu Protobuf, nên cần giữ ổn định khi các dịch vụ đã dùng hợp đồng.
+
+Máy chấm khai báo `GrpcServices="Server"` để sinh `GradingServiceBase`. API và console cùng tham chiếu tệp hợp đồng của máy chấm với `GrpcServices="Client"` để sinh `GradingServiceClient`. Build 0 lỗi và đã tìm thấy đủ ba lớp trong mã sinh.
+
+![EduSubmit Bước 2 – Lệnh build và tìm các lớp gRPC trong CMD](docs/edusubmit-grpc-buoc2-proto.png)

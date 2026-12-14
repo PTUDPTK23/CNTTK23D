@@ -15,4 +15,8 @@
     </PackageReference>
   </ItemGroup>
 
+  <ItemGroup>
+    <Protobuf Include="../Grading.GrpcService/Protos/grading.proto" ProtoRoot="../Grading.GrpcService" GrpcServices="Client" />
+  </ItemGroup>
+
 </Project>
