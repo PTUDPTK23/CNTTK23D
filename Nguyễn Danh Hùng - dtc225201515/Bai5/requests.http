@@ -1,0 +1,18 @@
+@base = http://localhost:5000
+GET {{base}}/
+
+### Chấm bài hợp lệ
+POST {{base}}/api/grading
+Content-Type: application/json
+{"studentId":"SV001","assignmentId":"1001","answerText":"Bài làm đầy đủ"}
+
+### Thiếu studentId (dự kiến 400)
+POST {{base}}/api/grading
+Content-Type: application/json
+{"assignmentId":"1001","answerText":""}
+
+### Gọi sai đường dẫn (dự kiến 404)
+GET {{base}}/api/not-found
+
+### Benchmark gRPC 100 lần
+# dotnet run --project src/Grading.Client -- SV001
