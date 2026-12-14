@@ -26,6 +26,11 @@ app.MapPost("/api/submissions", async (
     GradingService.GradingServiceClient gradingClient,
     CancellationToken requestAborted) =>
 {
+    // Chuoi Protobuf khong nhan null: chan o bien ngoai, neu khong API tra 500.
+    if (string.IsNullOrWhiteSpace(request.StudentId) || request.AnswerText is null)
+        return Results.BadRequest(new ApiError(
+            "INVALID_SUBMISSION", "Thieu studentId hoac answerText."));
+
     var submissionId = Interlocked.Increment(ref lastSubmissionId);
 
     try
@@ -56,5 +61,6 @@ app.MapPost("/api/submissions", async (
 
 app.Run();
 
-record SubmitAssignmentRequest(int AssignmentId, string StudentId, string AnswerText);
+record SubmitAssignmentRequest(int AssignmentId, string? StudentId, string? AnswerText);
 record SubmissionResult(int SubmissionId, int Score, string Feedback, string Grader);
+record ApiError(string Code, string Message);
