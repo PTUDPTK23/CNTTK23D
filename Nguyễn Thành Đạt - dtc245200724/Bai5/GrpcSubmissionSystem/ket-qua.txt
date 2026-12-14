@@ -1,0 +1,27 @@
+EduSubmit gRPC | Nguyen Thanh Dat - dtc245200724
+
+Ca 1 | GET / | HTTP 200
+Ca 2 | POST /api/submissions | HTTP 200 | 8 diem | Grading.GrpcService
+Ca 3 | POST /api/submissions | HTTP 200 | 3 diem | Grading.GrpcService
+Ca 4 | POST /api/submissions | HTTP 400
+Ca 5 | POST /api/submissions | HTTP 400
+Ca 6 | POST /api/submissions | HTTP 415
+Ca 7 | GET /api/submissions | HTTP 405
+Ca 8 | POST /api/submissions | HTTP 503 | gRPC Unavailable
+
+GradeSubmission(32225399): 8 diem | Grading.GrpcService
+Yeu cau: JSON 147 B | Protobuf 85 B | Protobuf + khung gRPC 90 B
+Phan hoi: JSON 104 B | Protobuf 54 B | Protobuf + khung gRPC 59 B
+GetSubmissionHistory(dtc245200724): 3 luot.
+1001: 8 diem | 2026-12-14T08:59:19.9155298+00:00
+1002: 3 diem | 2026-12-14T08:59:19.9587220+00:00
+32225399: 8 diem | 2026-12-14T08:59:20.4359964+00:00
+
+Bai cua SV-KHAC khong xuat hien trong lich su cua dtc245200724.
+
+BT2 | Hai lượt của cùng sinh viên, xen giữa một lượt của sinh viên khác
+      [Watch] Bat dau theo doi dtc245200724.
+Lượt xen giữa của SV-KHAC: 1002
+[Watch] dtc245200724: luot 1001, 6 diem.
+[Watch] dtc245200724: luot 1003, 10 diem.
+Da het 10 giay theo doi.

@@ -1,0 +1,33 @@
+CalcGrpc | Nhat ky kiem tra
+
+Add(10, 20) = 30
+Subtract(10, 3) = 7
+Multiply(7, 8) = 56
+Divide(100, 4) = 25
+Sqrt(16) = 4
+Divide(10, 0): InvalidArgument
+Sqrt(-4): InvalidArgument
+Deadline da het: DeadlineExceeded
+Huy Add: Cancelled
+Dong 1: 7 x 1 = 7
+Dong 2: 7 x 2 = 14
+Dong 3: 7 x 3 = 21
+Dong 4: 7 x 4 = 28
+Dong 5: 7 x 5 = 35
+Dong 6: 7 x 6 = 42
+Dong 7: 7 x 7 = 49
+Dong 8: 7 x 8 = 56
+Dong 9: 7 x 9 = 63
+Dong 10: 7 x 10 = 70
+Dong 1: 9 x 1 = 9
+Dong 2: 9 x 2 = 18
+Dong 3: 9 x 3 = 27
+Dong 4: 9 x 4 = 36
+Bang nhan 9 voi deadline 700 ms: DeadlineExceeded
+Dem nguoc: 5
+Dem nguoc: 4
+Dem nguoc: 3
+Countdown(5) voi deadline 2.5 s: DeadlineExceeded
+
+HTTP/1.1 den cong HTTP/2: HTTP 400
+May chu dung: gRPC Unavailable: Error connecting to subchannel.
