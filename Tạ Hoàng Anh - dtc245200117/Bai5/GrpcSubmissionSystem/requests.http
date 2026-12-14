@@ -1,0 +1,34 @@
+@host = http://localhost:5000
+
+### 200 - Thong tin API
+GET {{host}}/
+
+### 200 - Nop bai hop le, 8 diem
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"gRPC dung hop dong .proto de tao client stub va server stub."}
+
+### 200 - Cau tra loi ngan, 3 diem
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"ok"}
+
+### 400 - Thieu answerText
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001"}
+
+### 400 - JSON hong
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,
+
+### 503 - Dung Grading.GrpcService truoc khi gui, sau do khoi dong lai
+POST {{host}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"ok"}

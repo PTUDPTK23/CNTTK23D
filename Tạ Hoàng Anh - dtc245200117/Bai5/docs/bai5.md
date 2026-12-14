@@ -139,3 +139,11 @@ Dùng `AddGrpc()`, `MapGrpcService<GradingService>()` và cấu hình Kestrel ch
 `POST /api/submissions` nhận JSON, tạo `GradeSubmissionRequest` rồi gọi máy chấm với deadline 3 giây. Kết quả gRPC được đổi thành JSON. Lỗi dịch vụ chấm trả HTTP 503. Thiếu `answerText` trả HTTP 400 trước khi gán dữ liệu vào trường chuỗi Protobuf. Ở bước này mã bài nộp tạm là 1001.
 
 ![EduSubmit Bước 5 – Lệnh chạy API trong CMD](edusubmit-grpc-buoc5-api.png)
+
+### EduSubmit gRPC – Bước 6
+
+Chạy máy chấm ở cổng 5101 và API ở cổng 5000. Từ CMD thứ ba, gửi JSON bằng `curl.exe --json`. Câu trả lời mẫu đạt 8 điểm, `ok` đạt 3 điểm và câu dài 80 ký tự đạt 10 điểm. Phản hồi có `grader = "Grading.GrpcService"`, đồng thời cửa sổ máy chấm có log `[Grading]` cho các lượt gọi. Tệp `GrpcSubmissionSystem/requests.http` có 6 ca REST để chạy lại, kể cả ca dừng máy chấm.
+
+![EduSubmit Bước 6 – Lệnh gửi JSON và kết quả chấm trong CMD](edusubmit-grpc-buoc6-rest.png)
+
+![EduSubmit Bước 6 – Log dịch vụ chấm trong CMD](edusubmit-grpc-buoc6-grading-log.png)
