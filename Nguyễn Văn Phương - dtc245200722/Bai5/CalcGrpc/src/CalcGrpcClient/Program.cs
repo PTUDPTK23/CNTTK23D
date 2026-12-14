@@ -67,3 +67,48 @@ using (var cts = new CancellationTokenSource())
         Console.WriteLine($"Add bi huy -> Loi RPC: {ex.StatusCode}");
     }
 }
+
+// Buoc 8 - server streaming: mot yeu cau, doc nhieu dong bang await foreach
+Console.WriteLine();
+Console.WriteLine("Server streaming: bang cuu chuong 7");
+using (var call = client.MultiplicationTable(new TableRequest { Number = 7, DelayMs = 200 }))
+{
+    await foreach (var row in call.ResponseStream.ReadAllAsync())
+    {
+        Console.WriteLine($"nhan dong {row.Step,2}: {row.Line}");
+    }
+}
+
+// Luong co deadline 700 ms, moi dong 200 ms -> bi cat giua chung
+Console.WriteLine();
+Console.WriteLine("Luong co deadline 700 ms, moi dong 200 ms");
+var received = 0;
+try
+{
+    using var call = client.MultiplicationTable(
+        new TableRequest { Number = 9, DelayMs = 200 },
+        deadline: DateTime.UtcNow.AddMilliseconds(700));
+    await foreach (var row in call.ResponseStream.ReadAllAsync())
+    {
+        received++;
+        Console.WriteLine($"nhan dong {row.Step,2}: {row.Line}");
+    }
+}
+catch (RpcException ex)
+{
+    Console.WriteLine($"-> Loi RPC: {ex.StatusCode} sau {received} dong");
+}
+
+// May chu kiem tra du lieu: Number ngoai 1..9 -> InvalidArgument
+try
+{
+    using var call = client.MultiplicationTable(new TableRequest { Number = 10, DelayMs = 0 });
+    await foreach (var row in call.ResponseStream.ReadAllAsync())
+    {
+        Console.WriteLine(row.Line);
+    }
+}
+catch (RpcException ex)
+{
+    Console.WriteLine($"MultiplicationTable(10) -> Loi RPC: {ex.StatusCode} - {ex.Status.Detail}");
+}
