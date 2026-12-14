@@ -1,4 +1,5 @@
 using EduSubmit.Grpc;
+using Grpc.Core;
 using Grpc.Net.Client;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,4 +11,43 @@ builder.Services.AddSingleton(provider =>
 
 var app = builder.Build();
 app.MapGet("/", () => "Submission.GrpcApi dang chay. POST /api/submissions -> gRPC " + gradingUrl);
+app.MapPost("/api/submissions", async (
+    SubmitAssignmentRequest request,
+    GradingService.GradingServiceClient gradingClient,
+    CancellationToken cancellationToken) =>
+{
+    if (request.AssignmentId <= 0 ||
+        string.IsNullOrWhiteSpace(request.StudentId) ||
+        request.AnswerText is null)
+    {
+        return Results.BadRequest(new { error = "Can assignmentId hop le, studentId va answerText." });
+    }
+
+    const int submissionId = 1001;
+    try
+    {
+        var reply = await gradingClient.GradeSubmissionAsync(
+            new GradeSubmissionRequest
+            {
+                SubmissionId = submissionId,
+                AssignmentId = request.AssignmentId,
+                StudentId = request.StudentId,
+                AnswerText = request.AnswerText
+            },
+            deadline: DateTime.UtcNow.AddSeconds(3),
+            cancellationToken: cancellationToken);
+
+        return Results.Ok(new SubmissionResult(reply.SubmissionId, reply.Score, reply.Feedback, reply.Grader));
+    }
+    catch (RpcException ex) when (!cancellationToken.IsCancellationRequested)
+    {
+        return Results.Problem(
+            title: "Dich vu cham bai khong phan hoi",
+            detail: $"gRPC {ex.StatusCode}: {ex.Status.Detail}",
+            statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+});
 app.Run();
+
+record SubmitAssignmentRequest(int AssignmentId, string? StudentId, string? AnswerText);
+record SubmissionResult(int SubmissionId, int Score, string Feedback, string Grader);
