@@ -50,4 +50,36 @@ public sealed class GradingService : EduSubmit.Grpc.GradingService.GradingServic
         reply.Records.AddRange(_history.History(request.StudentId));
         return Task.FromResult(reply);
     }
+
+    public override async Task WatchSubmissions(
+        WatchRequest request,
+        IServerStreamWriter<GradeRecord> responseStream,
+        ServerCallContext context)
+    {
+        if (string.IsNullOrWhiteSpace(request.StudentId))
+        {
+            throw new RpcException(new Status(StatusCode.InvalidArgument, "Thieu student_id."));
+        }
+
+        var (subscriptionId, reader) = _history.Subscribe(request.StudentId);
+        Console.WriteLine($"[Grading] dang theo doi bai cham cua {request.StudentId}.");
+
+        try
+        {
+            await foreach (var record in reader.ReadAllAsync(context.CancellationToken))
+            {
+                await responseStream.WriteAsync(record);
+                Console.WriteLine($"[luong] da gui bai {record.SubmissionId} cua {record.StudentId}: {record.Score} diem");
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The client cancelled the stream; the finally block removes its subscription.
+        }
+        finally
+        {
+            _history.Unsubscribe(subscriptionId);
+            Console.WriteLine($"[Grading] da ngat theo doi cua {request.StudentId}.");
+        }
+    }
 }
