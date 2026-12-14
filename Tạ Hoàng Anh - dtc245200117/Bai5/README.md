@@ -36,3 +36,17 @@ Chạy `dotnet build` trong thư mục `CalcGrpc`. Cả hai project build thành
 Đã thử tạm đổi `Add` thành `Cong` trong `calculator.proto`. Build báo `CS0115` vì phương thức `Add` trong dịch vụ không còn phương thức tương ứng trong lớp cơ sở. Sau khi khôi phục `Add`, build thành công với 0 cảnh báo và 0 lỗi.
 
 ![CalcGrpc Bước 4 – Lệnh build và kết quả 0 lỗi trong CMD](docs/calcgrpc-buoc4-build.png)
+
+## CalcGrpc – Bước 5
+
+`AddGrpc()` đăng ký dịch vụ gRPC. `MapGrpcService<CalculatorService>()` ánh xạ các RPC vào tuyến `/calc.Calculator/*`, lấy tên từ package và service trong hợp đồng. Cấu hình Kestrel đặt giao thức `Http2` để chạy gRPC qua HTTP/2 tại địa chỉ HTTP cục bộ.
+
+Trong thư mục `CalcGrpc/src/CalcGrpcService`, chạy:
+
+```cmd
+dotnet run --urls http://localhost:5200
+```
+
+Máy chủ lắng nghe tại `http://localhost:5200`. Gọi qua HTTP/2 xác nhận `Add(10, 20) = 30`, `Subtract(10, 3) = 7`, `Multiply(6, 7) = 42`, `Divide(20, 4) = 5` và `Divide(20, 0)` trả `InvalidArgument`.
+
+![CalcGrpc Bước 5 – Lệnh chạy máy chủ và cổng 5200 trong CMD](docs/calcgrpc-buoc5-server.png)
