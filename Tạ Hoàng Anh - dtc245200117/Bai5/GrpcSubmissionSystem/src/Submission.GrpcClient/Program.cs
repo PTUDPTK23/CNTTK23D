@@ -1,1 +1,51 @@
-﻿Console.WriteLine("Hello, World!");
+using System.Text.Json;
+using EduSubmit.Grpc;
+using Google.Protobuf;
+using Grpc.Core;
+using Grpc.Net.Client;
+
+var gradingUrl = args.FirstOrDefault() ?? "http://localhost:5101";
+using var channel = GrpcChannel.ForAddress(gradingUrl);
+var grading = new GradingService.GradingServiceClient(channel);
+
+try
+{
+    var request = new GradeSubmissionRequest
+    {
+        SubmissionId = 1001,
+        AssignmentId = 1,
+        StudentId = "SV001",
+        AnswerText = "gRPC dung hop dong .proto de tao client stub va server stub."
+    };
+    var reply = await grading.GradeSubmissionAsync(request, deadline: DateTime.UtcNow.AddSeconds(3));
+    Console.WriteLine($"gRPC {gradingUrl}: bai {reply.SubmissionId}, {reply.Score} diem ({reply.Grader})");
+
+    var requestJson = JsonSerializer.SerializeToUtf8Bytes(new
+    {
+        submissionId = request.SubmissionId,
+        assignmentId = request.AssignmentId,
+        studentId = request.StudentId,
+        answerText = request.AnswerText
+    }).Length;
+    var replyJson = JsonSerializer.SerializeToUtf8Bytes(new
+    {
+        submissionId = reply.SubmissionId,
+        score = reply.Score,
+        feedback = reply.Feedback,
+        grader = reply.Grader
+    }).Length;
+
+    const int grpcFrameSize = 5;
+    var requestGrpc = request.CalculateSize() + grpcFrameSize;
+    var replyGrpc = reply.CalculateSize() + grpcFrameSize;
+
+    Console.WriteLine($"Yeu cau : JSON {requestJson} B | Protobuf + khung {requestGrpc} B");
+    Console.WriteLine($"Phan hoi: JSON {replyJson} B | Protobuf + khung {replyGrpc} B");
+    Console.WriteLine($"Tong    : JSON {requestJson + replyJson} B | Protobuf + khung {requestGrpc + replyGrpc} B");
+    Console.WriteLine($"Protobuf (hex): {Convert.ToHexString(request.ToByteArray())}");
+}
+catch (RpcException ex)
+{
+    Console.Error.WriteLine($"gRPC {ex.StatusCode}: {ex.Status.Detail}");
+    Environment.ExitCode = 1;
+}

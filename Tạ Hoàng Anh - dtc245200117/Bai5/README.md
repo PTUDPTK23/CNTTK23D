@@ -147,3 +147,17 @@ Chạy máy chấm ở cổng 5101 và API ở cổng 5000. Từ CMD thứ ba, g
 ![EduSubmit Bước 6 – Lệnh gửi JSON và kết quả chấm trong CMD](docs/edusubmit-grpc-buoc6-rest.png)
 
 ![EduSubmit Bước 6 – Log dịch vụ chấm trong CMD](docs/edusubmit-grpc-buoc6-grading-log.png)
+
+### EduSubmit gRPC – Bước 7
+
+Chạy `dotnet run` trong `Submission.GrpcClient` để gọi trực tiếp máy chấm ở `http://localhost:5101`. Mẫu thử nhận 8 điểm. Cùng một nội dung được đo bằng độ dài JSON UTF-8 và `CalculateSize() + 5` byte khung gRPC.
+
+| Nội dung | JSON | Protobuf + khung gRPC |
+|---|---:|---:|
+| Yêu cầu | 134 B | 79 B |
+| Phản hồi | 127 B | 84 B |
+| Tổng | 261 B | 163 B |
+
+Protobuf dùng số trường thay cho tên khóa. Số đo trên tính phần nội dung và khung gRPC của một lượt gọi, chưa tính header HTTP hoặc thời gian truyền.
+
+![EduSubmit Bước 7 – Lệnh gọi gRPC trực tiếp và số đo JSON/Protobuf](docs/edusubmit-grpc-buoc7-compare.png)
