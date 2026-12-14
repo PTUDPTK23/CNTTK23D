@@ -68,3 +68,13 @@ Máy khách mở `GrpcChannel` tới `http://localhost:5200` theo mặc định,
 | `Add` với token đã hủy | `Cancelled` |
 
 ![CalcGrpc Bước 7 – Lệnh chạy và ba trạng thái lỗi gRPC trong CMD](calcgrpc-buoc7-loi-rpc.png)
+
+## CalcGrpc – Bước 8
+
+Máy chủ ghi từng `TableRow` vào luồng và dùng `ServerCallContext.CancellationToken` để dừng khi cuộc gọi bị hủy. Máy khách đọc phản hồi bằng `await foreach`. Trong lần chạy minh chứng, bảng 7 gửi đủ 10 dòng, mỗi dòng cách nhau 200 ms. Bảng 9 có deadline 700 ms, máy khách nhận 4 dòng trước khi báo `DeadlineExceeded`. Số dòng nhận trước deadline có thể thay đổi theo thời gian thực thi.
+
+![CalcGrpc Bước 8 – Lệnh khởi động máy chủ trong CMD](calcgrpc-buoc8-startup.png)
+
+![CalcGrpc Bước 8 – Nhật ký máy chủ gửi từng dòng và dừng luồng hết hạn](calcgrpc-buoc8-server.png)
+
+![CalcGrpc Bước 8 – Lệnh chạy máy khách, bảng 7 đủ 10 dòng và bảng 9 hết hạn](calcgrpc-buoc8-client.png)

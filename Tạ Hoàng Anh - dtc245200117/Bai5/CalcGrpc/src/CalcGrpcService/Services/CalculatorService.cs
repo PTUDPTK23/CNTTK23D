@@ -23,4 +23,31 @@ public class CalculatorService : Calculator.CalculatorBase
 
         return Task.FromResult(new CalcReply { Result = request.A / request.B });
     }
+
+    public override async Task MultiplicationTable(
+        TableRequest request,
+        IServerStreamWriter<TableRow> responseStream,
+        ServerCallContext context)
+    {
+        if (request.DelayMs < 0)
+        {
+            throw new RpcException(new Status(StatusCode.InvalidArgument, "DelayMs khong duoc am."));
+        }
+
+        for (var step = 1; step <= 10; step++)
+        {
+            context.CancellationToken.ThrowIfCancellationRequested();
+            await responseStream.WriteAsync(new TableRow
+            {
+                Step = step,
+                Line = $"{request.Number} x {step} = {(long)request.Number * step}"
+            });
+            Console.WriteLine($"[Server] da gui dong {step}: bang {request.Number}");
+
+            if (step < 10)
+            {
+                await Task.Delay(request.DelayMs, context.CancellationToken);
+            }
+        }
+    }
 }
