@@ -56,3 +56,15 @@ Máy chủ lắng nghe tại `http://localhost:5200`. Gọi qua HTTP/2 xác nh�
 Máy khách mở `GrpcChannel` tới `http://localhost:5200` theo mặc định, tạo `CalculatorClient` từ mã sinh và gọi các RPC unary bằng `await`. Chạy `dotnet run` trong thư mục `CalcGrpc/src/CalcGrpcClient` khi máy chủ đang chạy. Kết quả là `Add(10, 20) = 30` và `Multiply(7, 8) = 56`.
 
 ![CalcGrpc Bước 6 – Lệnh chạy máy khách và kết quả unary trong CMD](docs/calcgrpc-buoc6-unary.png)
+
+## CalcGrpc – Bước 7
+
+`Divide(100, 4)` trả 25. Ba ca lỗi được xử lý bằng `RpcException` và máy khách tiếp tục chạy sau mỗi ca:
+
+| Thao tác | Kết quả thực tế |
+|---|---|
+| `Divide(10, 0)` | `InvalidArgument` kèm thông báo `Khong the chia cho 0.` |
+| `Add` với deadline đã qua | `DeadlineExceeded` |
+| `Add` với token đã hủy | `Cancelled` |
+
+![CalcGrpc Bước 7 – Lệnh chạy và ba trạng thái lỗi gRPC trong CMD](docs/calcgrpc-buoc7-loi-rpc.png)
