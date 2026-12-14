@@ -78,3 +78,12 @@ Máy chủ ghi từng `TableRow` vào luồng và dùng `ServerCallContext.Cance
 ![CalcGrpc Bước 8 – Nhật ký máy chủ gửi từng dòng và dừng luồng hết hạn](calcgrpc-buoc8-server.png)
 
 ![CalcGrpc Bước 8 – Lệnh chạy máy khách, bảng 7 đủ 10 dòng và bảng 9 hết hạn](calcgrpc-buoc8-client.png)
+
+## Phá thử CalcGrpc
+
+| Thao tác | Dự đoán trước khi chạy | Kết quả thật | Giải thích |
+|---|---|---|---|
+| Dừng máy chủ rồi chạy máy khách ở cổng 5200 | `Unavailable` | `Unavailable`, thông báo `Error connecting to subchannel.` | Không có máy chủ nhận kết nối ở cổng 5200. |
+| Gọi `curl.exe -i http://localhost:5200` với Kestrel chỉ nhận HTTP/2 | HTTP 400 | HTTP 400, thông báo yêu cầu HTTP/1.x được gửi đến endpoint chỉ hỗ trợ HTTP/2. | Máy chủ từ chối HTTP/1.1. |
+| Chạy máy chủ HTTP/1 trên cổng 5201 rồi gọi bằng máy khách gRPC | Lỗi giao thức vì máy khách cần HTTP/2 | `Internal`, chi tiết `HTTP_1_1_REQUIRED`. | Cấu hình ghi đè `Kestrel:EndpointDefaults:Protocols=Http1` trên tiến trình thử khiến máy chủ không nhận kết nối gRPC qua HTTP/2. |
+| Gọi `Divide(10, 0)` | `InvalidArgument` | `InvalidArgument`, thông báo `Khong the chia cho 0.` (ảnh CMD Bước 7). | Máy chủ kiểm tra mẫu số trước khi thực hiện phép chia. |
