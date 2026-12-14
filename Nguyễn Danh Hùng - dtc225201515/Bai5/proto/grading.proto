@@ -1,0 +1,23 @@
+syntax = "proto3";
+option csharp_namespace = "EduGrpc";
+package grading;
+service GradingService {
+  rpc GradeSubmission (GradeRequest) returns (GradeReply);
+  rpc GetSubmissionHistory (HistoryRequest) returns (HistoryReply);
+  rpc WatchSubmissions (WatchRequest) returns (stream GradeRecord);
+}
+service NotificationService {
+  rpc SendNotification (SendNotificationRequest) returns (SendNotificationReply);
+  rpc WatchNotifications (WatchNotificationsRequest) returns (stream Notification);
+}
+message GradeRequest { string student_id = 1; string assignment_id = 2; string answer_text = 3; }
+message GradeReply { string submission_id = 1; string student_id = 2; int32 score = 3; string feedback = 4; string graded_at = 5; }
+message HistoryRequest { string student_id = 1; }
+message HistoryReply { string student_id = 1; repeated GradeRecord records = 2; }
+message WatchRequest { string student_id = 1; }
+message GradeRecord { string submission_id = 1; string assignment_id = 2; string student_id = 3; int32 score = 4; string feedback = 5; string graded_at = 6; }
+message SendNotificationRequest { string student_id = 1; string message = 2; NotificationKind kind = 3; }
+message SendNotificationReply { bool accepted = 1; string notification_id = 2; }
+message WatchNotificationsRequest { string student_id = 1; }
+message Notification { string id = 1; string student_id = 2; string message = 3; NotificationKind kind = 4; string created_at = 5; }
+enum NotificationKind { NOTIFICATION_KIND_UNSPECIFIED = 0; NOTIFICATION_KIND_GRADED = 1; NOTIFICATION_KIND_DEADLINE = 2; NOTIFICATION_KIND_ANNOUNCEMENT = 3; }
