@@ -87,3 +87,27 @@ Máy chủ ghi từng `TableRow` vào luồng và dùng `ServerCallContext.Cance
 | Gọi `curl.exe -i http://localhost:5200` với Kestrel chỉ nhận HTTP/2 | HTTP 400 | HTTP 400, thông báo yêu cầu HTTP/1.x được gửi đến endpoint chỉ hỗ trợ HTTP/2. | Máy chủ từ chối HTTP/1.1. |
 | Chạy máy chủ HTTP/1 trên cổng 5201 rồi gọi bằng máy khách gRPC | Lỗi giao thức vì máy khách cần HTTP/2 | `Internal`, chi tiết `HTTP_1_1_REQUIRED`. | Cấu hình ghi đè `Kestrel:EndpointDefaults:Protocols=Http1` trên tiến trình thử khiến máy chủ không nhận kết nối gRPC qua HTTP/2. |
 | Gọi `Divide(10, 0)` | `InvalidArgument` | `InvalidArgument`, thông báo `Khong the chia cho 0.` (ảnh CMD Bước 7). | Máy chủ kiểm tra mẫu số trước khi thực hiện phép chia. |
+
+## EduSubmit gRPC
+
+### Năm câu hỏi thiết kế
+
+1. **Ai gọi ai?** Sinh viên gửi bài bằng REST vào `Submission.GrpcApi` ở cổng 5000. API gọi dịch vụ chấm nội bộ bằng gRPC và đợi có điểm trước khi trả JSON.
+2. **Chọn thủ tục nào?** `GradeSubmission` là unary vì mỗi lượt gửi bài cần một kết quả chấm. Bài tập bắt buộc `GetSubmissionHistory` cũng là unary và trả danh sách lịch sử trong một phản hồi.
+3. **Gửi dữ liệu gì?** Yêu cầu chấm gồm `submission_id = 1`, `assignment_id = 2`, `student_id = 3`, `answer_text = 4`. Phản hồi gồm `submission_id = 1`, `score = 2`, `feedback = 3`, `grader = 4`.
+4. **Xử lý lỗi và thời gian chờ ra sao?** API đặt deadline 3 giây khi gọi dịch vụ chấm. Nếu dịch vụ không kết nối được hoặc cuộc gọi quá hạn, API trả HTTP 503 cùng thông tin lỗi phù hợp.
+5. **Kết nối và dùng chung hợp đồng thế nào?** `GradingUrl` trong cấu hình API trỏ tới `http://localhost:5101`. Tệp `grading.proto` sẽ nằm ở project chấm bài. Project này sinh mã Server, còn API và console sinh mã Client từ cùng hợp đồng.
+
+### EduSubmit gRPC – Bước 1
+
+Tạo solution `GrpcSubmissionSystem.slnx` với ba project .NET 10.
+
+| Project | Kiểu project | Gói NuGet trực tiếp |
+|---|---|---|
+| `Grading.GrpcService` | ASP.NET Core Empty, dịch vụ chấm nội bộ, dự kiến cổng 5101 | `Grpc.AspNetCore` 2.85.0 |
+| `Submission.GrpcApi` | ASP.NET Core Empty, API REST và máy khách gRPC, dự kiến cổng 5000 | `Google.Protobuf` 3.36.2, `Grpc.Net.Client` 2.85.0, `Grpc.Tools` 2.86.0 |
+| `Submission.GrpcClient` | Console gọi trực tiếp dịch vụ chấm | Cùng ba gói máy khách như API |
+
+Chạy `dotnet build --tl:off` trong thư mục `GrpcSubmissionSystem`. Cả ba project build thành công với 0 cảnh báo và 0 lỗi.
+
+![EduSubmit Bước 1 – Lệnh CMD và kết quả build ba project](edusubmit-grpc-buoc1-build.png)
