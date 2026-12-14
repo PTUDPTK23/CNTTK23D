@@ -21,7 +21,7 @@ public sealed class GradingService : EduSubmit.Grpc.GradingService.GradingServic
             ? "Bai nop co cau tra loi ro rang, du thong tin chinh."
             : "Bai nop can bo sung lap luan va vi du cu the hon.";
 
-        Console.WriteLine($"[Grading] cham bai {request.SubmissionId}...");
+        Console.WriteLine($"[Grading] cham bai {request.SubmissionId} cua {request.StudentId}: {score} diem");
         return Task.FromResult(new GradeSubmissionReply
         {
             SubmissionId = request.SubmissionId,
