@@ -26,9 +26,17 @@ app.MapPost("/api/submissions", async (
     GradingService.GradingServiceClient gradingClient,
     HttpContext httpContext) =>
 {
+    // Sua loi giao trinh: thieu answerText -> Protobuf khong nhan null -> 500 ArgumentNullException.
+    // Kiem tra o bien ngoai, tra 400 truoc khi goi gRPC.
+    if (request.AssignmentId <= 0 || string.IsNullOrWhiteSpace(request.StudentId) || request.AnswerText is null)
+    {
+        return Results.BadRequest(new ApiError("INVALID_SUBMISSION",
+            "Can assignmentId > 0, studentId va answerText."));
+    }
+
     var submission = new StoredSubmission(
         Interlocked.Increment(ref nextSubmissionId),
-        request.AssignmentId, request.StudentId, request.AnswerText);
+        request.AssignmentId, request.StudentId!, request.AnswerText);
 
     try
     {
@@ -59,9 +67,45 @@ app.MapPost("/api/submissions", async (
     }
 });
 
+// BT1 qua REST: lich su cham cua mot sinh vien (API goi gRPC GetSubmissionHistory)
+app.MapGet("/api/students/{studentId}/history", async (
+    string studentId,
+    GradingService.GradingServiceClient gradingClient,
+    HttpContext httpContext) =>
+{
+    try
+    {
+        var reply = await gradingClient.GetSubmissionHistoryAsync(
+            new HistoryRequest { StudentId = studentId },
+            deadline: DateTime.UtcNow.AddSeconds(3),
+            cancellationToken: httpContext.RequestAborted);
+
+        return Results.Ok(new
+        {
+            studentId = reply.StudentId,
+            records = reply.Records.Select(r => new
+            {
+                r.SubmissionId, r.AssignmentId, r.Score, r.Feedback, r.GradedAt
+            })
+        });
+    }
+    catch (RpcException ex) when (ex.StatusCode == StatusCode.InvalidArgument)
+    {
+        return Results.BadRequest(new ApiError("INVALID_STUDENT", ex.Status.Detail));
+    }
+    catch (RpcException ex)
+    {
+        return Results.Problem(
+            title: "Dich vu cham bai khong phan hoi",
+            detail: $"gRPC {ex.StatusCode}: {ex.Status.Detail}",
+            statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+});
+
 app.Run();
 
 // DTO REST rieng cua API (khong dung lai message Protobuf ra ngoai)
-record SubmitAssignmentRequest(int AssignmentId, string StudentId, string AnswerText);
+record SubmitAssignmentRequest(int AssignmentId, string? StudentId, string? AnswerText);
+record ApiError(string Code, string Message);
 record StoredSubmission(int SubmissionId, int AssignmentId, string StudentId, string AnswerText);
 record SubmissionResult(int SubmissionId, int Score, string Feedback, string Grader);
