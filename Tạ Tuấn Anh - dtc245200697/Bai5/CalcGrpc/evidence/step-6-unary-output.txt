@@ -1,0 +1,6 @@
+$ dotnet run --no-build --project src/CalcGrpcClient -- http://localhost:5200
+Da ket noi den CalcGrpcService tai http://localhost:5200.
+Add(10, 20) = 30
+Subtract(10, 3) = 7
+Multiply(7, 8) = 56
+Divide(100, 4) = 25

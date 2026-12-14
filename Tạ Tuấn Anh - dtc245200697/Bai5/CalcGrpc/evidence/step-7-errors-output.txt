@@ -1,0 +1,3 @@
+Divide(10, 0) -> Loi RPC: InvalidArgument - Khong the chia cho 0.
+Add voi deadline qua khu -> Loi RPC: DeadlineExceeded
+Add bi huy -> Loi RPC: Cancelled

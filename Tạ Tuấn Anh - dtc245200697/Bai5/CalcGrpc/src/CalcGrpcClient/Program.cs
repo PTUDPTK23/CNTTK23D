@@ -48,3 +48,30 @@ catch (RpcException ex) when (ex.StatusCode == StatusCode.Cancelled)
 {
     Console.WriteLine("Add bi huy -> Loi RPC: Cancelled");
 }
+
+Console.WriteLine("Server streaming: bang cuu chuong 7");
+using (var tableCall = client.MultiplicationTable(new TableRequest { Number = 7, DelayMs = 200 }))
+{
+    await foreach (var row in tableCall.ResponseStream.ReadAllAsync())
+    {
+        Console.WriteLine($"nhan dong {row.Step,2}: {row.Line}");
+    }
+}
+
+Console.WriteLine("Luồng co deadline 700 ms, moi dong 200 ms");
+var receivedRows = 0;
+try
+{
+    using var timedCall = client.MultiplicationTable(
+        new TableRequest { Number = 9, DelayMs = 200 },
+        deadline: DateTime.UtcNow.AddMilliseconds(700));
+    await foreach (var row in timedCall.ResponseStream.ReadAllAsync())
+    {
+        receivedRows++;
+        Console.WriteLine($"nhan dong {row.Step,2}: {row.Line}");
+    }
+}
+catch (RpcException ex) when (ex.StatusCode == StatusCode.DeadlineExceeded)
+{
+    Console.WriteLine($"-> Loi RPC: DeadlineExceeded sau {receivedRows} dong");
+}
