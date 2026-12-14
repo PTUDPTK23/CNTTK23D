@@ -19,4 +19,8 @@
     <Protobuf Include="..\Grading.GrpcService\Protos\grading.proto" GrpcServices="Client" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="..\Grading.GrpcService\GradingRules.cs" Link="GradingRules.cs" />
+  </ItemGroup>
+
 </Project>
