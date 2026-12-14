@@ -1,5 +1,32 @@
 # Bài 5 – Giao tiếp giữa các dịch vụ với gRPC
 
+## Chạy và kiểm tra nhanh
+
+Mở CMD tại thư mục `Bai5` và build hai solution bằng .NET 10.
+
+```cmd
+dotnet build CalcGrpc/CalcGrpc.slnx
+dotnet build GrpcSubmissionSystem/GrpcSubmissionSystem.slnx
+```
+
+Chạy từng lệnh máy chủ trong một cửa sổ CMD riêng, từ cùng thư mục `Bai5`.
+
+```cmd
+dotnet run --project CalcGrpc/src/CalcGrpcService --urls http://localhost:5200
+dotnet run --project GrpcSubmissionSystem/src/Grading.GrpcService --urls http://localhost:5101
+dotnet run --project GrpcSubmissionSystem/src/Submission.GrpcApi --urls http://localhost:5000
+```
+
+Dùng cửa sổ CMD khác để chạy hai máy khách. Với lịch sử EduSubmit, trước hết gửi ca nộp bài hợp lệ cho `SV001` trong `GrpcSubmissionSystem/requests.http`.
+
+```cmd
+dotnet run --project CalcGrpc/src/CalcGrpcClient
+dotnet run --project GrpcSubmissionSystem/src/Submission.GrpcClient
+dotnet run --project GrpcSubmissionSystem/src/Submission.GrpcClient -- history SV001
+```
+
+Nếu đã nhận bộ kiểm thử của lớp, chạy `dotnet run KichBanTest.cs` từ thư mục `KiemThu`.
+
 ## CalcGrpc – Bước 1
 
 Tạo solution `CalcGrpc.slnx` với hai project .NET 10. `CalcGrpcService` dùng mẫu ASP.NET Core Empty và gói `Grpc.AspNetCore` 2.85.0. `CalcGrpcClient` là ứng dụng console, dùng `Google.Protobuf` 3.36.2, `Grpc.Net.Client` 2.85.0 và `Grpc.Tools` 2.86.0.
