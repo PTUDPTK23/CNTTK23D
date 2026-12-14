@@ -50,3 +50,9 @@ dotnet run --urls http://localhost:5200
 Máy chủ lắng nghe tại `http://localhost:5200`. Gọi qua HTTP/2 xác nhận `Add(10, 20) = 30`, `Subtract(10, 3) = 7`, `Multiply(6, 7) = 42`, `Divide(20, 4) = 5` và `Divide(20, 0)` trả `InvalidArgument`.
 
 ![CalcGrpc Bước 5 – Lệnh chạy máy chủ và cổng 5200 trong CMD](calcgrpc-buoc5-server.png)
+
+## CalcGrpc – Bước 6
+
+Máy khách mở `GrpcChannel` tới `http://localhost:5200` theo mặc định, tạo `CalculatorClient` từ mã sinh và gọi các RPC unary bằng `await`. Chạy `dotnet run` trong thư mục `CalcGrpc/src/CalcGrpcClient` khi máy chủ đang chạy. Kết quả là `Add(10, 20) = 30` và `Multiply(7, 8) = 56`.
+
+![CalcGrpc Bước 6 – Lệnh chạy máy khách và kết quả unary trong CMD](calcgrpc-buoc6-unary.png)
