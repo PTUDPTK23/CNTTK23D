@@ -127,3 +127,9 @@ Máy chấm khai báo `GrpcServices="Server"` để sinh `GradingServiceBase`. A
 Dùng `AddGrpc()`, `MapGrpcService<GradingService>()` và cấu hình Kestrel chỉ dùng HTTP/2. Từ project máy chấm, chạy `dotnet run --urls http://localhost:5101`. Máy chủ đã lắng nghe ở cổng 5101. Gọi thử bằng `curl.exe -i http://localhost:5101/` qua HTTP/1.1 trả HTTP 400 vì endpoint chỉ nhận HTTP/2.
 
 ![EduSubmit Bước 3 – Lệnh chạy máy chấm và cổng 5101 trong CMD](docs/edusubmit-grpc-buoc3-grading.png)
+
+### EduSubmit gRPC – Bước 4
+
+`Submission.GrpcApi` đọc `GradingUrl` từ cấu hình. API đăng ký `GrpcChannel` và `GradingServiceClient` dạng singleton để các yêu cầu có thể dùng chung kênh HTTP/2 tới máy chấm. Từ project API, chạy `dotnet run --urls http://localhost:5000`. Lệnh `curl.exe -i http://localhost:5000/` trả HTTP 200 và dòng chào chỉ địa chỉ máy chấm. Tuyến POST nộp bài thuộc Bước 5.
+
+![EduSubmit Bước 4 – Lệnh chạy API và cổng 5000 trong CMD](docs/edusubmit-grpc-buoc4-api.png)
