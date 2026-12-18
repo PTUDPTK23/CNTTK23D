@@ -12,16 +12,30 @@ public class QueueWorker(IConnection connection,
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
 
     {
-        var workerName = configuration["Worker:Name"] ?? "W1";
+   var workerName = configuration["Worker:Name"] ?? "W1";
+
+int delaySeconds = configuration.GetValue<int>(
+    "Worker:DelaySeconds", 2);
+
+ushort prefetchCount = configuration.GetValue<ushort>(
+    "Worker:PrefetchCount", 1);
+
 int processedCount = 0;
-        var channel = await connection.CreateChannelAsync(); // (1)
 
-        await channel.QueueDeclareAsync(QueueNames.TaskQueue, durable: true,
-            exclusive: false, autoDelete: false); // (2)
-            await channel.BasicQosAsync(prefetchSize: 0, prefetchCount: 1, global: false);
+await using var channel = await connection.CreateChannelAsync();
 
-        var consumer = new AsyncEventingBasicConsumer(channel); // (3)
+await channel.QueueDeclareAsync(
+    QueueNames.TaskQueue,
+    durable: true,
+    exclusive: false,
+    autoDelete: false);
 
+await channel.BasicQosAsync(
+    prefetchSize: 0,
+    prefetchCount: prefetchCount,
+    global: false);
+
+var consumer = new AsyncEventingBasicConsumer(channel);
        consumer.ReceivedAsync += async (_, ea) =>
 {
     var json = Encoding.UTF8.GetString(ea.Body.Span);
@@ -71,7 +85,7 @@ int processedCount = 0;
         $"[{workerName}] Nhan {task.TaskId}: " +
         $"{task.TaskName}{redelivered} -> dang xu ly 2s...");
 
-    await Task.Delay(2000, stoppingToken);
+    await Task.Delay(TimeSpan.FromSeconds(delaySeconds), stoppingToken);
 
     await channel.BasicAckAsync(tag, multiple: false);
 

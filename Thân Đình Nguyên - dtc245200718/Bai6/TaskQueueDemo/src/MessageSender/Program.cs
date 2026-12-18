@@ -32,7 +32,7 @@ if (args.Length > 0 && args[0] == "hong")
     await channel.BasicPublishAsync(
         exchange: string.Empty,
         routingKey: QueueNames.TaskQueue,
-        mandatory: false,
+        mandatory: false,   
         basicProperties: new BasicProperties
         {
             ContentType = "application/json",
