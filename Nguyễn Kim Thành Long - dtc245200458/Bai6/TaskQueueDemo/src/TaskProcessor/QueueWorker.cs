@@ -11,6 +11,9 @@ public sealed class QueueWorker(
     IConfiguration configuration,
     ILogger<QueueWorker> logger) : BackgroundService
 {
+    private int _done;
+    private int _nacks;
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         var workerName = configuration["Worker:Name"] ?? "W1";
@@ -27,30 +30,61 @@ public sealed class QueueWorker(
             arguments: null,
             cancellationToken: stoppingToken);
 
+        await channel.BasicQosAsync(
+            prefetchSize: 0,
+            prefetchCount: (ushort)prefetchCount,
+            global: false,
+            cancellationToken: stoppingToken);
+
         var consumer = new AsyncEventingBasicConsumer(channel);
         consumer.ReceivedAsync += async (_, ea) =>
         {
             var json = Encoding.UTF8.GetString(ea.Body.Span);
-            var task = JsonSerializer.Deserialize<TaskMessage>(json);
+            TaskMessage? task = null;
+
+            try
+            {
+                task = JsonSerializer.Deserialize<TaskMessage>(json);
+            }
+            catch (JsonException)
+            {
+                // Xu ly o nhanh thong diep hong ben duoi
+            }
 
             if (task is null)
             {
-                logger.LogWarning("[{Name}] Nhan thong diep rong hoac khong hop le: {Json}", workerName, json);
+                logger.LogWarning("[{Name}] Thong diep hong, tu choi (nack, requeue=false): {Json}", workerName, json);
+                Interlocked.Increment(ref _nacks);
+                await channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: false);
                 return;
             }
 
+            if (task.TaskName.Contains("tam-thoi", StringComparison.OrdinalIgnoreCase) && !ea.Redelivered)
+            {
+                logger.LogWarning(
+                    "[{Name}] {TaskId} loi tam thoi -> nack, requeue=true (tra lai hang doi)",
+                    workerName,
+                    task.TaskId);
+                Interlocked.Increment(ref _nacks);
+                await channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: true);
+                return;
+            }
+
+            var redeliveredFlag = ea.Redelivered ? " (GIAO LAI)" : string.Empty;
             logger.LogInformation(
-                "[{Name}] Nhan {TaskId}: {TaskName} (uu tien {Priority}) [DeliveryTag={DeliveryTag}]",
+                "[{Name}] Nhan {TaskId}: {TaskName} (uu tien {Priority}){Redelivered} -> dang xu ly {Delay}s...",
                 workerName,
                 task.TaskId,
                 task.TaskName,
                 task.Priority,
-                ea.DeliveryTag);
+                redeliveredFlag,
+                delaySeconds);
 
             await Task.Delay(TimeSpan.FromSeconds(delaySeconds), stoppingToken);
-
-            // Tam thoi ack o Buoc 6; Buoc 7 se bo sung BasicQosAsync (prefetchCount={Prefetch}) va du 3 nhanh ack/nack.
             await channel.BasicAckAsync(ea.DeliveryTag, multiple: false);
+
+            var done = Interlocked.Increment(ref _done);
+            logger.LogInformation("[{Name}] Xong {TaskId} -> ack. Tong da xu ly: {Done}", workerName, task.TaskId, done);
         };
 
         await channel.BasicConsumeAsync(
@@ -60,11 +94,11 @@ public sealed class QueueWorker(
             cancellationToken: stoppingToken);
 
         logger.LogInformation(
-            "[{Name}] Dang lang nghe hang doi '{Queue}' (autoAck=false, delay={Delay}s, prefetch={Prefetch})...",
+            "[{Name}] San sang nhan viec tu '{Queue}' (prefetch={Prefetch}, delay={Delay}s)...",
             workerName,
             QueueNames.TaskQueue,
-            delaySeconds,
-            prefetchCount);
+            prefetchCount,
+            delaySeconds);
 
         try
         {
@@ -72,7 +106,11 @@ public sealed class QueueWorker(
         }
         catch (OperationCanceledException)
         {
-            logger.LogInformation("[{Name}] Dang dung worker va dong channel...", workerName);
+            logger.LogInformation(
+                "[{Name}] Dang dung worker. Tong da xu ly: {Done}, tong nack: {Nacks}.",
+                workerName,
+                _done,
+                _nacks);
         }
     }
 }
