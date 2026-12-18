@@ -81,6 +81,8 @@ Khi chạy thử từ bản sao đã kiểm tra, mỗi thông điệp có 107 by
 
 ![CMD chạy MessageSender, kiểm tra hàng đợi và hiển thị kết quả](docs/taskqueuedemo-buoc4-gui-va-kiem-tra.png)
 
+![Tab Queues của RabbitMQ hiển thị demo.task.queue với Ready 5, Unacked 0 và Total 5](docs/taskqueuedemo-buoc4-rabbitmq-queues.jpg)
+
 ## TaskQueueDemo – Bước 5. Dựng Worker Service
 
 `TaskProcessor` dùng Generic Host để quản lý vòng đời của `QueueWorker`. Host đăng ký một `IConnection` dùng chung, lấy địa chỉ từ `RabbitMQ:HostName` với mặc định `localhost` và đặt khoảng thử phục hồi kết nối sau sự cố là 10 giây.
