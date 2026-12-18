@@ -107,3 +107,9 @@ Minh chứng: [API nhận bài và tra trạng thái](Screenshots/EduSubmit/Buoc
 API khai báo hàng đợi `edusubmit.grading.jobs`, gửi thông điệp bền vững qua RabbitMQ và trả `202 Accepted` cùng `Location` và `statusUrl`. Kiểm tra thực tế: bài hợp lệ được tiếp nhận, mã không tồn tại trả `404`, JSON sai trả `400`.
 
 Minh chứng: [Publisher RabbitMQ](Screenshots/EduSubmit/Buoc3/publisher.png) · [Kết quả HTTP và hàng đợi](Screenshots/EduSubmit/Buoc3/trang-52.png)
+
+### Bước 4 – Triển khai Grading.Worker
+
+`Grading.Worker` tiêu thụ thông điệp từ hàng đợi, giả lập chấm trong 2 giây, in điểm rồi ACK thông điệp. JSON không hợp lệ bị NACK và không đưa lại vào hàng đợi.
+
+Minh chứng: [Grading.Worker chấm bài](Screenshots/EduSubmit/Buoc4/grading-worker.png)
