@@ -1,0 +1,89 @@
+# Bài 6 – Hàng đợi RabbitMQ và Worker Service
+
+## Bước 1 – Khởi động RabbitMQ (trang 29)
+
+Mở Docker Desktop. Khi Docker đã chạy, dùng PowerShell để khởi động RabbitMQ:
+
+```powershell
+docker run -d --name edusubmit-rabbitmq --rm -p 127.0.0.1:5672:5672 -p 127.0.0.1:15672:15672 rabbitmq:3-management
+docker logs --tail 20 edusubmit-rabbitmq
+```
+
+Nếu container đã chạy, bỏ qua lệnh `docker run`. Khi log có dòng `Server startup complete`, mở [RabbitMQ Management trong Chrome](http://localhost:15672/#/) và đăng nhập bằng tài khoản mặc định `guest` / `guest`.
+
+- Cổng `5672` dành cho ứng dụng kết nối RabbitMQ. Cổng `15672` dành cho trang quản trị. Cả hai chỉ mở trên máy này.
+- Kiểm tra tab **Overview**. Ở bước này, RabbitMQ mới khởi động nên có **0 hàng đợi**.
+- Khi gửi việc ở các bước sau, xem **Queues and Streams**. **Ready** là số thông điệp đang chờ giao. **Unacked** là số thông điệp đã giao nhưng worker chưa xác nhận.
+
+Minh chứng: [Kiểm tra Docker trang 28](Screenshots/Buoc1/docker-hello-world.png) · [Lệnh khởi động RabbitMQ](Screenshots/Buoc1/khoi-dong.png) · [RabbitMQ Management](Screenshots/Buoc1/rabbitmq-management.jpg)
+
+## TaskQueueDemo
+
+Các lệnh dưới đây chạy trong thư mục [TaskQueueDemo](TaskQueueDemo/).
+
+### Bước 2 – Tạo solution và ba project (trang 30)
+
+Tạo solution gồm `Messaging.Contracts`, `MessageSender` và `TaskProcessor`. Hai project gửi và nhận tham chiếu chung `Messaging.Contracts`, dùng `RabbitMQ.Client` 7.2.2. Build 0 lỗi.
+
+Minh chứng: [Danh sách project và kết quả build](Screenshots/Buoc2/build.png)
+
+### Bước 3 – Khai báo hợp đồng thông điệp (trang 31)
+
+Khai báo `QueueNames.TaskQueue = "demo.task.queue"` và record `TaskMessage` trong [TaskMessage.cs](TaskQueueDemo/src/Messaging.Contracts/TaskMessage.cs).
+
+Minh chứng: [Tên hàng đợi và record TaskMessage](Screenshots/Buoc3/task-message.png)
+
+### Bước 4a – Mở kết nối RabbitMQ và channel (trang 32)
+
+`MessageSender` kết nối RabbitMQ tại `localhost:5672` và mở một channel.
+
+Minh chứng: [Kết nối tới localhost:5672](Screenshots/Buoc4/4a-ket-noi.png)
+
+### Bước 4b – Khai báo hàng đợi (trang 33)
+
+Khai báo hàng đợi với `durable: true`, `exclusive: false`, `autoDelete: false`. Hàng đợi mới có Ready = 0, Unacked = 0.
+
+Minh chứng: [Hàng đợi demo.task.queue được tạo](Screenshots/Buoc4/4b-khai-bao.png)
+
+### Bước 4c – Gửi thông điệp và kiểm tra hàng đợi (trang 34–35)
+
+Gửi 5 thông điệp JSON UTF-8 qua exchange mặc định. RabbitMQ hiển thị Ready = 5, Unacked = 0 khi chưa chạy worker.
+
+Minh chứng: [PowerShell gửi 5 thông điệp](Screenshots/Buoc4/4c-gui-viec.png) · [RabbitMQ hiển thị Ready = 5](Screenshots/Buoc4/trang-35-ready-5.jpg)
+
+### Bước 5 – Khởi chạy Worker Service (trang 36)
+
+Đăng ký `QueueWorker` với .NET Host. RabbitMQ ghi nhận kết nối `TaskProcessor` dùng chung trong tiến trình.
+
+Minh chứng: [TaskProcessor kết nối RabbitMQ](Screenshots/Buoc5/worker-service.png)
+
+### Bước 6 – Nhận thông điệp trong QueueWorker (trang 37)
+
+Worker nhận 5 việc qua `AsyncEventingBasicConsumer` với `autoAck: false`. Quan sát Ready = 0, Unacked = 5 trước khi bổ sung ACK/NACK.
+
+Minh chứng: [Worker nhận đủ 5 việc](Screenshots/Buoc6/consumer.png)
+
+### Bước 7 – Xử lý ACK, NACK và chia việc (trang 38–40)
+
+Chạy W1 và W2 với prefetch 1. Hai worker chia đủ 5 việc và ACK sau xử lý. Lỗi tạm được NACK để giao lại, JSON hỏng được NACK và loại. Cuối lượt Ready = 0, Unacked = 0.
+
+Minh chứng: [Kết quả ACK và NACK](Screenshots/Buoc7/ack-nack.png) · [Kiểm tra hai worker, ảnh 1](Screenshots/Buoc7/trang-40-1.png) · [Kiểm tra hai worker, ảnh 2](Screenshots/Buoc7/trang-40-2.png)
+
+### Bước 8 – Cấu hình và vòng đời worker (trang 41)
+
+Đọc tên, thời gian xử lý và prefetch từ [appsettings.json](TaskQueueDemo/src/TaskProcessor/appsettings.json). Worker có bật tự kết nối lại. Lần chạy ghi nhận W2 với delay 1 giây, prefetch 1 và ACK thành công.
+
+Minh chứng: [Cấu hình mặc định và kết quả chạy W2](Screenshots/Buoc8/cau-hinh-worker.png)
+
+```powershell
+dotnet build TaskQueueDemo.slnx
+dotnet run --project src/MessageSender -- 5
+dotnet run --project src/TaskProcessor -- --Worker:Name=W2 --Worker:DelaySeconds=1
+```
+
+Để thấy Ready = 5 như trang 35, gửi 5 việc khi hàng đợi đang rỗng và chưa có worker. Để thử trang 40, chạy hai cửa sổ worker với tên W1 và W2 rồi gửi 5 việc, tiếp theo chạy hai lệnh sau trong cửa sổ gửi:
+
+```powershell
+dotnet run --project src/MessageSender -- 1 tam-thoi
+dotnet run --project src/MessageSender -- hong
+```
