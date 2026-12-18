@@ -119,3 +119,34 @@ Minh chứng: [Grading.Worker chấm bài](Screenshots/EduSubmit/Buoc4/grading-w
 Gửi bốn bài khi worker tắt để thấy hàng đợi có bốn việc chờ; khởi động worker, theo dõi worker ACK từng bài và xác nhận hàng đợi trở về 0.
 
 Minh chứng: [Ảnh kiểm tra 1](Screenshots/EduSubmit/Buoc5/minh-chung-1.png) · [Ảnh kiểm tra 2](Screenshots/EduSubmit/Buoc5/minh-chung-2.png)
+
+### Bước 6 – Polling, callback và bài tập
+
+Sau khi nhận `202 Accepted`, client đọc `statusUrl` từ phản hồi và GET trạng thái ba lần. Ảnh minh chứng ghi nhận `submissionId = 1004`; cả ba lần GET trả `200 OK` và `Processing`. Mã nộp tăng sau mỗi POST nên lần chạy mới có thể có mã khác. Worker mẫu hiện ACK sau khi in điểm nhưng chưa gửi callback cập nhật trạng thái về API.
+
+![Minh chứng PowerShell Bước 6: POST 202 và polling Processing](Screenshots/EduSubmit/Buoc6/polling-processing.png)
+
+Ảnh gốc: [polling-processing.png](Screenshots/EduSubmit/Buoc6/polling-processing.png).
+
+Để chạy lại, mở API trong một PowerShell:
+
+```powershell
+dotnet run --project src/Submission.Api --urls http://localhost:5000
+```
+
+Ở PowerShell thứ hai, gửi bài và hỏi trạng thái từ `statusUrl` vừa nhận:
+
+```powershell
+$body = @{ assignmentId = 6; studentId = 'SV777'; answerText = 'Buoc 6 kiem tra trang thai qua statusUrl.' } | ConvertTo-Json -Compress
+$post = Invoke-WebRequest -UseBasicParsing -Method Post -Uri 'http://localhost:5000/api/submissions' -ContentType 'application/json' -Body $body
+Write-Output ("POST /api/submissions -> HTTP {0}" -f [int]$post.StatusCode)
+$accepted = $post.Content | ConvertFrom-Json
+$accepted | Format-List
+$statusUrl = "http://localhost:5000$($accepted.statusUrl)"
+1..3 | ForEach-Object {
+    $response = Invoke-WebRequest -UseBasicParsing -Uri $statusUrl
+    Write-Output ("GET {0} -> HTTP {1}" -f $_, [int]$response.StatusCode)
+    ($response.Content | ConvertFrom-Json) | ConvertTo-Json -Compress
+    if ($_ -lt 3) { Start-Sleep -Seconds 2 }
+}
+```
