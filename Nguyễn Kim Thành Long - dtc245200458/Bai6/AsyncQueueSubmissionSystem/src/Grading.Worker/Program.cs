@@ -7,6 +7,7 @@ using RabbitMQ.Client.Events;
 var rabbitMqHostName = Environment.GetEnvironmentVariable("RabbitMq__HostName")
     ?? Environment.GetEnvironmentVariable("RabbitMq_HostName")
     ?? "localhost";
+var workerName = Environment.GetEnvironmentVariable("WORKER_NAME") ?? "W1";
 
 var factory = new ConnectionFactory { HostName = rabbitMqHostName };
 await using var connection = await factory.CreateConnectionAsync();
@@ -18,6 +19,8 @@ await channel.QueueDeclareAsync(
     exclusive: false,
     autoDelete: false,
     arguments: null);
+
+await channel.BasicQosAsync(prefetchSize: 0, prefetchCount: 1, global: false);
 
 var consumer = new AsyncEventingBasicConsumer(channel);
 consumer.ReceivedAsync += async (_, ea) =>
@@ -39,8 +42,10 @@ consumer.ReceivedAsync += async (_, ea) =>
     }
 
     var score = Grade(job.AnswerText);
+    var tag = ea.Redelivered ? " GIAO LAI" : "";
+    Console.WriteLine($"[{workerName}] Nhan #{job.SubmissionId} (priority={job.Priority}){tag}, cham 2s...");
     await Task.Delay(TimeSpan.FromSeconds(2));
-    Console.WriteLine($"Da cham submission {job.SubmissionId}: score={score}, student={job.StudentId}");
+    Console.WriteLine($"[{workerName}] Da cham submission {job.SubmissionId}: score={score}, student={job.StudentId}, priority={job.Priority}");
     await channel.BasicAckAsync(ea.DeliveryTag, multiple: false);
 };
 
@@ -49,7 +54,7 @@ await channel.BasicConsumeAsync(
     autoAck: false,
     consumer: consumer);
 
-Console.WriteLine($"Grading.Worker dang lang nghe hang doi {MessagingNames.GradingQueue}.");
+Console.WriteLine($"[{workerName}] Grading.Worker dang lang nghe hang doi {MessagingNames.GradingQueue}.");
 Console.WriteLine("Nhan Ctrl+C de dung worker.");
 
 await Task.Delay(Timeout.InfiniteTimeSpan);
