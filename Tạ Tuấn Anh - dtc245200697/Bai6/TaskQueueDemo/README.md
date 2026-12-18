@@ -69,3 +69,45 @@ dotnet run --project src/TaskProcessor -- --Worker:Name=W2
 
 Khi dừng tiến trình bằng `Ctrl+C`, Host hủy token và đóng channel; message chưa ACK
 được RabbitMQ đưa lại vào queue.
+
+## Ảnh minh chứng
+
+### Bước 1: RabbitMQ và Docker
+
+![Docker Hello World](screenshots/b1-docker-hello-world-1.png)
+
+![Docker Hello World lần 2](screenshots/b1-docker-hello-world-2.png)
+
+![Log kết nối RabbitMQ](screenshots/b1-rabbitmq-logs.png)
+
+### Bước 4: Gửi thông điệp
+
+![MessageSender gửi 5 công việc và queue có 5 message](screenshots/b4-message-sender-ready-5.png)
+
+### Bước 5: Worker Service
+
+![Worker Service kết nối RabbitMQ](screenshots/b5-worker-service.png)
+
+### Bước 6: Consumer
+
+![Consumer xử lý message chưa ACK](screenshots/b6-consumer-unacked.png)
+
+### Bước 7: ACK, NACK và prefetch
+
+![Lần chạy minh họa lỗi JSON](screenshots/b7-ack-nack-stacktrace.png)
+
+![Gửi message tam-thoi](screenshots/b7-send-transient.png)
+
+![Gửi JSON không hợp lệ](screenshots/b7-send-invalid-json.png)
+
+![Kết quả ACK, NACK và giao lại message](screenshots/b7-ack-nack-final.png)
+
+### Bước 8: Cấu hình worker thứ hai
+
+![Lần chạy đầu bị khóa file do worker còn chạy](screenshots/b8-first-build-locked.png)
+
+![Worker W2 khởi động với prefetch bằng 1](screenshots/b8-worker-w2.png)
+
+### Kết quả kiểm tra tổng thể
+
+![Build thành công, tám commit và queue rỗng](screenshots/final-build-commits-queue.png)
