@@ -193,3 +193,13 @@ Trên broker thử ở `127.0.0.2`, bốn lượt POST đều trả 202 với c�
 `Grading.Worker` là console consumer, dùng `RabbitMQ__HostName` để chọn broker và đăng ký `autoAck: false`. Worker tính điểm theo độ dài câu trả lời sau khi trim. Từ 80 ký tự được 10 điểm, từ 40 được 8, từ 12 được 6 và ngắn hơn được 3. Worker chờ 2 giây mô phỏng chấm bài rồi mới ack. Thông điệp lỗi bị từ chối bằng nack với `requeue: false`.
 
 ![Lệnh kiểm tra ngưỡng điểm, thời gian chấm và build Grading.Worker](docs/edusubmit-buoc4-worker-build.png)
+
+## EduSubmit – Bước 5. Chạy luồng nộp và chấm bài
+
+Bật RabbitMQ trước, chạy `dotnet run --project src/Submission.Api` rồi dùng `requests.http` nộp bốn bài trước khi bật `dotnet run --project src/Grading.Worker`. Trong lượt thử, worker chấm lần lượt bài 1001–1004, mỗi bài 8 điểm. Sau khi chấm, hàng đợi về Ready = 0 và Unacked = 0. Ở phạm vi bước 5, API vẫn lưu `Processing` và điểm xuất hiện trong log worker.
+
+Các ca bổ sung cho thấy thiếu `answerText` trả 400, câu trả lời ngắn được nhận với 202, và dừng broker thử nghiệm làm POST trả 503. GET mã của lần gửi thất bại trả 404.
+
+![Lệnh chạy worker và kết quả chấm bốn bài](docs/edusubmit-buoc5-cham-bai.png)
+
+![Lệnh kiểm tra hàng đợi đã hết việc](docs/edusubmit-buoc5-hang-doi-rong.png)

@@ -1,0 +1,52 @@
+@baseUrl = http://localhost:5000
+
+### 1. GET root health/info
+GET {{baseUrl}}/
+
+### 2. POST valid submission (long answer >= 80 chars -> worker score 10)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "RabbitMQ decouples the HTTP submission API from background grading workers using durable queues and publisher confirms."
+}
+
+### 3. POST short submission (answer < 12 chars -> worker score 3)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "short"
+}
+
+### 4. GET submission status (200 Processing)
+GET {{baseUrl}}/api/submissions/1001
+
+### 5. GET unknown submission status (404 Not Found)
+GET {{baseUrl}}/api/submissions/999999
+
+### 6. POST missing answerText (400 Bad Request)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV003"
+}
+
+### 7. POST malformed JSON (400 Bad Request)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV004",
+  "answerText": "unclosed string
+
+### 8. Broker-off scenario note:
+# Stop RabbitMQ and send scenario #2 above.
+# Expected: 503 Service Unavailable, and GET /api/submissions/{id} returns 404 (no phantom Processing status).
