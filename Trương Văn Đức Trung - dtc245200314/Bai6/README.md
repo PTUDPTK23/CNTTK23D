@@ -15,3 +15,8 @@ Trương Văn Đức Trung · dtc245200314 · CNTT K23D
 | Demo | Dừng broker rồi gửi | Bên gửi báo lỗi kết nối. |
 | BT2 | Ba worker nhận mười bài | Một worker nhận bốn bài, hai worker còn lại mỗi bên ba bài nếu chạy gần đều. |
 | BT4 | Hai loại worker dùng chung queue | Mỗi thông điệp chỉ tới một trong hai bên. |
+| Demo | autoAck rồi ngắt giữa chừng | Đã nhận A thì chỉ còn B và C. |
+| Demo | Quên ack và đóng kênh | B quay lại Ready, cờ giao lại bật. |
+| Demo | Gõ sai tên queue | Hàng đợi mới rỗng, hai việc vẫn nằm bên cũ. |
+| Demo | Đổi durable trên cùng tên | Broker từ chối với mã 406. |
+| Demo | Khởi động lại broker | Queue bền còn bản persistent, mất bản transient. |
