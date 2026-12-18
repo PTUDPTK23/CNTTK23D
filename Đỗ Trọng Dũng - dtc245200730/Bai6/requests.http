@@ -1,0 +1,77 @@
+@baseUrl = http://localhost:5000
+
+### Kiểm tra API
+# Mong đợi: 200 OK, service EduSubmit và mode RabbitMQ.
+GET {{baseUrl}}/
+
+### Bài hợp lệ, dùng priority mặc định
+# @name submitDefault
+# Mong đợi: 202 Accepted, Location và statusUrl cùng trỏ tới bài vừa nhận, status Processing.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV001",
+  "answerText": "Hang doi giup API tiep nhan bai ngay va worker cham bai sau."
+}
+
+### Hỏi trạng thái bài vừa nộp (chạy submitDefault trước)
+# Mong đợi: 200 OK và status Processing.
+GET {{baseUrl}}{{submitDefault.response.body.$.statusUrl}}
+
+### Tra mã không tồn tại
+# Mong đợi: 404 Not Found.
+GET {{baseUrl}}/api/submissions/999999
+
+### Bài ưu tiên 3
+# Mong đợi: 202 Accepted và log worker in priority=3.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV003",
+  "answerText": "Bai can duoc xu ly gap.",
+  "priority": 3
+}
+
+### Ưu tiên ngoài khoảng
+# Mong đợi: 400 Bad Request, không gửi việc vào RabbitMQ.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV009",
+  "answerText": "Bai thu priority sai.",
+  "priority": 9
+}
+
+### JSON hỏng
+# Mong đợi: 400 Bad Request, không gửi việc vào RabbitMQ.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### PT1. Thiếu answerText (chạy sau các ca bình thường vì sẽ chiếm prefetch của worker)
+# Mong đợi: 202 Accepted, worker báo thiếu AnswerText, Queues hiện Unacked = 1.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SVPT1"
+}
+
+### PT2. Tắt RabbitMQ trước khi gửi, sau đó bật lại
+# Mong đợi: 500 với title BrokerUnreachableException, API ghi lỗi kết nối.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SVPT2",
+  "answerText": "Bai thu khi broker da tat."
+}
