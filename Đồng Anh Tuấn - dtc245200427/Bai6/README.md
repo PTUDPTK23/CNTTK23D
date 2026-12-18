@@ -1,6 +1,8 @@
 # Bài 6 · Hàng đợi RabbitMQ và Worker
 
-Thực hành slide 29–41. Solution nằm trong thư mục `TaskQueueDemo`, gồm ba project .NET 10. Chạy các lệnh .NET dưới đây từ thư mục đó.
+## Bài 1 · Hàng đợi công việc (slide 29–41)
+
+ Solution nằm trong thư mục `TaskQueueDemo`, gồm ba project .NET 10. Chạy các lệnh .NET dưới đây từ thư mục đó.
 
 ## Bước 1 · Khởi động RabbitMQ (slide 29)
 
@@ -75,3 +77,119 @@ Worker ACK khi xử lý xong, NACK với `requeue: true` ở lần giao đầu c
 
 ![Bước 8. Cấu hình mặc định, tên W2 ghi đè và hai kết nối đang hoạt động](images/08-config.png)
 
+## Bài 2 · Nộp bài và chấm điểm bất đồng bộ (slide 48–58)
+
+Chạy các lệnh dưới đây từ `D:\CODE\Bai6\AsyncQueueSubmissionSystem`. Dùng RabbitMQ đã mở ở bài 1. Hàng đợi của bài 2 là `edusubmit.grading.jobs`.
+
+### Tạo solution và hợp đồng dữ liệu · Slide 48–49
+
+```powershell
+dotnet build AsyncQueueSubmissionSystem.slnx
+```
+
+![Ba project .NET 10 biên dịch thành công](images/edu-48.png)
+
+[Messages.cs](AsyncQueueSubmissionSystem/src/EduSubmit.Contracts/Messages.cs) định nghĩa bốn kiểu dữ liệu cho yêu cầu nộp bài, việc chấm điểm, biên nhận và trạng thái. Worker nhận cả câu trả lời trong thông điệp nên có thể chấm độc lập.
+
+![Bước 1 — Bốn record và kết quả build thư viện](images/edu-49.png)
+
+### Bước 2 và 3 · Nhận bài và gửi vào RabbitMQ · Slide 50–52
+
+Mở PowerShell thứ nhất, chạy API và để worker tắt. Dùng [requests.http](AsyncQueueSubmissionSystem/requests.http) để gửi bốn yêu cầu POST rồi thử các yêu cầu GET và JSON hỏng.
+
+```powershell
+$env:RabbitMq__HostName = "127.0.0.1"
+dotnet run --project src/Submission.Api
+```
+
+API cấp mã bằng `Interlocked.Increment`, lưu trạng thái trong bộ nhớ và đợi RabbitMQ xác nhận đã nhận thông điệp. Cả bốn yêu cầu đều trả `202 Accepted` kèm đường dẫn tra cứu.
+
+![Bước 2 — Bốn biên nhận từ 1001 đến 1004](images/edu-50.png)
+
+Publisher gửi JSON với `delivery_mode = 2` để lưu thông điệp bền vững. Khi kiểm tra nội dung bài 1001 qua Management API, chế độ requeue đưa bài trở lại hàng đợi. Vì vậy lần nhận đầu tiên của worker có cờ giao lại.
+
+![Bước 3 — Thuộc tính và nội dung JSON lấy từ RabbitMQ](images/edu-51.png)
+
+![GET trả 200 và 404, POST sai định dạng trả 400](images/edu-52.png)
+
+![RabbitMQ Management khi chưa có worker, Ready 4 và Unacked 0](images/edu-ready4.png)
+
+### Bước 4 và 5 · Chấm bài và xác nhận · Slide 53–54
+
+Mở PowerShell thứ hai trong cùng thư mục.
+
+```powershell
+dotnet run --project src/Grading.Worker
+```
+
+[Grading.Worker](AsyncQueueSubmissionSystem/src/Grading.Worker/Program.cs) cho 3 điểm với câu trả lời dưới 12 ký tự, 6 điểm với 12–39 ký tự, 8 điểm với 40–79 ký tự và 10 điểm từ 80 ký tự. Worker chờ 2 giây để mô phỏng chấm bài rồi mới ACK.
+
+![Bước 4 — Worker nhận việc đầu tiên với autoAck tắt](images/edu-53.png)
+
+![Bước 5 — Bốn bài đạt 8 điểm, hàng đợi về 0](images/edu-54.png)
+
+### Bước 6 · Tra cứu trạng thái · Slide 55
+
+```powershell
+Invoke-RestMethod http://localhost:5000/api/submissions/1001
+```
+
+Worker đã chấm bài 1001 và in điểm trong log. API vẫn trả `Processing` vì luồng một chiều của bài 6 chưa gửi kết quả về API. Khởi động lại API sẽ xóa các trạng thái lưu trong bộ nhớ.
+
+![Bước 6 — Đối chiếu log chấm bài với kết quả GET](images/edu-55.png)
+
+### Thí nghiệm 1 · Worker tạm dừng · Slide 56
+
+Dừng worker bằng Ctrl+C, giữ API chạy và gửi ba bài. Cả ba yêu cầu đều được chấp nhận.
+
+![Ba lần POST và số lượng bài chờ](images/edu-56a.png)
+
+![Tab Queues khi Ready bằng 3 và Unacked bằng 0](images/edu-ready3.png)
+
+Chạy lại worker bằng lệnh ở bước 4. Worker xử lý ba bài tồn đọng mà người nộp không cần gửi lại.
+
+![Ba bài được chấm sau khi worker khởi động lại](images/edu-56b.png)
+
+### Thí nghiệm 2 · Dừng giữa lúc chấm · Slide 57
+
+Dừng worker cũ. Chạy W1, gửi một bài và dừng W1 khi đã thấy dòng nhận bài nhưng chưa ACK.
+
+```powershell
+$env:WORKER_NAME = "W1"
+$env:GRADING_DELAY_SECONDS = "10"
+dotnet run --project src/Grading.Worker
+```
+
+![W1 dừng khiến bài chuyển từ Unacked 1 sang Ready 1](images/edu-57a.png)
+
+```powershell
+$env:WORKER_NAME = "W2"
+$env:GRADING_DELAY_SECONDS = "2"
+dotnet run --project src/Grading.Worker
+```
+
+![W2 nhận lại cùng mã bài và ACK sau khi chấm](images/edu-57b.png)
+
+### Thí nghiệm 3 · Ba worker xử lý mười bài · Slide 58
+
+Dừng W2. Trong ba cửa sổ PowerShell, đặt tên lần lượt W1, W2, W3. Mỗi worker chỉ giữ một bài chưa ACK. Khi cả ba worker đã lắng nghe, gửi mười bài cùng lúc từ PowerShell 7.
+
+```powershell
+$env:WORKER_NAME = "W1"  # Đổi thành W2 và W3 ở hai cửa sổ còn lại
+$env:GRADING_DELAY_SECONDS = "2"
+$env:GRADING_PREFETCH = "1"
+dotnet run --project src/Grading.Worker
+```
+
+```powershell
+1..10 | ForEach-Object -Parallel {
+    $body = @{ assignmentId = 6; studentId = "SV001"; answerText = "RabbitMQ luu bai nop va giao cho worker cham sau." } | ConvertTo-Json
+    Invoke-RestMethod http://localhost:5000/api/submissions -Method Post -ContentType application/json -Body $body
+} -ThrottleLimit 10
+```
+
+![Ba worker đang giữ ba bài và bảy bài còn chờ](images/edu-58a.png)
+
+Lần đo này bắt đầu với API vừa khởi động lại nên mã bài bắt đầu từ 1001. W1 chấm 3 bài, W2 chấm 3 bài và W3 chấm 4 bài. Từ lúc gửi đến khi đủ 10 ACK mất 8,438 giây. Mỗi mã xuất hiện đúng một lần và cả Ready lẫn Unacked đều về 0.
+
+![Phân công theo mã bài, số mã duy nhất và trạng thái cuối](images/edu-58b.png)
