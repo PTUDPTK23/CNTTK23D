@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("EduSubmit.Contracts")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a32b8dc43d892ff230d00ea64b88c53856b62279")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d99658aabac9cf5202db7a3a7b937b7978727675")]
 [assembly: System.Reflection.AssemblyProductAttribute("EduSubmit.Contracts")]
 [assembly: System.Reflection.AssemblyTitleAttribute("EduSubmit.Contracts")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
