@@ -1,0 +1,41 @@
+@baseUrl = http://localhost:5000
+
+### Nop bai 1
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Bai lam thu nhat du dai de dat moc diem tam tren muoi."
+}
+
+### Nop bai 2
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "Bai lam thu hai de kiem tra xu ly hang doi bat dong bo."
+}
+
+### Nop bai 3
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV003",
+  "answerText": "Bai lam thu ba duoc worker nhan va cham sau hai giay."
+}
+
+### Nop bai 4
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV004",
+  "answerText": "Bai lam thu tu ket thuc minh chung queue duoc xu ly."
+}
