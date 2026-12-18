@@ -23,6 +23,8 @@ await channel.QueueDeclareAsync(
     arguments: null,
     cancellationToken: shutdown.Token);
 
+await channel.BasicQosAsync(0, prefetchCount: 1, global: false, cancellationToken: shutdown.Token);
+
 var consumer = new AsyncEventingBasicConsumer(channel);
 consumer.ReceivedAsync += async (_, delivery) =>
 {
@@ -32,9 +34,9 @@ consumer.ReceivedAsync += async (_, delivery) =>
         try
         {
             job = JsonSerializer.Deserialize<GradingJobMessage>(delivery.Body.Span);
-            if (job is null || string.IsNullOrWhiteSpace(job.AnswerText))
+            if (job is null)
             {
-                throw new JsonException("Missing grading job or answer.");
+                throw new JsonException("Missing grading job.");
             }
         }
         catch (JsonException exception)
@@ -45,10 +47,29 @@ consumer.ReceivedAsync += async (_, delivery) =>
             return;
         }
 
+        if (string.IsNullOrWhiteSpace(job.AnswerText))
+        {
+            if (delivery.Redelivered)
+            {
+                await channel.BasicNackAsync(
+                    delivery.DeliveryTag, multiple: false, requeue: false, cancellationToken: shutdown.Token);
+                Console.Error.WriteLine($"[{workerName}] Submission {job.SubmissionId} thieu answerText khi giao lai -> nack.");
+            }
+            else
+            {
+                // PT1: leave the first delivery unacknowledged to observe the missing-input failure.
+                Console.Error.WriteLine($"[{workerName}] Submission {job.SubmissionId} thieu answerText -> chua ack.");
+            }
+
+            return;
+        }
+
+        var redelivery = delivery.Redelivered ? " (GIAO LAI)" : "";
+        Console.WriteLine($"[{workerName}] Nhan submission {job.SubmissionId}, priority={job.Priority}{redelivery}.");
         var score = Grade(job.AnswerText);
         await Task.Delay(TimeSpan.FromSeconds(2), shutdown.Token);
         await channel.BasicAckAsync(delivery.DeliveryTag, multiple: false, cancellationToken: shutdown.Token);
-        Console.WriteLine($"[{DateTimeOffset.Now:HH:mm:ss.fff}] [{workerName}] Da cham submission {job.SubmissionId}: score={score}, student={job.StudentId}");
+        Console.WriteLine($"[{DateTimeOffset.Now:HH:mm:ss.fff}] [{workerName}] Da cham submission {job.SubmissionId}: score={score}, priority={job.Priority}, student={job.StudentId}");
     }
     catch (OperationCanceledException) when (shutdown.IsCancellationRequested)
     {
