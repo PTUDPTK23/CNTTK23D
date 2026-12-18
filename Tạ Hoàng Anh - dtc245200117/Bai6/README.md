@@ -127,3 +127,31 @@ docker exec edusubmit-rabbitmq rabbitmqctl list_queues name messages_ready messa
 ![Log W1 nhận lại việc lỗi tạm và ack](docs/taskqueuedemo-buoc7-w1.png)
 
 ![Log W2 loại JSON hỏng](docs/taskqueuedemo-buoc7-w2.png)
+
+## TaskQueueDemo – Bước 8. Cấu hình và vòng đời
+
+`appsettings.json` đặt `RabbitMQ:HostName` là `localhost`, `Worker:Name` là `W1`, `Worker:DelaySeconds` là `2` và `Worker:PrefetchCount` là `1`. Có thể ghi đè host bằng biến môi trường và ghi đè tên, độ trễ bằng đối số dòng lệnh. Ví dụ với broker cục bộ trong PowerShell:
+
+```powershell
+$env:RabbitMQ__HostName = "localhost"
+dotnet run --project src/TaskProcessor -- --Worker:Name=W2 --Worker:DelaySeconds=0
+```
+
+Host dùng một connection singleton trong suốt vòng đời ứng dụng. Worker mở một channel và đóng khi Host hủy `stoppingToken`. RabbitMQ.Client thử khôi phục kết nối đã thiết lập với khoảng chờ 10 giây giữa các lần thử. Trong lượt thử trên broker riêng, worker `W8` nhận cấu hình host `127.0.0.2` và độ trễ `0`, rồi nhận và ack việc mới sau khi broker khởi động lại mà không cần chạy lại worker.
+
+![CMD đặt biến môi trường, chạy Worker W8 và ghi log ack sau khi RabbitMQ phục hồi](docs/taskqueuedemo-buoc8-worker.png)
+
+![CMD khởi động lại broker, kiểm tra consumer và gửi việc](docs/taskqueuedemo-buoc8-recovery.png)
+
+### Phá thử TaskQueueDemo
+
+Các dự đoán được ghi trước khi thử. Ba ca đầu dùng chương trình AMQP tạm trên broker riêng. Ca cuối chạy `MessageSender` của bài.
+
+| Thao tác | Dự đoán | Kết quả thật | Giải thích |
+| --- | --- | --- | --- |
+| Khai báo nhầm `demo.task.quue` | Tạo hàng đợi khác, việc trong hàng đúng vẫn chờ | `demo.task.quue` có 0 Ready, `demo.task.queue` có 2 Ready | RabbitMQ định danh hàng đợi theo tên trong vhost |
+| Khai báo lại cùng tên với `durable: false` | Broker từ chối với `PRECONDITION_FAILED` | `406 PRECONDITION_FAILED`, giá trị hiện tại là `true` | Hàng đợi cùng tên phải có cấu hình tương thích |
+| Khởi động lại broker với một thông điệp persistent và một thông điệp transient | Chỉ thông điệp persistent còn trong hàng đợi durable | Sau restart còn 1 Ready với nội dung `persistent` | Hàng đợi durable tồn tại qua restart và giữ thông điệp được đánh dấu persistent |
+| Dừng broker rồi chạy `MessageSender` | `BrokerUnreachableException` | Sender báo `BrokerUnreachableException` | Lần mở kết nối đầu tiên thất bại khi broker không lắng nghe |
+
+![CMD chạy bốn ca phá thử cấu hình và vòng đời RabbitMQ](docs/taskqueuedemo-buoc8-pha-thu.png)

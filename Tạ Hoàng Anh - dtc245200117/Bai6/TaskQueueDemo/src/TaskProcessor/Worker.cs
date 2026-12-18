@@ -20,10 +20,22 @@ public class QueueWorker(
         }
 
         var prefetchCount = configuration.GetValue<ushort>("Worker:PrefetchCount", 1);
+        var delaySeconds = configuration.GetValue<int>("Worker:DelaySeconds", 2);
+        if (delaySeconds < 0)
+        {
+            throw new InvalidOperationException(
+                $"Invalid configuration 'Worker:DelaySeconds': {delaySeconds}. Value must be >= 0.");
+        }
+
+        var hostName = configuration["RabbitMQ:HostName"];
+        if (string.IsNullOrWhiteSpace(hostName))
+        {
+            hostName = "localhost";
+        }
 
         logger.LogInformation(
-            "[{WorkerName}] Connected to RabbitMQ (IsOpen: {IsOpen}, PrefetchCount: {PrefetchCount})",
-            workerName, connection.IsOpen, prefetchCount);
+            "[{WorkerName}] Connected to RabbitMQ (HostName: {HostName}, IsOpen: {IsOpen}, PrefetchCount: {PrefetchCount}, DelaySeconds: {DelaySeconds})",
+            workerName, hostName, connection.IsOpen, prefetchCount, delaySeconds);
 
         await using var channel = await connection.CreateChannelAsync(cancellationToken: stoppingToken);
 
@@ -83,7 +95,7 @@ public class QueueWorker(
                 "[{WorkerName}] Processing {TaskId} ({TaskName}), Redelivered={Redelivered}...",
                 workerName, task.TaskId, task.TaskName, ea.Redelivered);
 
-            await Task.Delay(TimeSpan.FromSeconds(2), stoppingToken);
+            await Task.Delay(TimeSpan.FromSeconds(delaySeconds), stoppingToken);
 
             await channel.BasicAckAsync(ea.DeliveryTag, multiple: false, cancellationToken: stoppingToken);
             logger.LogInformation(
