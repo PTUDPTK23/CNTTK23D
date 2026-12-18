@@ -25,7 +25,7 @@ GET {{baseUrl}}{{submit.response.body.$.statusUrl}}
 GET {{baseUrl}}/api/submissions/2147483647
 
 ### 5. Thieu answerText
-# Mong đợi: 400; khong luu, khong gui queue
+# Mong đợi: mặc định 400; riêng PT1 bật PhaThu__PT1=true ở API và Grading.Worker thì 202, worker báo lỗi và Unacked=1 trong 40 giây.
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 

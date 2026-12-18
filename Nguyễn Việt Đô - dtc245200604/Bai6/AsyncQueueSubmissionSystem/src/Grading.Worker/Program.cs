@@ -15,6 +15,7 @@ var delay = double.TryParse(Environment.GetEnvironmentVariable("GRADING_DELAY_SE
     System.Globalization.CultureInfo.InvariantCulture, out var seconds)
     && double.IsFinite(seconds) && seconds >= 0 && seconds <= 86400 ? seconds : 2;
 var total = 0;
+var pt1 = Environment.GetEnvironmentVariable("PhaThu__PT1") == "true";
 
 try
 {
@@ -37,7 +38,15 @@ try
                 await channel.BasicNackAsync(ea.DeliveryTag, false, requeue: false, cancellationToken: ct);
                 return;
             }
-            if (job is null || job.AnswerText is null || string.IsNullOrWhiteSpace(job.StudentId)
+            if (pt1 && job is not null && string.IsNullOrWhiteSpace(job.AnswerText))
+            {
+                Console.WriteLine($"[{workerName}] Loi #{job.SubmissionId}: thieu answerText. Chua ACK (giu 40s de quan sat PT1).");
+                await Task.Delay(TimeSpan.FromSeconds(40), ct);
+                await channel.BasicNackAsync(ea.DeliveryTag, false, requeue: false, cancellationToken: ct);
+                Console.WriteLine($"[{workerName}] Da loai #{job.SubmissionId} sau khi quan sat PT1.");
+                return;
+            }
+            if (job is null || string.IsNullOrWhiteSpace(job.AnswerText) || string.IsNullOrWhiteSpace(job.StudentId)
                 || job.Priority is < 1 or > 3)
             {
                 Console.WriteLine($"[{workerName}] Bo thong diep khong hop le (du lieu).");

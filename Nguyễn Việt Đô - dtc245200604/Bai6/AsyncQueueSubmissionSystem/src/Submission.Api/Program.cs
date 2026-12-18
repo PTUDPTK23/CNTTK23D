@@ -5,12 +5,13 @@ builder.Services.AddSingleton<SubmissionStore>();
 builder.Services.AddSingleton<RabbitMqPublisher>();
 builder.WebHost.UseUrls(builder.Configuration["urls"] ?? "http://localhost:5000");
 var app = builder.Build();
+var pt1 = app.Configuration.GetValue<bool>("PhaThu:PT1");
 
 app.MapGet("/", () => "EduSubmit - API nhan bai, worker cham o nen.");
 app.MapPost("/api/submissions", async (SubmitAssignmentRequest request,
     SubmissionStore store, RabbitMqPublisher publisher, CancellationToken ct) =>
 {
-    if (string.IsNullOrWhiteSpace(request.StudentId) || string.IsNullOrWhiteSpace(request.AnswerText))
+    if (string.IsNullOrWhiteSpace(request.StudentId) || (!pt1 && string.IsNullOrWhiteSpace(request.AnswerText)))
         return Results.BadRequest(new { error = "studentId va answerText la bat buoc." });
     if (request.Priority is < 1 or > 3)
         return Results.BadRequest(new { error = "priority chi nhan 1..3." });
