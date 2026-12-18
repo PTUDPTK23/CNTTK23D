@@ -164,3 +164,18 @@ Các ca POST cho priority 3, priority 9 và thiếu `answerText` nằm trong [re
 `Notification.Worker` nghe chính `edusubmit.grading.jobs`, ghi nhật ký submission rồi ACK. RabbitMQ phân phối mỗi thông điệp cho một consumer trong nhóm; vì vậy worker thông báo có thể nhận việc của worker chấm, khiến một số submission không được chấm. Đây là chia việc, không phải phát bản sao.
 
 Muốn cả hai dịch vụ cùng nhận sự kiện, dùng fanout exchange và tạo một queue riêng cho mỗi dịch vụ, chẳng hạn queue chấm bài và queue thông báo. Worker chấm publish sự kiện `SubmissionGraded` vào exchange; mỗi queue nhận một bản sao. Cách fanout này là hướng đề xuất của Bài 7, chưa được triển khai trong bài tập này.
+
+## Phá thử EduSubmit (trang 59)
+
+Bốn ca HTTP đầu dưới đây đã được gửi tới API hiện tại. Các ca RabbitMQ/consumer bổ sung được đối chiếu với hành vi và kết quả ở trang 59–62; chúng không được chạy lại trong lượt này.
+
+| Thao tác | Dự đoán | Kết quả thật | Giải thích |
+|---|---|---|---|
+| POST thiếu `answerText` | `400`, không tạo job | `400`: `studentId va answerText la bat buoc.` | BT1 kiểm tra dữ liệu trước khi cấp mã và publish; bản chưa có kiểm tra sẽ đẩy job lỗi vào queue. |
+| POST JSON sai cú pháp `{ abc` | `400`, không vào queue | `400 Bad Request` | Minimal API không đọc được JSON body nên handler không chạy. |
+| POST `priority = 9` | `400`, không vào queue | `400`: priority chỉ nhận 1–3 | BT1 giới hạn priority ở cửa vào. |
+| GET submission `9999` | `404 Not Found` | `404` | Mã không có trong bộ nhớ của API. |
+| Tắt RabbitMQ rồi POST hợp lệ | `500` | Trang 59 ghi nhận `BrokerUnreachableException` | API không thể gửi job nếu broker không hoạt động. |
+| Cho `Notification.Worker` nghe cùng queue | Các worker chia nhau job | Trang 62 ghi nhận Notification nhận 3/4 job | Một queue nhiều consumer phân phối mỗi job cho một consumer; muốn sao chép sự kiện cần fanout và queue riêng. |
+
+Các request tái hiện lỗi đầu vào nằm trong [requests.http](AsyncQueueSubmissionSystem/requests.http). Ca RabbitMQ ngừng hoạt động và ca consumer dùng chung được nêu theo kết quả trong giáo trình; không dừng broker đang chạy để tránh ảnh hưởng các phần khác.
