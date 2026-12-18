@@ -39,3 +39,9 @@ Content-Type: application/json
   "studentId": "SV004",
   "answerText": "Bai lam thu tu ket thuc minh chung queue duoc xu ly."
 }
+
+### Hoi trang thai submission (doi id theo ket qua POST)
+GET {{baseUrl}}/api/submissions/1001
+
+### Submission khong ton tai
+GET {{baseUrl}}/api/submissions/9999

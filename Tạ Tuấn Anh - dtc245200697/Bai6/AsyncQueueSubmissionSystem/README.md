@@ -40,3 +40,14 @@ trên một terminal:
 - `EduSubmit.Contracts`: tên queue và bốn record dùng chung giữa API và worker.
 - `Submission.Api`: tạo submission, publish job và trả `202` cùng `statusUrl`.
 - `Grading.Worker`: consume job với `autoAck: false`, chấm xong rồi ACK.
+
+## Bước 6: Kiểm tra trạng thái
+
+POST trả `statusUrl`, sau đó máy khách dùng `GET /api/submissions/{submissionId}` để
+hỏi trạng thái. Trong bài này, API và worker giao tiếp một chiều qua RabbitMQ nên
+GET vẫn trả `Processing` cả sau khi worker đã chấm xong. `SubmissionStore` giữ trạng
+thái trong `ConcurrentDictionary` của tiến trình API; luồng worker gọi ngược API để
+cập nhật kết quả chưa thuộc phần thực hành này.
+
+Các request GET mẫu nằm ở cuối [`requests.http`](requests.http). Mã submission bắt
+đầu từ `1001` sau mỗi lần khởi động API; mã không tồn tại trả `404`.
