@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using System.Text.Json;
 using EduSubmit.Contracts;
 using RabbitMQ.Client;
@@ -36,13 +36,13 @@ consumer.ReceivedAsync += async (_, ea) =>
     }
 
     var lai = ea.Redelivered ? " GIAO LAI," : "";
-    Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] [{workerName}] Nhan #{job.SubmissionId}{lai} cham {delaySeconds}s...");
+    Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] [{workerName}] Nhan #{job.SubmissionId} (priority={job.Priority}){lai} cham {delaySeconds}s...");
 
     var score = Grade(job.AnswerText);
     await Task.Delay(TimeSpan.FromSeconds(delaySeconds));       // gia lap cham
 
     Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] [{workerName}] Da cham submission {job.SubmissionId}: " +
-        $"score={score}, student={job.StudentId} (tong {++graded})");
+        $"score={score}, student={job.StudentId}, priority={job.Priority} (tong {++graded})");
     // Cham XONG moi ack: worker sap truoc dong nay -> thong diep duoc giao lai
     await channel.BasicAckAsync(ea.DeliveryTag, multiple: false);
 };

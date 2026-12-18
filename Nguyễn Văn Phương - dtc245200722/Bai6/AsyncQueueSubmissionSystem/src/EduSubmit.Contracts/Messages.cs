@@ -7,13 +7,14 @@ public static class MessagingNames
 }
 
 // May khach -> API (HTTP POST)
+// BT1: Priority them o CUOI, co mac dinh 1 -> may khach cu khong gui van chay
 public sealed record SubmitAssignmentRequest(
-    int AssignmentId, string StudentId, string AnswerText);
+    int AssignmentId, string StudentId, string AnswerText, int Priority = 1);
 
 // API -> Worker (RabbitMQ). Tu du: worker cham duoc ma khong goi nguoc API.
 public sealed record GradingJobMessage(
     int SubmissionId, int AssignmentId, string StudentId,
-    string AnswerText, DateTimeOffset SubmittedAt);
+    string AnswerText, DateTimeOffset SubmittedAt, int Priority = 1);
 
 // API -> may khach (202)
 public sealed record SubmissionAcceptedResponse(
