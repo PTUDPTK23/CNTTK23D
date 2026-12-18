@@ -27,6 +27,14 @@ app.MapPost("/api/submissions", async (
         });
     }
 
+    if (request.Priority is < 1 or > 3)
+    {
+        return Results.BadRequest(new
+        {
+            error = "Priority chi chap nhan gia tri 1, 2 hoac 3."
+        });
+    }
+
     var publisher = services.GetService<IGradingJobPublisher>();
     if (publisher is null)
     {
@@ -39,7 +47,8 @@ app.MapPost("/api/submissions", async (
         request.AssignmentId,
         request.StudentId,
         request.AnswerText,
-        DateTimeOffset.UtcNow);
+        DateTimeOffset.UtcNow,
+        request.Priority);
 
     try
     {
@@ -69,12 +78,35 @@ app.MapPost("/api/submissions", async (
 
 app.MapGet("/api/submissions/{submissionId:int}", (int submissionId, SubmissionStore store) =>
 {
-    if (!store.TryGetStatus(submissionId, out var status) || status is null)
+    if (!store.TryGetState(submissionId, out var state) || state is null)
     {
         return Results.NotFound();
     }
 
-    return Results.Ok(new SubmissionStatusResponse(submissionId, status));
+    return Results.Ok(new SubmissionStatusResponse(submissionId, state.Status, state.Score));
+});
+
+app.MapPut("/api/submissions/{submissionId:int}/result", (
+    int submissionId,
+    SubmissionResultRequest request,
+    SubmissionStore store) =>
+{
+    if (!string.Equals(request.Status, "Graded", StringComparison.OrdinalIgnoreCase) ||
+        request.Score is < 0 or > 10)
+    {
+        return Results.BadRequest(new
+        {
+            error = "Status must be 'Graded' and Score must be between 0 and 10."
+        });
+    }
+
+    const string normalizedStatus = "Graded";
+    if (!store.TryUpdateResult(submissionId, normalizedStatus, request.Score))
+    {
+        return Results.NotFound();
+    }
+
+    return Results.Ok(new SubmissionStatusResponse(submissionId, normalizedStatus, request.Score));
 });
 
 app.Run();

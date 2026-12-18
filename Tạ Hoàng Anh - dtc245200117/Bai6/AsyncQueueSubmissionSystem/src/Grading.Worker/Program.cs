@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using System.Net.Http.Json;
+using System.Text.Json;
 using EduSubmit.Contracts;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
@@ -8,6 +9,28 @@ if (string.IsNullOrWhiteSpace(hostName))
 {
     hostName = "localhost";
 }
+
+var apiBaseUrl = Environment.GetEnvironmentVariable("SubmissionApi__BaseUrl");
+if (string.IsNullOrWhiteSpace(apiBaseUrl))
+{
+    apiBaseUrl = "http://localhost:5000";
+}
+
+var workerName = Environment.GetEnvironmentVariable("WORKER_NAME");
+if (string.IsNullOrWhiteSpace(workerName))
+{
+    workerName = "W1";
+}
+
+var delaySeconds = int.TryParse(Environment.GetEnvironmentVariable("GRADING_DELAY_SECONDS"), out var configuredDelaySeconds)
+    && configuredDelaySeconds >= 0
+        ? configuredDelaySeconds
+        : 2;
+
+using var httpClient = new HttpClient
+{
+    BaseAddress = new Uri(apiBaseUrl.TrimEnd('/'))
+};
 
 using var cts = new CancellationTokenSource();
 Console.CancelKeyPress += (_, e) =>
@@ -67,18 +90,51 @@ consumer.ReceivedAsync += async (_, ea) =>
 
     try
     {
-        await Task.Delay(TimeSpan.FromSeconds(2), cts.Token);
+        await Task.Delay(TimeSpan.FromSeconds(delaySeconds), cts.Token);
     }
     catch (OperationCanceledException) when (cts.IsCancellationRequested)
     {
         return;
     }
 
+    try
+    {
+        var response = await httpClient.PutAsJsonAsync(
+            $"/api/submissions/{job.SubmissionId}/result",
+            new SubmissionResultRequest("Graded", score),
+            cts.Token);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            Console.WriteLine(
+                $"[{DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss}] Callback failed for submission {job.SubmissionId}: {(int)response.StatusCode} {response.ReasonPhrase}");
+            await channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: true, cancellationToken: cts.Token);
+            return;
+        }
+    }
+    catch (OperationCanceledException) when (cts.IsCancellationRequested)
+    {
+        return;
+    }
+    catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+    {
+        Console.WriteLine(
+            $"[{DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss}] Callback error for submission {job.SubmissionId}: {ex.Message}");
+        await channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: true, cancellationToken: cts.Token);
+        return;
+    }
+
     Console.WriteLine(
-        $"[{DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss}] Da cham submission {job.SubmissionId}: score={score}, student={job.StudentId}");
+        $"[{DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss}] [{workerName}] Da cham submission {job.SubmissionId}: score={score}, priority={job.Priority}, student={job.StudentId}");
 
     await channel.BasicAckAsync(ea.DeliveryTag, multiple: false, cancellationToken: cts.Token);
 };
+
+await channel.BasicQosAsync(
+    prefetchSize: 0,
+    prefetchCount: 1,
+    global: false,
+    cancellationToken: cts.Token);
 
 await channel.BasicConsumeAsync(
     queue: MessagingNames.GradingQueue,
@@ -86,7 +142,7 @@ await channel.BasicConsumeAsync(
     consumer: consumer,
     cancellationToken: cts.Token);
 
-Console.WriteLine($"Grading.Worker listening on '{MessagingNames.GradingQueue}' (host: {hostName}). Press Ctrl+C to exit.");
+Console.WriteLine($"[{workerName}] Grading.Worker listening on '{MessagingNames.GradingQueue}' (host: {hostName}, delay: {delaySeconds}s). Press Ctrl+C to exit.");
 
 try
 {

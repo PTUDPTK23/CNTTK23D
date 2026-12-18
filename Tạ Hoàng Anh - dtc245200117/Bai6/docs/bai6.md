@@ -203,3 +203,47 @@ Các ca bổ sung cho thấy thiếu `answerText` trả 400, câu trả lời ng
 ![Lệnh chạy worker và kết quả chấm bốn bài](edusubmit-buoc5-cham-bai.png)
 
 ![Lệnh kiểm tra hàng đợi đã hết việc](edusubmit-buoc5-hang-doi-rong.png)
+
+## EduSubmit – Bước 6. Poll trạng thái và nhận kết quả chấm
+
+`POST /api/submissions` vẫn trả `202 Accepted`, trạng thái `Processing` và `statusUrl`. Client dùng URL đó để hỏi lại `GET /api/submissions/{id}` sau vài giây. Khi chấm xong, `Grading.Worker` gọi `PUT /api/submissions/{id}/result` để API cập nhật `Graded` cùng `score`; worker chỉ ack sau khi callback thành công. Nếu callback lỗi, worker nack với `requeue: true`. Kết quả được cập nhật theo mã bài nên lần giao lại không tạo một bài nộp mới.
+
+Mỗi worker đặt `prefetchCount = 1`, vì vậy nó giữ tối đa một bài chưa ack. Có thể chạy nhiều consumer trên cùng hàng đợi. `WORKER_NAME` và `GRADING_DELAY_SECONDS` giúp phân biệt worker và tái hiện ca dừng giữa lúc chấm; mặc định tên là `W1`, thời gian chấm là 2 giây.
+
+```powershell
+$env:RabbitMQ__HostName = 'localhost'
+$env:SubmissionApi__BaseUrl = 'http://localhost:5000'
+$env:WORKER_NAME = 'W1'
+$env:GRADING_DELAY_SECONDS = '2'
+dotnet run --project src/Grading.Worker
+```
+
+Sau khi bật API và gửi một bài, GET theo `statusUrl` ban đầu trả `Processing`. Worker hoàn tất thì cùng URL trả `Graded` và điểm.
+
+### Kiểm tra vòng đời và chia tải
+
+- Tắt worker, gửi ba bài: cả ba POST vẫn trả 202 và RabbitMQ có Ready = 3, Unacked = 0. Bật lại worker thì cả ba được chấm.
+- Đặt W1 chấm 10 giây, gửi một bài rồi dừng W1 khi Unacked = 1. RabbitMQ trả bài về Ready = 1; W2 chấm lại cùng mã. API trả `Graded`, không sinh thêm mã bài.
+- Bật ba worker với prefetch 1, gửi mười bài: ba consumer cùng nhận việc, cả mười mã khác nhau đều được chấm; cuối lượt Ready = 0, Unacked = 0.
+
+### Bài tập và tổng kết (trang 60–64)
+
+- **BT1 (bắt buộc):** Trường `Priority` mặc định là `1` và chỉ nhận giá trị `1..3` (ngoài khoảng trả `400 Bad Request`). Thông điệp mang theo và ghi log `priority`, nhưng không cấu hình RabbitMQ priority queue.
+- **BT2 (tùy chọn – đã kiểm chứng):** Chạy ba worker với `prefetchCount = 1` và gửi 10 bài; các consumer chia nhau xử lý đủ 10 mã duy nhất, cuối lượt `Ready = 0`, `Unacked = 0`.
+- **BT3 (tùy chọn – đã kiểm chứng):** Dừng worker trước khi ack khiến RabbitMQ trả thông điệp từ `Unacked` về `Ready` và giao lại cho worker khác; kết quả `Graded` được cập nhật theo đúng mã bài cũ.
+- **BT4 (tùy chọn – phân tích theo slide, chưa chạy thử):** Nhiều consumer đọc cùng một hàng đợi sẽ chia nhau thông điệp (competing consumers), còn `fanout` exchange kết hợp các hàng đợi riêng sẽ phát bản sao (broadcast) tới từng hàng đợi.
+- **So sánh Callback `PUT` và Fanout event:** Callback `PUT /api/submissions/{id}/result` cập nhật trực tiếp trạng thái vào `Submission.Api` để client poll; fanout event phù hợp khi nhiều dịch vụ cần nhận thông báo kết quả độc lập hoặc đẩy real-time.
+- **So sánh REST, gRPC và Queue:** REST và gRPC phù hợp giao tiếp đồng bộ, phản hồi tức thì; hàng đợi (RabbitMQ) tách rời bên gửi và bên xử lý, chịu tải đột biến, đảm bảo độ tin cậy qua `durable` và `ack`, đồng thời dễ mở rộng số lượng worker.
+
+### Phá thử EduSubmit
+
+| Thao tác | Dự đoán | Kết quả thật | Giải thích |
+| --- | --- | --- | --- |
+| POST thiếu `answerText` | API từ chối trước khi publish | `400 Bad Request` | Dữ liệu bắt buộc được kiểm tra trước khi tạo việc |
+| POST JSON sai cú pháp | API không đưa dữ liệu vào hàng đợi | `400 Bad Request` | ASP.NET không bind được body JSON |
+| Tắt RabbitMQ rồi POST | API báo không nhận bài; GET mã đó là 404 | `503 Service Unavailable`, GET `404` | Publisher confirm thất bại nên không lưu `Processing` giả |
+| Tắt worker, POST ba bài, rồi bật lại | Việc nằm chờ và được xử lý tiếp | `Ready=3`, sau khi bật worker cả ba `Graded` | Hàng durable giữ việc khi không có consumer |
+| Dừng W1 lúc đang chấm, bật W2 | Bài chưa ack được giao lại | `Unacked=1` → `Ready=1` → cùng mã `Graded` bởi W2 | `autoAck=false`; broker chỉ bỏ việc sau ack |
+| Chạy ba worker rồi gửi mười bài | Các worker cùng chia việc, không mất mã | 10 mã duy nhất `Graded`; cuối lượt `Ready=0`, `Unacked=0` | Competing consumers cùng đọc một hàng đợi; prefetch giới hạn việc đang giữ |
+
+Trạng thái và điểm hiện lưu trong bộ nhớ của `Submission.Api`; khởi động lại API sẽ mất lịch sử tra cứu. RabbitMQ giữ các việc chưa ack trong hàng durable, nhưng lưu kết quả bền vững cần thêm kho dữ liệu ngoài phạm vi bước này. Luồng phản hồi bằng event/SignalR thuộc Bài 7.

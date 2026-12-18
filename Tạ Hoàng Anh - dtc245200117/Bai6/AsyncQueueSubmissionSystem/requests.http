@@ -23,13 +23,34 @@ Content-Type: application/json
   "answerText": "short"
 }
 
-### 4. GET submission status (200 Processing)
+### 4. GET submission status immediately (200 Processing, score: null)
 GET {{baseUrl}}/api/submissions/1001
 
-### 5. GET unknown submission status (404 Not Found)
+### 5. GET submission status after worker finishes (200 Graded, score: 10)
+GET {{baseUrl}}/api/submissions/1001
+
+### 6. PUT submission result (manual/worker callback example -> 200 Graded)
+PUT {{baseUrl}}/api/submissions/1001/result
+Content-Type: application/json
+
+{
+  "status": "Graded",
+  "score": 10
+}
+
+### 7. PUT unknown submission result (404 Not Found)
+PUT {{baseUrl}}/api/submissions/999999/result
+Content-Type: application/json
+
+{
+  "status": "Graded",
+  "score": 10
+}
+
+### 8. GET unknown submission status (404 Not Found)
 GET {{baseUrl}}/api/submissions/999999
 
-### 6. POST missing answerText (400 Bad Request)
+### 9. POST missing answerText (400 Bad Request)
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -38,7 +59,7 @@ Content-Type: application/json
   "studentId": "SV003"
 }
 
-### 7. POST malformed JSON (400 Bad Request)
+### 10. POST malformed JSON (400 Bad Request)
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -47,6 +68,28 @@ Content-Type: application/json
   "studentId": "SV004",
   "answerText": "unclosed string
 
-### 8. Broker-off scenario note:
+### 11. POST submission with Priority=3 (202 Accepted)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV005",
+  "answerText": "Bai nop uu tien muc 3.",
+  "priority": 3
+}
+
+### 12. POST submission with invalid Priority=9 (400 Bad Request)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV006",
+  "answerText": "Bai nop voi priority khong hop le.",
+  "priority": 9
+}
+
+### 13. Broker-off scenario note:
 # Stop RabbitMQ and send scenario #2 above.
 # Expected: 503 Service Unavailable, and GET /api/submissions/{id} returns 404 (no phantom Processing status).
