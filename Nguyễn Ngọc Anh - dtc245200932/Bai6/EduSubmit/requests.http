@@ -1,0 +1,51 @@
+﻿### Gui bai 1
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Day la bai lam chi tiet hon bon muoi ky tu de dat tam diem."
+}
+
+### Gui bai 2
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Day la bai lam thu hai co do dai du bon muoi ky tu."
+}
+
+### Gui bai 3
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Day la bai lam thu ba co do dai du bon muoi ky tu."
+}
+
+### Gui bai 4
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Day la bai lam thu tu co do dai du bon muoi ky tu."
+}
+
+### Kiem tra trang thai bai 1001
+GET http://localhost:5000/api/submissions/1001
+
+### Kiem tra bai khong ton tai (404)
+GET http://localhost:5000/api/submissions/9999
+
+### Gui JSON hong (400)
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{ abc
