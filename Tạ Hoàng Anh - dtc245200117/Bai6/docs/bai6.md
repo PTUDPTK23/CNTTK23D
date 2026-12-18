@@ -155,3 +155,17 @@ Các dự đoán được ghi trước khi thử. Ba ca đầu dùng chương tr
 | Dừng broker rồi chạy `MessageSender` | `BrokerUnreachableException` | Sender báo `BrokerUnreachableException` | Lần mở kết nối đầu tiên thất bại khi broker không lắng nghe |
 
 ![CMD chạy bốn ca phá thử cấu hình và vòng đời RabbitMQ](taskqueuedemo-buoc8-pha-thu.png)
+
+## EduSubmit – Bước 1. Solution và hợp đồng thông điệp
+
+`AsyncQueueSubmissionSystem` gồm `EduSubmit.Contracts`, `Submission.Api` và `Grading.Worker`. API và worker cùng tham chiếu thư viện hợp đồng và dùng `RabbitMQ.Client` 7.2.2.
+
+Hàng đợi dùng chung là `edusubmit.grading.jobs`. Bốn record mô tả dữ liệu gửi lên API, việc chấm trong RabbitMQ, phản hồi 202 và phản hồi tra trạng thái. Việc chấm chứa câu trả lời để worker xử lý trực tiếp.
+
+![Lệnh tạo solution và ba project](edusubmit-buoc1-tao-project.png)
+
+![Lệnh thêm tham chiếu và RabbitMQ.Client](edusubmit-buoc1-goi-nuget.png)
+
+![Lệnh liệt kê project và build solution](edusubmit-buoc1-tham-chieu-build.png)
+
+![Nội dung hợp đồng và kết quả build thư viện](edusubmit-buoc1-hop-dong.png)
