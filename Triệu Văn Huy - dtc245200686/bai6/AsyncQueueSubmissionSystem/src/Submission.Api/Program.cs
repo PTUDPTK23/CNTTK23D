@@ -24,7 +24,6 @@ app.MapPost("/api/submissions", async (
     RabbitMqPublisher publisher,
     CancellationToken ct) =>
     {
-        // Kiểm tra đầu vào (BT1)
         if (string.IsNullOrWhiteSpace(request.StudentId) ||
             string.IsNullOrWhiteSpace(request.AnswerText))
         {
