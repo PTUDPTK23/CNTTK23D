@@ -1,0 +1,104 @@
+### Bai 6 - EduSubmit hang doi (Submission.Api :5000 -> RabbitMQ -> Grading.Worker)
+### Chay: docker RabbitMQ, roi
+###   dotnet run --project src/Submission.Api --urls http://localhost:5000
+###   dotnet run --project src/Grading.Worker
+@api = http://localhost:5000
+
+### 1. API dang chay
+# Mong đợi: 200, dong chu "Submission.Api (PRODUCER) dang chay..."
+GET {{api}}/
+
+### 2. Nop bai dung
+# Mong đợi: 202 Accepted sau vai chuc ms, Location: /api/submissions/1001,
+#           body {"submissionId":1001,"status":"Processing","statusUrl":"/api/submissions/1001"};
+#           2 giay sau cua so worker in "Da cham submission 1001: score=8"
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Hang doi tach ben gui va ben nhan ve thoi gian."
+}
+
+### 3. Hoi trang thai theo statusUrl
+# Mong đợi: 200 {"submissionId":1001,"status":"Processing"} (Bai 6 chua co vong phan hoi tu worker)
+GET {{api}}/api/submissions/1001
+
+### 4. Hoi trang thai ma khong ton tai
+# Mong đợi: 404 Not Found
+GET {{api}}/api/submissions/9999
+
+### 5. Hoi trang thai sai kieu (khong phai so)
+# Mong đợi: 404 (rang buoc :int khong khop, khong vao handler)
+GET {{api}}/api/submissions/abc
+
+### 6. Thieu answerText
+# Mong đợi (ban giao trinh, chua kiem tra dau vao): 202 nhung worker NullReferenceException, thong diep ket o Unacked 1
+# Mong đợi (sau BT1, kiem tra o cua vao): 400 {"error":"studentId va answerText la bat buoc."}, khong vao hang doi
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001"
+}
+
+### 7. JSON hong
+# Mong đợi: 400 Bad Request, KHONG vao hang doi (Minimal API tu choi khi doc body)
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 8. Thieu Content-Type
+# Mong đợi: 415 Unsupported Media Type
+POST {{api}}/api/submissions
+
+{"assignmentId":1,"studentId":"SV001","answerText":"Khong co Content-Type"}
+
+### 10. BT1: priority 3 (khan)
+# Mong đợi: 202 Accepted; cua so worker in "Nhan #... (priority=3)" va "Da cham ... priority=3"
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV003",
+  "answerText": "Bai nop uu tien khan, can cham truoc.",
+  "priority": 3
+}
+
+### 11. BT1: priority 9 (ngoai 1..3)
+# Mong đợi: 400 {"error":"priority chi nhan 1 (thuong), 2 (cao), 3 (khan)."}, khong vao hang doi
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV003",
+  "answerText": "Bai nop voi priority khong hop le.",
+  "priority": 9
+}
+
+### 12. BT1: khong gui priority (may khach cu)
+# Mong đợi: 202, worker in priority=1 (gia tri mac dinh o cuoi record)
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "SV004",
+  "answerText": "May khach cu khong biet truong priority."
+}
+
+### 9. Ghi chu ca tat RabbitMQ (docker stop edusubmit-rabbitmq) roi gui lai ca 2
+# Mong đợi: 500 Internal Server Error, BrokerUnreachableException (API phu thuoc broker)
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "Gui khi RabbitMQ dang tat."
+}
