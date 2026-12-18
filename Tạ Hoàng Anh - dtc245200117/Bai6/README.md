@@ -32,8 +32,6 @@ Cổng 5672 dành cho ứng dụng kết nối AMQP, cổng 15672 dành cho tran
 
 Mở [RabbitMQ Management](http://localhost:15672/) để xem Overview, Connections, Channels và Queues. Trong Queues, **Ready** là số thông điệp đang chờ giao, còn **Unacked** là số thông điệp đã giao nhưng worker chưa xác nhận.
 
-![Log khởi động RabbitMQ trong terminal](docs/taskqueuedemo-buoc1-rabbitmq.png)
-
 ![Lệnh kiểm tra container, cổng và log RabbitMQ](docs/taskqueuedemo-buoc1-kiem-tra.png)
 
 ## TaskQueueDemo – Bước 2. Tạo solution ba project
@@ -77,11 +75,11 @@ dotnet run --project src/MessageSender -- 5
 docker exec edusubmit-rabbitmq rabbitmqctl list_queues name messages_ready messages_unacknowledged messages durable
 ```
 
-Khi chạy thử từ bản sao đã kiểm tra, mỗi thông điệp có 107 byte. RabbitMQ báo Ready = 5, Unacked = 0 và Total = 5. Solution trong thư mục bài làm build thành công với 0 cảnh báo và 0 lỗi.
+Để chụp lại CMD, chạy MessageSender với broker thử riêng trên 127.0.0.2. Mỗi thông điệp trong lần chạy này có 107 byte. RabbitMQ báo Ready = 5, Unacked = 0 và Total = 5. Solution trong thư mục bài làm build thành công với 0 cảnh báo và 0 lỗi.
 
 ![CMD chạy MessageSender, kiểm tra hàng đợi và hiển thị kết quả](docs/taskqueuedemo-buoc4-gui-va-kiem-tra.png)
 
-![Tab Queues của RabbitMQ hiển thị demo.task.queue với Ready 5, Unacked 0 và Total 5](docs/taskqueuedemo-buoc4-rabbitmq-queues.jpg)
+![Tab Queues của RabbitMQ hiển thị demo.task.queue với Ready 5, Unacked 0 và Total 5](docs/taskqueuedemo-buoc4-rabbitmq-queues.png)
 
 ## TaskQueueDemo – Bước 5. Dựng Worker Service
 
@@ -92,3 +90,11 @@ Khi chạy thử từ bản sao đã kiểm tra, mỗi thông điệp có 107 by
 Chạy `dotnet run --project src/TaskProcessor` từ thư mục `TaskQueueDemo` khi RabbitMQ đang chạy. CMD trên bản sao kiểm tra hiển thị `Application started` và `Connected to RabbitMQ (IsOpen: True)`. Solution trong thư mục bài làm build thành công với 0 cảnh báo và 0 lỗi.
 
 ![Lệnh build và chạy TaskProcessor kèm kết quả kết nối RabbitMQ trong CMD](docs/taskqueuedemo-buoc5-worker.png)
+
+## TaskQueueDemo – Bước 6. Consumer nhận thông điệp
+
+Trong bản sao kiểm tra, `QueueWorker` đăng ký `ReceivedAsync` và đọc JSON từ `ea.Body.Span`. Worker nhận đủ năm việc và để RabbitMQ chờ xác nhận vì consumer dùng `autoAck: false`. Khi worker chạy, Ready = 0, Unacked = 5 và Consumers = 1. Khi dừng worker, năm việc quay về Ready.
+
+![Lệnh chạy TaskProcessor và log nhận đủ năm việc](docs/taskqueuedemo-buoc6-nhan-viec.png)
+
+![Lệnh kiểm tra RabbitMQ và kết quả có năm việc Unacked](docs/taskqueuedemo-buoc6-unacked.png)
