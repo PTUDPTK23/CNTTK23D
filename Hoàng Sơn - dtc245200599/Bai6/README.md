@@ -101,3 +101,9 @@ Minh chứng: [Tạo solution và build thành công](Screenshots/EduSubmit/Chua
 API nhận yêu cầu nộp bài, cấp `submissionId`, lưu trạng thái ban đầu `Processing` trong bộ nhớ và cung cấp GET để tra trạng thái hoặc trả `404` nếu không tìm thấy mã.
 
 Minh chứng: [API nhận bài và tra trạng thái](Screenshots/EduSubmit/Buoc2/api.png)
+
+### Bước 3 – Gửi việc qua RabbitMQ và trả 202
+
+API khai báo hàng đợi `edusubmit.grading.jobs`, gửi thông điệp bền vững qua RabbitMQ và trả `202 Accepted` cùng `Location` và `statusUrl`. Kiểm tra thực tế: bài hợp lệ được tiếp nhận, mã không tồn tại trả `404`, JSON sai trả `400`.
+
+Minh chứng: [Publisher RabbitMQ](Screenshots/EduSubmit/Buoc3/publisher.png) · [Kết quả HTTP và hàng đợi](Screenshots/EduSubmit/Buoc3/trang-52.png)
