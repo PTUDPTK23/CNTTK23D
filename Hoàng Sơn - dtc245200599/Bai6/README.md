@@ -87,3 +87,11 @@ dotnet run --project src/TaskProcessor -- --Worker:Name=W2 --Worker:DelaySeconds
 dotnet run --project src/MessageSender -- 1 tam-thoi
 dotnet run --project src/MessageSender -- hong
 ```
+
+## EduSubmit
+
+### Bước 1 – Tạo solution và hợp đồng
+
+Tạo solution gồm `EduSubmit.Contracts`, `Submission.Api` và `Grading.Worker`. Khai báo tên hàng đợi `edusubmit.grading.jobs` cùng các record dùng chung trong [Messages.cs](AsyncQueueSubmissionSystem/src/EduSubmit.Contracts/Messages.cs).
+
+Minh chứng: [Tạo solution và build thành công](Screenshots/EduSubmit/ChuanBi/build.png) · [Hợp đồng thông điệp](Screenshots/EduSubmit/Buoc1/contracts.png)
