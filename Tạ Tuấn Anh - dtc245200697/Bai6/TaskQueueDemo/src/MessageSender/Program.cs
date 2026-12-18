@@ -28,7 +28,9 @@ for (var i = 1; i <= count; i++)
         Priority: 1,
         CreatedAt: DateTimeOffset.UtcNow);
 
-    var body = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(message));
+    var body = string.Equals(taskName, "hong", StringComparison.OrdinalIgnoreCase)
+        ? Encoding.UTF8.GetBytes("{ day-khong-phai-json")
+        : Encoding.UTF8.GetBytes(JsonSerializer.Serialize(message));
     var properties = new BasicProperties
     {
         ContentType = "application/json",
