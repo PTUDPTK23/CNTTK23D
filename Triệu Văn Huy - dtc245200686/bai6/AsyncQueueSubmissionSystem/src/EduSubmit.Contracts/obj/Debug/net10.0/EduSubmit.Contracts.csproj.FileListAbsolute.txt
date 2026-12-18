@@ -1,0 +1,12 @@
+D:\ptudpt\CNTTK23D\Triệu Văn Huy - dtc245200686\bai6\AsyncQueueSubmissionSystem\src\EduSubmit.Contracts\bin\Debug\net10.0\EduSubmit.Contracts.deps.json
+D:\ptudpt\CNTTK23D\Triệu Văn Huy - dtc245200686\bai6\AsyncQueueSubmissionSystem\src\EduSubmit.Contracts\bin\Debug\net10.0\EduSubmit.Contracts.dll
+D:\ptudpt\CNTTK23D\Triệu Văn Huy - dtc245200686\bai6\AsyncQueueSubmissionSystem\src\EduSubmit.Contracts\bin\Debug\net10.0\EduSubmit.Contracts.pdb
+D:\ptudpt\CNTTK23D\Triệu Văn Huy - dtc245200686\bai6\AsyncQueueSubmissionSystem\src\EduSubmit.Contracts\obj\Debug\net10.0\EduSubmit.Contracts.GeneratedMSBuildEditorConfig.editorconfig
+D:\ptudpt\CNTTK23D\Triệu Văn Huy - dtc245200686\bai6\AsyncQueueSubmissionSystem\src\EduSubmit.Contracts\obj\Debug\net10.0\EduSubmit.Contracts.AssemblyInfoInputs.cache
+D:\ptudpt\CNTTK23D\Triệu Văn Huy - dtc245200686\bai6\AsyncQueueSubmissionSystem\src\EduSubmit.Contracts\obj\Debug\net10.0\EduSubmit.Contracts.AssemblyInfo.cs
+D:\ptudpt\CNTTK23D\Triệu Văn Huy - dtc245200686\bai6\AsyncQueueSubmissionSystem\src\EduSubmit.Contracts\obj\Debug\net10.0\EduSubmit.Contracts.csproj.CoreCompileInputs.cache
+D:\ptudpt\CNTTK23D\Triệu Văn Huy - dtc245200686\bai6\AsyncQueueSubmissionSystem\src\EduSubmit.Contracts\obj\Debug\net10.0\EduSubmit.Contracts.sourcelink.json
+D:\ptudpt\CNTTK23D\Triệu Văn Huy - dtc245200686\bai6\AsyncQueueSubmissionSystem\src\EduSubmit.Contracts\obj\Debug\net10.0\EduSubmit.Contracts.dll
+D:\ptudpt\CNTTK23D\Triệu Văn Huy - dtc245200686\bai6\AsyncQueueSubmissionSystem\src\EduSubmit.Contracts\obj\Debug\net10.0\refint\EduSubmit.Contracts.dll
+D:\ptudpt\CNTTK23D\Triệu Văn Huy - dtc245200686\bai6\AsyncQueueSubmissionSystem\src\EduSubmit.Contracts\obj\Debug\net10.0\EduSubmit.Contracts.pdb
+D:\ptudpt\CNTTK23D\Triệu Văn Huy - dtc245200686\bai6\AsyncQueueSubmissionSystem\src\EduSubmit.Contracts\obj\Debug\net10.0\ref\EduSubmit.Contracts.dll
