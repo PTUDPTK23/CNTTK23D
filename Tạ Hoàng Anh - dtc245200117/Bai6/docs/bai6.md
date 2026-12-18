@@ -177,3 +177,13 @@ Hàng đợi dùng chung là `edusubmit.grading.jobs`. Bốn record mô tả d�
 Ở mốc bước 2, GET `/` trả 200, mã lạ trả 404 và dữ liệu thiếu trả 400. POST hợp lệ trả 503 cho đến khi publisher RabbitMQ được đăng ký ở bước 3.
 
 ![Lệnh thử các route API trước khi đăng ký publisher](edusubmit-buoc2-api.png)
+
+## EduSubmit – Bước 3. Gửi việc qua RabbitMQ
+
+DI đăng ký `RabbitMqPublisher`. Mỗi lần gửi mở connection và channel, khai báo hàng đợi durable rồi gửi JSON UTF-8 dạng persistent. API chờ broker xác nhận đã nhận việc trước khi trả HTTP 202. API trả 503 khi broker không nhận được việc.
+
+Trên broker thử ở `127.0.0.2`, bốn lượt POST đều trả 202 với các mã 1001–1004. GET mã 1001 trả 200 `Processing`, mã 9999 trả 404 và JSON hỏng trả 400. Khi worker chưa chạy, hàng đợi có Ready = 4 và Unacked = 0.
+
+![Lệnh chạy Submission.Api ở cổng 5000](edusubmit-buoc3-api-start.png)
+
+![Lệnh gửi bài, tra trạng thái và kiểm tra hàng đợi RabbitMQ](edusubmit-buoc3-api-202.png)

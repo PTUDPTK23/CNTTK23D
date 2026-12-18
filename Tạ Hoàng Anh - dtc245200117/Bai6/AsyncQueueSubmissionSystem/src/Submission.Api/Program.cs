@@ -5,6 +5,7 @@ using Submission.Api;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSingleton<SubmissionStore>();
+builder.Services.AddSingleton<IGradingJobPublisher, RabbitMqPublisher>();
 
 var app = builder.Build();
 
