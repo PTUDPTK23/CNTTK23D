@@ -1,0 +1,28 @@
+@baseUrl = http://localhost:5000
+
+GET {{baseUrl}}/
+
+### Submit normal priority job
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV001",
+  "answerText": "This is a sample answer long enough to be processed by the grading worker.",
+  "priority": 1
+}
+
+### Submit high priority job
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV002",
+  "answerText": "Urgent answer for grading.",
+  "priority": 3
+}
+###
+
+GET {{baseUrl}}/api/submissions/4891b4a6-eace-4f6a-ac72-3ea747849d0a
