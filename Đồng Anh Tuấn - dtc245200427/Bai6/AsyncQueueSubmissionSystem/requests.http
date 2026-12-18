@@ -1,0 +1,19 @@
+@base = http://localhost:5000/api/submissions
+
+### Gửi 4 lần trước khi chạy worker
+POST {{base}}
+Content-Type: application/json
+
+{"assignmentId":6,"studentId":"SV001","answerText":"RabbitMQ luu bai nop va giao cho worker cham sau."}
+
+### Kiểm tra trạng thái
+GET {{base}}/1001
+
+### Mã chưa tồn tại
+GET {{base}}/9999
+
+### JSON hỏng
+POST {{base}}
+Content-Type: application/json
+
+{ abc
