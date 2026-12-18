@@ -113,3 +113,9 @@ Minh chứng: [Publisher RabbitMQ](Screenshots/EduSubmit/Buoc3/publisher.png) ·
 `Grading.Worker` tiêu thụ thông điệp từ hàng đợi, giả lập chấm trong 2 giây, in điểm rồi ACK thông điệp. JSON không hợp lệ bị NACK và không đưa lại vào hàng đợi.
 
 Minh chứng: [Grading.Worker chấm bài](Screenshots/EduSubmit/Buoc4/grading-worker.png)
+
+### Bước 5 – Kiểm tra luồng nộp và chấm bài
+
+Gửi bốn bài khi worker tắt để thấy hàng đợi có bốn việc chờ; khởi động worker, theo dõi worker ACK từng bài và xác nhận hàng đợi trở về 0.
+
+Minh chứng: [Ảnh kiểm tra 1](Screenshots/EduSubmit/Buoc5/minh-chung-1.png) · [Ảnh kiểm tra 2](Screenshots/EduSubmit/Buoc5/minh-chung-2.png)
