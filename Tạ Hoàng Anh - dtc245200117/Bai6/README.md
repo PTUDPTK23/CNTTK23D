@@ -98,3 +98,32 @@ Trong bản sao kiểm tra, `QueueWorker` đăng ký `ReceivedAsync` và đọc 
 ![Lệnh chạy TaskProcessor và log nhận đủ năm việc](docs/taskqueuedemo-buoc6-nhan-viec.png)
 
 ![Lệnh kiểm tra RabbitMQ và kết quả có năm việc Unacked](docs/taskqueuedemo-buoc6-unacked.png)
+
+## TaskQueueDemo – Bước 7. Ack, nack và prefetch
+
+Worker gọi `BasicQosAsync` sau khi khai báo hàng đợi và trước khi đăng ký consumer. Mặc định `Worker:PrefetchCount = 1`, nên mỗi worker giữ tối đa một việc chưa xác nhận. Mỗi lệnh ack hoặc nack dùng `ea.DeliveryTag` và `multiple: false`.
+
+| Tình huống | Cách xử lý | Kết quả chạy thử |
+| --- | --- | --- |
+| Việc thường | Xử lý xong rồi `BasicAckAsync` | W1 xử lý 2 việc, W2 xử lý 3 việc |
+| Việc `tam-thoi` | Lần đầu nack với `requeue: true` | Việc được giao lại và được ack |
+| JSON hỏng, null hoặc thiếu mã/tên việc | Nack với `requeue: false` | Thông điệp gửi bằng chế độ `hong` bị loại |
+
+Để tái hiện, mở hai CMD chạy worker từ `TaskQueueDemo`. Chạy các lệnh gửi trong CMD thứ ba khi cả hai worker đã kết nối.
+
+```cmd
+dotnet run --project src/TaskProcessor
+dotnet run --project src/TaskProcessor -- --Worker:Name=W2
+dotnet run --project src/MessageSender -- 5
+dotnet run --project src/MessageSender -- 1 tam-thoi
+dotnet run --project src/MessageSender -- hong
+docker exec edusubmit-rabbitmq rabbitmqctl list_queues name messages_ready messages_unacknowledged consumers
+```
+
+Ảnh được chụp khi thử trên bản sao với broker riêng ở `127.0.0.2`. Kết thúc lượt thử, Ready = 0, Unacked = 0 và Consumers = 2.
+
+![CMD gửi ba loại thông điệp và kiểm tra hàng đợi](docs/taskqueuedemo-buoc7-sender.png)
+
+![Log W1 nhận lại việc lỗi tạm và ack](docs/taskqueuedemo-buoc7-w1.png)
+
+![Log W2 loại JSON hỏng](docs/taskqueuedemo-buoc7-w2.png)

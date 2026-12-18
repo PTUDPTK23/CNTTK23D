@@ -3,12 +3,14 @@ using System.Text.Json;
 using Messaging.Contracts;
 using RabbitMQ.Client;
 
+var isBrokenMode = args.Length > 0 && string.Equals(args[0], "hong", StringComparison.OrdinalIgnoreCase);
+
 var count = 5;
-if (args.Length > 0)
+if (!isBrokenMode && args.Length > 0)
 {
     if (!int.TryParse(args[0], out count) || count <= 0)
     {
-        Console.Error.WriteLine("args[0] must be a positive integer.");
+        Console.Error.WriteLine("args[0] must be a positive integer or 'hong'.");
         return 1;
     }
 }
@@ -37,6 +39,27 @@ await channel.QueueDeclareAsync(
     exclusive: false,
     autoDelete: false,
     arguments: null);
+
+if (isBrokenMode)
+{
+    const string brokenPayload = "{ day-khong-phai-json";
+    var body = Encoding.UTF8.GetBytes(brokenPayload);
+    var properties = new BasicProperties
+    {
+        ContentType = "text/plain",
+        Persistent = true
+    };
+
+    await channel.BasicPublishAsync(
+        exchange: string.Empty,
+        routingKey: QueueNames.TaskQueue,
+        mandatory: false,
+        basicProperties: properties,
+        body: body);
+
+    Console.WriteLine($"Sent broken payload | {body.Length} bytes");
+    return 0;
+}
 
 for (var i = 1; i <= count; i++)
 {
