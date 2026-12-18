@@ -187,3 +187,9 @@ Trên broker thử ở `127.0.0.2`, bốn lượt POST đều trả 202 với c�
 ![Lệnh chạy Submission.Api ở cổng 5000](docs/edusubmit-buoc3-api-start.png)
 
 ![Lệnh gửi bài, tra trạng thái và kiểm tra hàng đợi RabbitMQ](docs/edusubmit-buoc3-api-202.png)
+
+## EduSubmit – Bước 4. Worker chấm bài
+
+`Grading.Worker` là console consumer, dùng `RabbitMQ__HostName` để chọn broker và đăng ký `autoAck: false`. Worker tính điểm theo độ dài câu trả lời sau khi trim. Từ 80 ký tự được 10 điểm, từ 40 được 8, từ 12 được 6 và ngắn hơn được 3. Worker chờ 2 giây mô phỏng chấm bài rồi mới ack. Thông điệp lỗi bị từ chối bằng nack với `requeue: false`.
+
+![Lệnh kiểm tra ngưỡng điểm, thời gian chấm và build Grading.Worker](docs/edusubmit-buoc4-worker-build.png)
