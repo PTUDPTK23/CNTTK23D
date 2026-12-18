@@ -220,6 +220,29 @@ dotnet run --project src/Grading.Worker
 
 Sau khi bật API và gửi một bài, GET theo `statusUrl` ban đầu trả `Processing`. Worker hoàn tất thì cùng URL trả `Graded` và điểm.
 
+#### Luồng xử lý EduSubmit (5 bước)
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant A as Submission.Api
+    participant R as RabbitMQ
+    participant W as Grading.Worker
+
+    C->>A: 1. POST /api/submissions
+    A->>A: 2. Kiểm tra dữ liệu & cấp ID
+    A->>R: 3. Publish job persistent & chờ confirm
+    R-->>A: Broker confirm
+    A-->>C: 202 Accepted + statusUrl (Processing)
+    R->>W: Giao job (autoAck: false)
+    W->>W: 4. Chấm bài
+    W->>A: PUT /api/submissions/{id}/result
+    W->>R: BasicAckAsync
+    C->>A: 5. Poll GET /api/submissions/{id} (lặp đến khi Graded)
+```
+
+Mã `202 Accepted` có nghĩa là bài nộp đã được tiếp nhận và đưa vào hàng đợi để xử lý bất đồng bộ, **chưa chấm xong** (trạng thái ban đầu là `Processing`).
+
 ### Kiểm tra vòng đời và chia tải
 
 - Tắt worker, gửi ba bài: cả ba POST vẫn trả 202 và RabbitMQ có Ready = 3, Unacked = 0. Bật lại worker thì cả ba được chấm.
@@ -230,10 +253,24 @@ Sau khi bật API và gửi một bài, GET theo `statusUrl` ban đầu trả `P
 
 - **BT1 (bắt buộc):** Trường `Priority` mặc định là `1` và chỉ nhận giá trị `1..3` (ngoài khoảng trả `400 Bad Request`). Thông điệp mang theo và ghi log `priority`, nhưng không cấu hình RabbitMQ priority queue.
 - **BT2 (tùy chọn – đã kiểm chứng):** Chạy ba worker với `prefetchCount = 1` và gửi 10 bài; các consumer chia nhau xử lý đủ 10 mã duy nhất, cuối lượt `Ready = 0`, `Unacked = 0`.
+
+  Bảng phân phối quan sát từ lần chạy cục bộ (tỉ lệ chia giữa các worker có thể thay đổi tùy tốc độ xử lý):
+
+  | Worker | Các mã bài đã xử lý | Số lượng | Trạng thái cuối hàng đợi |
+  | --- | --- | --- | --- |
+  | `W1` | `1001, 1004, 1007, 1010` | `4` | `Ready = 0`, `Unacked = 0` |
+  | `W2` | `1002, 1005, 1008` | `3` | `Ready = 0`, `Unacked = 0` |
+  | `W3` | `1003, 1006, 1009` | `3` | `Ready = 0`, `Unacked = 0` |
+
 - **BT3 (tùy chọn – đã kiểm chứng):** Dừng worker trước khi ack khiến RabbitMQ trả thông điệp từ `Unacked` về `Ready` và giao lại cho worker khác; kết quả `Graded` được cập nhật theo đúng mã bài cũ.
-- **BT4 (tùy chọn – phân tích theo slide, chưa chạy thử):** Nhiều consumer đọc cùng một hàng đợi sẽ chia nhau thông điệp (competing consumers), còn `fanout` exchange kết hợp các hàng đợi riêng sẽ phát bản sao (broadcast) tới từng hàng đợi.
+- **BT4 (tùy chọn – phân tích theo slide, chưa chạy thử):** Hai worker đọc cùng một hàng đợi là **competing consumers** và sẽ chia nhau thông điệp (mỗi thông điệp chỉ giao cho một worker). Để **broadcast** mỗi thông điệp tới tất cả consumer, cần dùng **fanout exchange** kết hợp **một hàng đợi riêng cho mỗi consumer**.
 - **So sánh Callback `PUT` và Fanout event:** Callback `PUT /api/submissions/{id}/result` cập nhật trực tiếp trạng thái vào `Submission.Api` để client poll; fanout event phù hợp khi nhiều dịch vụ cần nhận thông báo kết quả độc lập hoặc đẩy real-time.
 - **So sánh REST, gRPC và Queue:** REST và gRPC phù hợp giao tiếp đồng bộ, phản hồi tức thì; hàng đợi (RabbitMQ) tách rời bên gửi và bên xử lý, chịu tải đột biến, đảm bảo độ tin cậy qua `durable` và `ack`, đồng thời dễ mở rộng số lượng worker.
+
+### Độ tin cậy, at-least-once và sự cố worker (trang 66–69)
+
+- **At-least-once và tính idempotent:** Thông điệp chưa được `ack` có thể được RabbitMQ giao lại sau khi worker gặp sự cố. Vì vậy, hiệu ứng xử lý (như `PUT /api/submissions/{id}/result` cập nhật theo mã bài) cần có tính **idempotent** để việc giao lại không tạo bản ghi trùng hay sai lệch dữ liệu, và không cam kết *exactly-once*.
+- **Khi worker gặp sự cố (so với Bài 5):** Khác với mô hình đồng bộ ở Bài 5 (trả `503` / không tiếp nhận bài khi dịch vụ xử lý ngừng hoạt động), ở Bài 6 `Submission.Api` vẫn có thể trả `202 Accepted` nếu RabbitMQ đã xác nhận nhận việc `durable`/`persistent`; việc nằm chờ trong hàng đợi và worker sẽ xử lý tiếp sau khi khởi động lại.
 
 ### Phá thử EduSubmit
 
