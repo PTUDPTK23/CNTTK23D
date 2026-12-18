@@ -45,6 +45,12 @@ RabbitMQ Management: http://localhost:15672 (guest / guest). Queue chấm bài: 
 
 Các ảnh dưới đây là ảnh chụp quá trình làm demo RabbitMQ Worker trong thư mục bài; chúng giúp xem lại các bước và kết quả demo queue `demo.task.queue`. Chúng không thay thế ảnh PT1–PT4 của API chấm bài phía trên.
 
+Ảnh code hai bước đầu của API submission đã chụp trong project:
+
+![Bước 1 bài mới](anh/b1.png)
+
+![Bước 2 bài mới](anh/b2.png)
+
 | Bước | Ảnh |
 |---|---|
 | 1 | ![Bước 1](anh/step-b1.png) |
