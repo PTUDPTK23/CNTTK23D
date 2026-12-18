@@ -80,3 +80,13 @@ docker exec edusubmit-rabbitmq rabbitmqctl list_queues name messages_ready messa
 Khi chạy thử từ bản sao đã kiểm tra, mỗi thông điệp có 107 byte. RabbitMQ báo Ready = 5, Unacked = 0 và Total = 5. Solution trong thư mục bài làm build thành công với 0 cảnh báo và 0 lỗi.
 
 ![CMD chạy MessageSender, kiểm tra hàng đợi và hiển thị kết quả](docs/taskqueuedemo-buoc4-gui-va-kiem-tra.png)
+
+## TaskQueueDemo – Bước 5. Dựng Worker Service
+
+`TaskProcessor` dùng Generic Host để quản lý vòng đời của `QueueWorker`. Host đăng ký một `IConnection` dùng chung, lấy địa chỉ từ `RabbitMQ:HostName` với mặc định `localhost` và đặt khoảng thử phục hồi kết nối sau sự cố là 10 giây.
+
+`QueueWorker` kế thừa `BackgroundService`, ghi log khi kết nối RabbitMQ và chờ tín hiệu dừng. Ở bước này worker chưa đăng ký nhận thông điệp, nên 5 việc từ bước 4 vẫn ở trạng thái Ready.
+
+Chạy `dotnet run --project src/TaskProcessor` từ thư mục `TaskQueueDemo` khi RabbitMQ đang chạy. CMD trên bản sao kiểm tra hiển thị `Application started` và `Connected to RabbitMQ (IsOpen: True)`. Solution trong thư mục bài làm build thành công với 0 cảnh báo và 0 lỗi.
+
+![Lệnh build và chạy TaskProcessor kèm kết quả kết nối RabbitMQ trong CMD](docs/taskqueuedemo-buoc5-worker.png)
