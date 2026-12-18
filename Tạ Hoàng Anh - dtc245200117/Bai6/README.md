@@ -35,3 +35,23 @@ Mở [RabbitMQ Management](http://localhost:15672/) để xem Overview, Connecti
 ![Log khởi động RabbitMQ trong terminal](docs/taskqueuedemo-buoc1-rabbitmq.png)
 
 ![Lệnh kiểm tra container, cổng và log RabbitMQ](docs/taskqueuedemo-buoc1-kiem-tra.png)
+
+## TaskQueueDemo – Bước 2. Tạo solution ba project
+
+| Project | Mẫu .NET | Vai trò |
+| --- | --- | --- |
+| `Messaging.Contracts` | `classlib` | Chứa hợp đồng thông điệp dùng chung |
+| `MessageSender` | `console` | Gửi thông điệp vào RabbitMQ |
+| `TaskProcessor` | `worker` | Nhận và xử lý thông điệp dưới dạng dịch vụ nền |
+
+`MessageSender` và `TaskProcessor` cùng tham chiếu `Messaging.Contracts` và dùng gói `RabbitMQ.Client` phiên bản `7.2.2`.
+
+Trong thư mục `Bai6/TaskQueueDemo`, chạy `dotnet sln list` để kiểm tra danh sách project và `dotnet build TaskQueueDemo.slnx` để build. Kết quả trên .NET 10 là 0 cảnh báo và 0 lỗi.
+
+Hai ảnh tạo solution và thêm gói được chụp khi chạy lại trong thư mục tạm. Ảnh build được chụp trong thư mục bài làm.
+
+![Lệnh tạo solution và ba project kèm kết quả](docs/taskqueuedemo-buoc2-tao-solution-va-project.png)
+
+![Lệnh thêm tham chiếu và cài RabbitMQ.Client kèm kết quả](docs/taskqueuedemo-buoc2-tham-chieu-va-nuget.png)
+
+![Lệnh liệt kê project và build TaskQueueDemo kèm kết quả trong CMD](docs/taskqueuedemo-buoc2-build.png)
