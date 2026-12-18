@@ -1,0 +1,46 @@
+@baseUrl = http://localhost:5000
+
+### Trang 52: chạy yêu cầu này 4 lần khi hàng đợi rỗng và chưa có worker.
+# BT1: ưu tiên 3 (khẩn); mỗi lần hợp lệ trả 202 Accepted.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "RabbitMQ dua cong viec cham bai vao hang doi.",
+  "priority": 3
+}
+
+### BT1: priority 9 phai tra 400 va khong vao queue.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "Priority ngoai khoang cho phep.",
+  "priority": 9
+}
+
+### BT1: thieu answerText phai tra 400 va khong vao queue.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV003",
+  "priority": 1
+}
+
+### Tra bài đầu tiên sau khi vừa khởi động API: 200 Processing.
+GET {{baseUrl}}/api/submissions/1001
+
+### Tra mã không tồn tại: 404.
+GET {{baseUrl}}/api/submissions/9999
+
+### JSON hỏng: 400, không thêm việc vào RabbitMQ.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
