@@ -1,0 +1,36 @@
+@baseUrl = http://localhost:5000
+
+### Health / home
+GET {{baseUrl}}/
+
+### Nộp bài - kỳ vọng 202 Accepted ngay khi publish thành công
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV001",
+  "answerText": "Bai lam mau ve RabbitMQ va xu ly bat dong bo trong EduSubmit."
+}
+
+### Thay 1001 bằng submissionId trong Location
+GET {{baseUrl}}/api/submissions/1001
+
+### Bài không hợp lệ - kỳ vọng 400, không publish
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV001",
+  "answerText": ""
+}
+
+### Không tồn tại - kỳ vọng 404
+GET {{baseUrl}}/api/submissions/999999
+
+### JSON sai cú pháp - kỳ vọng 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc

@@ -1,0 +1,24 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaskQueueDemo.Contracts", "src\TaskQueueDemo.Contracts\TaskQueueDemo.Contracts.csproj", "{37BB16CE-96D1-4857-8A2A-6E617C670C9A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaskQueueDemo.Sender", "src\TaskQueueDemo.Sender\TaskQueueDemo.Sender.csproj", "{D206C5B5-B64B-421F-BF47-19DAAA2CC551}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaskQueueDemo.Worker", "src\TaskQueueDemo.Worker\TaskQueueDemo.Worker.csproj", "{BA3F21BD-3A66-4C36-968C-20E05159942F}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{37BB16CE-96D1-4857-8A2A-6E617C670C9A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{37BB16CE-96D1-4857-8A2A-6E617C670C9A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D206C5B5-B64B-421F-BF47-19DAAA2CC551}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D206C5B5-B64B-421F-BF47-19DAAA2CC551}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BA3F21BD-3A66-4C36-968C-20E05159942F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BA3F21BD-3A66-4C36-968C-20E05159942F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+	EndGlobalSection
+EndGlobal
