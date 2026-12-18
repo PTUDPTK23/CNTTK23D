@@ -43,7 +43,7 @@ $env:WORKER_NAME="W2"; $env:GRADING_DELAY_SECONDS="2"; dotnet run --project src/
 $env:WORKER_NAME="W3"; $env:GRADING_DELAY_SECONDS="2"; dotnet run --project src/Grading.Worker
 ```
 
-Mở `http://localhost:5000/demo.html` để thử API trên trình duyệt hoặc mở `requests.http` trong VS Code với REST Client. Gửi request nộp hợp lệ; chỉ nhận `202` khi broker xác nhận publish. Chép `submissionId` từ phản hồi để gửi GET trạng thái. Có thể nộp 10 bài và thu bảng worker thực nhận bằng:
+Mở `requests.http` trong VS Code với REST Client để gửi request tới API. Gửi request nộp hợp lệ; chỉ nhận `202` khi broker xác nhận publish. Chép `submissionId` từ phản hồi để gửi GET trạng thái. Có thể nộp 10 bài và thu bảng worker thực nhận bằng:
 
 ```powershell
 ./scripts/Submit-Batch.ps1
