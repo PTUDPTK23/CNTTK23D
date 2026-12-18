@@ -150,3 +150,17 @@ $statusUrl = "http://localhost:5000$($accepted.statusUrl)"
     if ($_ -lt 3) { Start-Sleep -Seconds 2 }
 }
 ```
+
+## Bài tập cuối chương (trang 61–62)
+
+### BT1 – Priority và kiểm tra đầu vào (bắt buộc)
+
+Thêm `Priority = 1` ở cuối `SubmitAssignmentRequest` và `GradingJobMessage` để tương thích với request cũ. API chỉ nhận mức 1–3, yêu cầu `studentId` và `answerText`; dữ liệu thiếu hoặc priority ngoài khoảng bị trả `400` trước khi tạo bài hay gửi vào RabbitMQ. `Grading.Worker` in priority khi nhận việc. Priority trong ví dụ chỉ được ghi log, chưa làm thay đổi thứ tự của RabbitMQ; muốn hàng đợi ưu tiên thật phải khai báo `x-max-priority`.
+
+Các ca POST cho priority 3, priority 9 và thiếu `answerText` nằm trong [requests.http](AsyncQueueSubmissionSystem/requests.http).
+
+### BT4 – Hai worker cùng nghe một hàng đợi
+
+`Notification.Worker` nghe chính `edusubmit.grading.jobs`, ghi nhật ký submission rồi ACK. RabbitMQ phân phối mỗi thông điệp cho một consumer trong nhóm; vì vậy worker thông báo có thể nhận việc của worker chấm, khiến một số submission không được chấm. Đây là chia việc, không phải phát bản sao.
+
+Muốn cả hai dịch vụ cùng nhận sự kiện, dùng fanout exchange và tạo một queue riêng cho mỗi dịch vụ, chẳng hạn queue chấm bài và queue thông báo. Worker chấm publish sự kiện `SubmissionGraded` vào exchange; mỗi queue nhận một bản sao. Cách fanout này là hướng đề xuất của Bài 7, chưa được triển khai trong bài tập này.

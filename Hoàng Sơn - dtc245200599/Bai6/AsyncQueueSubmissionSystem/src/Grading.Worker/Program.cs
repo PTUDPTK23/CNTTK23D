@@ -12,8 +12,9 @@ Console.CancelKeyPress += (_, args) =>
 };
 
 var hostName = Environment.GetEnvironmentVariable("RabbitMq__HostName") ?? "localhost";
+var workerName = Environment.GetEnvironmentVariable("Worker__Name") ?? "W1";
 var factory = new ConnectionFactory { HostName = hostName };
-await using var connection = await factory.CreateConnectionAsync("Grading.Worker", ct);
+await using var connection = await factory.CreateConnectionAsync(workerName, ct);
 await using var channel = await connection.CreateChannelAsync(cancellationToken: ct);
 
 await channel.QueueDeclareAsync(
@@ -46,8 +47,9 @@ consumer.ReceivedAsync += async (_, delivery) =>
     }
 
     var score = Grade(job.AnswerText);
+    Console.WriteLine($"[{workerName}] Nhan #{job.SubmissionId} (priority={job.Priority}), cham 2s...");
     await Task.Delay(TimeSpan.FromSeconds(2), ct);
-    Console.WriteLine($"Da cham submission {job.SubmissionId}: score={score}, student={job.StudentId}");
+    Console.WriteLine($"[{workerName}] Da cham submission {job.SubmissionId}: score={score}, student={job.StudentId}");
     await channel.BasicAckAsync(delivery.DeliveryTag, multiple: false, cancellationToken: ct);
 };
 
