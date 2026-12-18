@@ -63,3 +63,20 @@ Hai ảnh tạo solution và thêm gói được chụp khi chạy lại trong t
 Build solution thành công với 0 cảnh báo và 0 lỗi.
 
 ![Lệnh xem hợp đồng và lệnh build TaskQueueDemo kèm kết quả trong CMD](taskqueuedemo-buoc3-hop-dong.png)
+
+## TaskQueueDemo – Bước 4. Gửi việc bằng MessageSender
+
+`MessageSender` mở một kết nối TCP tới RabbitMQ và dùng một channel để khai báo hàng đợi rồi gửi việc. Hàng đợi `demo.task.queue` có `durable: true`, `exclusive: false` và `autoDelete: false`. Khai báo lại với cùng tham số sẽ dùng lại hàng đợi hiện có.
+
+Bên gửi chuyển mỗi `TaskMessage` thành JSON UTF-8, đặt `ContentType` là `application/json`, dùng mã việc làm `MessageId` và đặt `Persistent = true`. Exchange mặc định chuyển thông điệp đến hàng đợi có tên trùng với routing key. Bên gửi thoát sau khi gửi và không chờ worker xử lý.
+
+Từ thư mục `TaskQueueDemo`, chạy các lệnh sau khi RabbitMQ đã sẵn sàng và chưa có worker nhận việc.
+
+```cmd
+dotnet run --project src/MessageSender -- 5
+docker exec edusubmit-rabbitmq rabbitmqctl list_queues name messages_ready messages_unacknowledged messages durable
+```
+
+Khi chạy thử từ bản sao đã kiểm tra, mỗi thông điệp có 107 byte. RabbitMQ báo Ready = 5, Unacked = 0 và Total = 5. Solution trong thư mục bài làm build thành công với 0 cảnh báo và 0 lỗi.
+
+![CMD chạy MessageSender, kiểm tra hàng đợi và hiển thị kết quả](taskqueuedemo-buoc4-gui-va-kiem-tra.png)
