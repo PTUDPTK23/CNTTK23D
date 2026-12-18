@@ -1,0 +1,11 @@
+D:\Bai6\TaskQueueDemo\src\Messaging.Contracts\bin\Debug\net10.0\Messaging.Contracts.deps.json
+D:\Bai6\TaskQueueDemo\src\Messaging.Contracts\bin\Debug\net10.0\Messaging.Contracts.dll
+D:\Bai6\TaskQueueDemo\src\Messaging.Contracts\bin\Debug\net10.0\Messaging.Contracts.pdb
+D:\Bai6\TaskQueueDemo\src\Messaging.Contracts\obj\Debug\net10.0\Messaging.Contracts.GeneratedMSBuildEditorConfig.editorconfig
+D:\Bai6\TaskQueueDemo\src\Messaging.Contracts\obj\Debug\net10.0\Messaging.Contracts.AssemblyInfoInputs.cache
+D:\Bai6\TaskQueueDemo\src\Messaging.Contracts\obj\Debug\net10.0\Messaging.Contracts.AssemblyInfo.cs
+D:\Bai6\TaskQueueDemo\src\Messaging.Contracts\obj\Debug\net10.0\Messaging.Contracts.csproj.CoreCompileInputs.cache
+D:\Bai6\TaskQueueDemo\src\Messaging.Contracts\obj\Debug\net10.0\Messaging.Contracts.dll
+D:\Bai6\TaskQueueDemo\src\Messaging.Contracts\obj\Debug\net10.0\refint\Messaging.Contracts.dll
+D:\Bai6\TaskQueueDemo\src\Messaging.Contracts\obj\Debug\net10.0\Messaging.Contracts.pdb
+D:\Bai6\TaskQueueDemo\src\Messaging.Contracts\obj\Debug\net10.0\ref\Messaging.Contracts.dll
