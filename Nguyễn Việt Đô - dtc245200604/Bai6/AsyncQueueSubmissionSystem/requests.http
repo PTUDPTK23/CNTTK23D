@@ -1,0 +1,83 @@
+@baseUrl = http://localhost:5000
+
+### 1. Trang goc
+# Mong đợi: 200
+GET {{baseUrl}}/
+
+### 2. Nop hop le
+# Mong đợi: 202; Location va statusUrl cung duong dan
+# @name submit
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Bai lam mau ve hang doi va xu ly bat dong bo."
+}
+
+### 3. Lay URL tu response vua nop
+# Mong đợi: 200 Processing (ke ca da cham)
+GET {{baseUrl}}{{submit.response.body.$.statusUrl}}
+
+### 4. Ma khong ton tai
+# Mong đợi: 404
+GET {{baseUrl}}/api/submissions/2147483647
+
+### 5. Thieu answerText
+# Mong đợi: mặc định 400; riêng PT1 bật PhaThu__PT1=true ở API và Grading.Worker thì 202, worker báo lỗi và Unacked=1 trong 40 giây.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001"
+}
+
+### 6. JSON hong
+# Mong đợi: 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 7. BT1 priority 3
+# Mong đợi: 202; worker in priority=3
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV003",
+  "answerText": "Bai nop khan nhung priority chi la metadata, khong doi thu tu queue.",
+  "priority": 3
+}
+
+### 8. BT1 priority 9
+# Mong đợi: 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV009",
+  "answerText": "Bai lam khong hop le ve priority.",
+  "priority": 9
+}
+
+### 9. Chuoi trang
+# Mong đợi: 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": " ",
+  "answerText": " "
+}
+
+### Pha thu broker down (chay thu cong rieng)
+# Dung broker roi chay lai ca 2: mong doi 500, KHONG phai 202.
+# Khong dung broker chung khi nguoi khac dang lam thi nghiem.
+# Khong co callback/PUT result: GET van Processing sau khi worker cham.
+# Notification.Worker cung queue se chia viec, khong nhan ban sao.
