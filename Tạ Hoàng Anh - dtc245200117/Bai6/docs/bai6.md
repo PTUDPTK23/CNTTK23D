@@ -169,3 +169,11 @@ Hàng đợi dùng chung là `edusubmit.grading.jobs`. Bốn record mô tả d�
 ![Lệnh liệt kê project và build solution](edusubmit-buoc1-tham-chieu-build.png)
 
 ![Nội dung hợp đồng và kết quả build thư viện](edusubmit-buoc1-hop-dong.png)
+
+## EduSubmit – Bước 2. API nhận bài và tra trạng thái
+
+`Submission.Api` chạy ở cổng 5000. POST kiểm tra dữ liệu, cấp mã bằng `Interlocked.Increment`, gửi việc qua hợp đồng publisher, lưu `Processing` trong bộ nhớ và trả 202 cùng URL tra trạng thái. GET trạng thái trả 200 cho mã đã có và 404 cho mã lạ.
+
+Ở mốc bước 2, GET `/` trả 200, mã lạ trả 404 và dữ liệu thiếu trả 400. POST hợp lệ trả 503 cho đến khi publisher RabbitMQ được đăng ký ở bước 3.
+
+![Lệnh thử các route API trước khi đăng ký publisher](edusubmit-buoc2-api.png)
