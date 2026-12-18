@@ -1,0 +1,48 @@
+@host = http://localhost:5200
+
+### 1. Thong tin dich vu | 200
+GET {{host}}/
+
+### 2. Truy van gon | 200
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":"{ books { id title } }"}
+
+### 3. Truy van day du | 200
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":"query { books { id title author year genre } }"}
+
+### 4. Truong price | 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":"{ books { id price } }"}
+
+### 5. Truy van rong | 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":""}
+
+### 6. Sai hoa thuong | 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":"{ books { Title } }"}
+
+### 7. Argument chua duoc ho tro | 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":"{ book(id: 3) { title } }"}
+
+### 8. GET GraphQL | 405
+GET {{host}}/graphql
+
+### 9. Thieu Content-Type | 415
+POST {{host}}/graphql
+
+{"query":"{ books { title } }"}
