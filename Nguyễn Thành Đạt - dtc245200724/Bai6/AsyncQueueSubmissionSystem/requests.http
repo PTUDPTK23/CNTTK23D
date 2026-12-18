@@ -1,0 +1,82 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiểm tra API - 200
+# Mong đợi: 200 OK, trả tên dịch vụ và hàng đợi chấm bài.
+GET {{baseUrl}}/
+
+### 2. Nộp bài, mặc định priority=1 - 202 + Location
+# @name submit
+# Mong đợi: 202 Accepted, có Location và statusUrl, trạng thái Processing.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV001",
+  "answerText": "RabbitMQ giữ thông điệp để worker chấm khi sẵn sàng."
+}
+
+### 3. Hỏi trạng thái sau khi chạy ca 2 - 200 Processing
+# Mong đợi: 200 OK, trả đúng submissionId và trạng thái Processing.
+GET {{baseUrl}}{{submit.response.body.$.statusUrl}}
+
+### 4. Mã bài nộp không tồn tại - 404
+# Mong đợi: 404 Not Found.
+GET {{baseUrl}}/api/submissions/999999
+
+### 5. PT1 - Thiếu answerText
+# Mong đợi: API trả 202; Grading.Worker báo thiếu answerText, Unacked = 1 ở lần giao đầu.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV002"
+}
+
+### 6. JSON hỏng - 400
+# Mong đợi: 400 Bad Request; không tạo thông điệp chấm.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 7. BT1, priority=3 - 202, worker in priority=3
+# Mong đợi: 202 Accepted; log nhận và chấm đều có priority=3.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV003",
+  "answerText": "Câu trả lời dùng để kiểm thử giá trị priority.",
+  "priority": 3
+}
+
+### 8. BT1, priority=9 - 400
+# Mong đợi: 400 Bad Request; thông báo priority chỉ nhận từ 1 đến 3.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV004",
+  "answerText": "Câu trả lời hợp lệ nhưng priority nằm ngoài khoảng 1 đến 3.",
+  "priority": 9
+}
+
+### 9. PT2 - Tắt broker bằng docker stop edusubmit-rabbitmq trước ca này
+# Bật lại bằng docker start edusubmit-rabbitmq sau khi thử.
+# Mong đợi: 500 Internal Server Error, phản hồi và log có BrokerUnreachableException.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "SV005",
+  "answerText": "Kiểm tra khi broker không khả dụng."
+}
+
+### 10. So sánh đồng bộ - 200 sau khoảng 2 giây
+# Mong đợi: 200 OK sau khoảng 2 giây, có điểm và elapsedMs.
+POST {{baseUrl}}/api/submissions/sync-demo
