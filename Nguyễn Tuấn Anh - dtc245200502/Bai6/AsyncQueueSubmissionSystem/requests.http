@@ -1,0 +1,89 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiem tra API dang chay -> 200 OK
+GET {{baseUrl}}/
+
+### 2. Nop bai hop le lan 1 -> 202 Accepted (1001)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Day la bai lam chi tiet cho bai tap so 1 voi do dai du 40 ky tu."
+}
+
+### 3. Nop bai hop le lan 2 -> 202 Accepted (1002)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "Day la bai lam chi tiet cho bai tap so 1 voi do dai du 40 ky tu."
+}
+
+### 4. Nop bai hop le lan 3 -> 202 Accepted (1003)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV003",
+  "answerText": "Day la bai lam chi tiet cho bai tap so 1 voi do dai du 40 ky tu."
+}
+
+### 5. Nop bai hop le lan 4 -> 202 Accepted (1004)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV004",
+  "answerText": "Day la bai lam chi tiet cho bai tap so 1 voi do dai du 40 ky tu."
+}
+
+### 6. Hoi trang thai bai 1001 -> 200 Processing
+GET {{baseUrl}}/api/submissions/1001
+
+### 7. Hoi trang thai khong ton tai -> 404 Not Found
+GET {{baseUrl}}/api/submissions/9999
+
+### 8. Gui JSON hong -> 400 Bad Request
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 9. Thieu answerText -> 400 Bad Request (BT1 bat buoc)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV999"
+}
+
+### 10. BT1: Priority = 3 (khan) -> 202 Accepted
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV005",
+  "answerText": "Bai lam uu tien khan cap co do dai tren 40 ky tu de cham.",
+  "priority": 3
+}
+
+### 11. BT1: Priority = 9 (ngoai 1..3) -> 400 Bad Request
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV006",
+  "answerText": "Bai lam co priority khong hop le.",
+  "priority": 9
+}
+
+# 12. Ghi chu ca tat RabbitMQ (docker stop edusubmit-rabbitmq) roi gui POST hop le -> 500 BrokerUnreachableException
