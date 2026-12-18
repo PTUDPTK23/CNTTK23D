@@ -139,16 +139,16 @@ Giữ `edusubmit.grading.jobs` cho các worker chấm. Sau khi chấm, Grading.W
 
 | Ảnh | Nội dung |
 | --- | --- |
-| CD1 | Windows Terminal có POST 202, log API và log Grading.Worker chấm cùng mã bài. |
-| CD2 | RabbitMQ Management ở tab Queues and Streams, thấy cột Ready và Unacked. |
+| ![CD1](anh/CD1.png) | Windows Terminal có POST 202, log API và log Grading.Worker chấm cùng mã bài. |
+| ![CD2](anh/CD2.png) | RabbitMQ Management ở tab Queues and Streams, thấy cột Ready và Unacked. |
 
 ## Phá thử
 
 Chạy từng ca với hàng đợi trống. Trong cửa sổ chứa thao tác, chạy `Get-Location` và `git rev-parse --short HEAD` trước khi chụp. Lưu ảnh tự chụp vào `anh/` với đúng tên. Khi PT1 đã chụp xong, dừng worker rồi bật lại để thông điệp thiếu dữ liệu được NACK khi giao lại.
 
-| Ca | Thao tác | Dự đoán | Kết quả cần đối chiếu khi chụp | Giải thích | Ảnh |
+| Ca | Thao tác | Dự đoán | Kết quả quan sát | Giải thích | Ảnh |
 | --- | --- | --- | --- | --- | --- |
-| PT1 | Bật Grading.Worker và gửi ca thiếu `answerText` trong `requests.http`. | API 202, worker báo lỗi, Unacked = 1. | API trả 202. Worker in lỗi thiếu `answerText`. Ready = 0, Unacked = 1. | API đưa bài chưa đủ dữ liệu vào queue trong ca này. Worker phát hiện lỗi sau khi nhận và giữ delivery đầu để quan sát. | ![PT1](anh/PT1.png) |
+| PT1 | Bật Grading.Worker và gửi ca thiếu `answerText` trong `requests.http`. | API 202, worker báo lỗi, Unacked = 1. | API trả 202 cho bài 1002. Worker in lỗi thiếu `answerText`. Ready = 0, Unacked = 1. | API đưa bài chưa đủ dữ liệu vào queue trong ca này. Worker phát hiện lỗi sau khi nhận và giữ delivery đầu để quan sát. | ![PT1](anh/PT1.png) |
 | PT2 | Chạy `docker stop edusubmit-rabbitmq`, rồi gửi bài hợp lệ khi API vẫn chạy. Sau khi chụp, khởi động lại broker bằng `docker start edusubmit-rabbitmq`. | 500 và `BrokerUnreachableException`. | API trả 500 với tiêu đề `BrokerUnreachableException`. Log API ghi cùng loại lỗi. | API chưa thể xác nhận publish khi broker tắt. | ![PT2](anh/PT2.png) |
-| PT3 | Chạy W1 với `GRADING_DELAY_SECONDS=60`, gửi một bài. Chụp PT3a khi W1 đang chấm. Dừng W1 trước ACK, xem Ready lên 1 rồi bật W2, xem log `GIAO LAI`. | Unacked = 1 chuyển sang Ready = 1. W2 chấm cùng mã. | W1 giữ một delivery chưa ACK. Sau khi dừng, Ready = 1, Unacked = 0. W2 nhận lại đúng mã và hoàn tất. | Broker đưa thông điệp trở về hàng đợi khi kênh của W1 đóng trước ACK. | ![PT3a](anh/PT3a.png) ![PT3b](anh/PT3b.png) |
-| PT4 | Tắt worker, nộp 3 bài đúng, chụp PT4a. Bật worker, đợi chấm đủ 3 bài rồi chụp PT4b. | Ba phản hồi 202, Ready từ 3 về 0. | Khi worker tắt, Ready = 3, Unacked = 0. Khi chấm xong, cả hai bộ đếm về 0. | RabbitMQ giữ việc trong lúc chưa có consumer. | ![PT4a](anh/PT4a.png) ![PT4b](anh/PT4b.png) |
+| PT3 | Chạy W1 với `GRADING_DELAY_SECONDS=60`, gửi một bài. Chụp PT3a khi W1 đang chấm. Dừng W1 trước ACK, xem Ready lên 1 rồi bật W2, xem log `GIAO LAI`. | Unacked = 1 chuyển sang Ready = 1. W2 chấm cùng mã. | W1 giữ một delivery chưa ACK. Sau khi dừng, Ready = 1, Unacked = 0. W2 nhận lại đúng mã 1005 và hoàn tất. | Broker đưa thông điệp trở về hàng đợi khi kênh của W1 đóng trước ACK. | ![PT3a](anh/PT3a.png) ![PT3b](anh/PT3b.png) |
+| PT4 | Tắt worker, nộp 3 bài đúng, chụp PT4a. Bật worker, đợi chấm đủ 3 bài rồi chụp PT4b. | Ba phản hồi 202, Ready từ 3 về 0. | Ba bài 1006, 1007, 1008 đều trả 202. Ready = 3 khi worker tắt. Khi W3 chấm xong, Ready và Unacked đều về 0. | RabbitMQ giữ việc trong lúc chưa có consumer. | ![PT4a](anh/PT4a.png) ![PT4b](anh/PT4b.png) |
