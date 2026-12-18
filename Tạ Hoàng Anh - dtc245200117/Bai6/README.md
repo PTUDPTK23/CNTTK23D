@@ -55,3 +55,11 @@ Hai ảnh tạo solution và thêm gói được chụp khi chạy lại trong t
 ![Lệnh thêm tham chiếu và cài RabbitMQ.Client kèm kết quả](docs/taskqueuedemo-buoc2-tham-chieu-va-nuget.png)
 
 ![Lệnh liệt kê project và build TaskQueueDemo kèm kết quả trong CMD](docs/taskqueuedemo-buoc2-build.png)
+
+## TaskQueueDemo – Bước 3. Hợp đồng thông điệp dùng chung
+
+`Messaging.Contracts` định nghĩa hằng `QueueNames.TaskQueue` có giá trị `demo.task.queue` và record `TaskMessage` gồm `TaskId`, `TaskName`, `Priority` và `CreatedAt`. Bên gửi và bên nhận cùng tham chiếu một hợp đồng, giúp tránh gõ lệch tên hàng đợi và thống nhất các trường khi chuyển thông điệp thành JSON.
+
+Build solution thành công với 0 cảnh báo và 0 lỗi.
+
+![Lệnh xem hợp đồng và lệnh build TaskQueueDemo kèm kết quả trong CMD](docs/taskqueuedemo-buoc3-hop-dong.png)
