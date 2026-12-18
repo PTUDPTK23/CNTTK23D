@@ -95,3 +95,9 @@ dotnet run --project src/MessageSender -- hong
 Tạo solution gồm `EduSubmit.Contracts`, `Submission.Api` và `Grading.Worker`. Khai báo tên hàng đợi `edusubmit.grading.jobs` cùng các record dùng chung trong [Messages.cs](AsyncQueueSubmissionSystem/src/EduSubmit.Contracts/Messages.cs).
 
 Minh chứng: [Tạo solution và build thành công](Screenshots/EduSubmit/ChuanBi/build.png) · [Hợp đồng thông điệp](Screenshots/EduSubmit/Buoc1/contracts.png)
+
+### Bước 2 – Tạo API nhận bài và tra trạng thái
+
+API nhận yêu cầu nộp bài, cấp `submissionId`, lưu trạng thái ban đầu `Processing` trong bộ nhớ và cung cấp GET để tra trạng thái hoặc trả `404` nếu không tìm thấy mã.
+
+Minh chứng: [API nhận bài và tra trạng thái](Screenshots/EduSubmit/Buoc2/api.png)
