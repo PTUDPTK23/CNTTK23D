@@ -5,6 +5,9 @@ using RabbitMQ.Client.Events;
 
 var hostName = Environment.GetEnvironmentVariable("RabbitMq__HostName") ?? "localhost";
 var workerName = Environment.GetEnvironmentVariable("Worker__Name") ?? "Grading.Worker";
+var gradingDelay = int.TryParse(Environment.GetEnvironmentVariable("Worker__DelaySeconds"), out var seconds) && seconds > 0
+    ? TimeSpan.FromSeconds(seconds)
+    : TimeSpan.FromSeconds(2);
 using var shutdown = new CancellationTokenSource();
 Console.CancelKeyPress += (_, eventArgs) =>
 {
@@ -67,7 +70,7 @@ consumer.ReceivedAsync += async (_, delivery) =>
         var redelivery = delivery.Redelivered ? " (GIAO LAI)" : "";
         Console.WriteLine($"[{workerName}] Nhan submission {job.SubmissionId}, priority={job.Priority}{redelivery}.");
         var score = Grade(job.AnswerText);
-        await Task.Delay(TimeSpan.FromSeconds(2), shutdown.Token);
+        await Task.Delay(gradingDelay, shutdown.Token);
         await channel.BasicAckAsync(delivery.DeliveryTag, multiple: false, cancellationToken: shutdown.Token);
         Console.WriteLine($"[{DateTimeOffset.Now:HH:mm:ss.fff}] [{workerName}] Da cham submission {job.SubmissionId}: score={score}, priority={job.Priority}, student={job.StudentId}");
     }
