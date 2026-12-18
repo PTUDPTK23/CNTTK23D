@@ -15,7 +15,8 @@ Console.CancelKeyPress += (_, eventArgs) =>
     shutdown.Cancel();
 };
 
-var factory = new ConnectionFactory { HostName = hostName };
+var port = int.TryParse(Environment.GetEnvironmentVariable("RabbitMq__Port"), out var configuredPort) ? configuredPort : 5672;
+var factory = new ConnectionFactory { HostName = hostName, Port = port };
 await using var connection = await factory.CreateConnectionAsync(workerName, shutdown.Token);
 await using var channel = await connection.CreateChannelAsync(cancellationToken: shutdown.Token);
 await channel.QueueDeclareAsync(

@@ -11,7 +11,8 @@ public sealed class RabbitMqPublisher(IConfiguration configuration)
     {
         var factory = new ConnectionFactory
         {
-            HostName = configuration["RabbitMq:HostName"] ?? "localhost"
+            HostName = configuration["RabbitMq:HostName"] ?? "localhost",
+            Port = configuration.GetValue("RabbitMq:Port", 5672)
         };
         await using var connection = await factory.CreateConnectionAsync(cancellationToken);
         await using var channel = await connection.CreateChannelAsync(
