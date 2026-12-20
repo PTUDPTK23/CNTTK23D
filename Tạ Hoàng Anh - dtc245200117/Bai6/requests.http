@@ -66,9 +66,9 @@ Content-Type: application/json
   "priority": 9
 }
 
-### 9. RabbitMQ tắt -> 503
+### 9. RabbitMQ tắt -> 500
 # Chỉ chạy khi đã dừng broker thử, giữ API chạy. Bật lại broker sau khi thử.
-# Mong đợi: HTTP 503 Service Unavailable khi RabbitMQ đã dừng.
+# Mong đợi: HTTP 500 Internal Server Error khi RabbitMQ đã dừng. API ghi BrokerUnreachableException.
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 

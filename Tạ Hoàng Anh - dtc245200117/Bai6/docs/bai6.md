@@ -180,7 +180,7 @@ Hàng đợi dùng chung là `edusubmit.grading.jobs`. Bốn record mô tả d�
 
 ## EduSubmit – Bước 3. Gửi việc qua RabbitMQ
 
-DI đăng ký `RabbitMqPublisher`. Mỗi lần gửi mở connection và channel, khai báo hàng đợi durable rồi gửi JSON UTF-8 dạng persistent. API chờ broker xác nhận đã nhận việc trước khi trả HTTP 202. API trả 503 khi broker không nhận được việc.
+DI đăng ký `RabbitMqPublisher`. Mỗi lần gửi mở connection và channel, khai báo hàng đợi durable rồi gửi JSON UTF-8 dạng persistent. API chờ broker xác nhận đã nhận việc trước khi trả HTTP 202. API trả 500 khi gửi việc sang RabbitMQ thất bại.
 
 Trên broker thử ở `127.0.0.2`, bốn lượt POST đều trả 202 với các mã 1001–1004. GET mã 1001 trả 200 `Processing`, mã 9999 trả 404 và JSON hỏng trả 400. Khi worker chưa chạy, hàng đợi có Ready = 4 và Unacked = 0.
 
@@ -198,7 +198,7 @@ Trên broker thử ở `127.0.0.2`, bốn lượt POST đều trả 202 với c�
 
 Bật RabbitMQ trước, chạy `dotnet run --project src/Submission.Api` rồi dùng [requests.http](../requests.http) ở thư mục Bai6 để nộp bốn bài trước khi bật `dotnet run --project src/Grading.Worker`. Trong lượt thử, worker chấm lần lượt bài 1001–1004, mỗi bài 8 điểm. Sau khi chấm, hàng đợi về Ready = 0 và Unacked = 0. Ở phạm vi bước 5, API vẫn lưu `Processing` và điểm xuất hiện trong log worker.
 
-Các ca bổ sung cho thấy thiếu `answerText` trả 400, câu trả lời ngắn được nhận với 202, và dừng broker thử nghiệm làm POST trả 503. GET mã của lần gửi thất bại trả 404.
+Các ca bổ sung cho thấy thiếu `answerText` trả 400, câu trả lời ngắn được nhận với 202, và dừng broker thử nghiệm làm POST trả 500. GET mã của lần gửi thất bại trả 404.
 
 ![Lệnh chạy worker và kết quả chấm bốn bài](edusubmit-buoc5-cham-bai.png)
 
@@ -278,9 +278,9 @@ Nếu `Notification.Worker` cũng đọc hàng đợi đó, nó cạnh tranh nh�
 
 | Thao tác | Dự đoán | Kết quả | Giải thích | Ảnh |
 | --- | --- | --- | --- | --- |
-| PT1. POST thiếu `answerText` | API từ chối trước khi gửi việc | HTTP 400 | API kiểm tra `answerText` trước khi gửi vào RabbitMQ. Bản mẫu trong thông báo trả 202 và lỗi ở worker, còn bản đã thêm validation trả 400 ngay tại API. | ![PT1 - thiếu answerText trả 400](../anh/PT1.png) |
-| PT2. Tắt RabbitMQ rồi POST bài hợp lệ | API báo dịch vụ tạm không sẵn sàng | Container `Exited`, API trả HTTP 503 | API bắt lỗi kết nối broker và trả 503. Bản mẫu ghi HTTP 500 do `BrokerUnreachableException`. | ![PT2 - RabbitMQ tắt, POST trả 503](../anh/PT2.png) |
-| PT3. Dừng W1 giữa lúc chấm rồi bật W2 | Việc chưa ACK quay lại hàng đợi và W2 nhận cùng mã bài | Bài 1004 trả HTTP 202. Khi W1 đang giữ việc: Ready = 0, Unacked = 1. Sau khi dừng W1: Ready = 1, Unacked = 0. W2 chấm đúng bài 1004, được 8 điểm. | RabbitMQ giao lại thông điệp chưa ACK khi kết nối của worker đóng. Bản hiện tại in mã bài và tên worker ở dòng log chấm. | ![PT3a - trước và sau khi dừng W1](../anh/PT3a.png)<br>![PT3b - W2 chấm lại đúng bài 1004](../anh/PT3b.png) |
+| PT1. POST thiếu `answerText` | API từ chối trước khi gửi việc | HTTP 400 | API kiểm tra `answerText` trước khi gửi vào RabbitMQ. Kết quả HTTP 400 khớp lời giải BT1 ở trang 61 của slide Bài 6. Ca minh họa ở trang 59 dùng bản trước khi kiểm tra đầu vào và ghi nhận HTTP 202, lỗi ở worker và Unacked = 1. | ![PT1 - thiếu answerText trả 400](../anh/PT1.png) |
+| PT2. Tắt RabbitMQ rồi POST bài hợp lệ | API trả HTTP 500 và ghi lỗi kết nối | Container `Exited`, POST trả HTTP 500 và API ghi `BrokerUnreachableException` | API không gửi được việc khi RabbitMQ đã dừng. Ảnh chụp trên commit `6a35ae0`. | ![PT2 - RabbitMQ tắt, POST trả 500](../anh/PT2.png) |
+| PT3. Dừng W1 giữa lúc chấm rồi bật W2 | Việc chưa ACK quay lại hàng đợi và W2 nhận cùng mã bài | Bài 1003 trả HTTP 202. Khi W1 đang giữ việc: Ready = 0, Unacked = 1. Sau khi dừng W1: Ready = 1, Unacked = 0. W2 in `GIAO LAI submission 1003` rồi chấm đúng bài đó được 6 điểm. Ảnh chụp trên commit `55138f2`. | RabbitMQ giao lại thông điệp chưa ACK khi kết nối của worker đóng. Worker in `GIAO LAI` khi RabbitMQ đánh dấu thông điệp được giao lại. | ![PT3a - trước và sau khi dừng W1](../anh/PT3a.png)<br>![PT3b - W2 nhận lại và chấm bài 1003](../anh/PT3b.png) |
 | PT4. Dừng worker, nộp ba bài rồi chạy lại worker | Ba bài nằm chờ và được chấm khi worker chạy lại | Ba bài 1005–1007 trả HTTP 202. Trước khi bật worker, `Ready=3`, `Unacked=0`. Sau khi bật worker, cả ba `Graded` với 6 điểm và hàng đợi về 0. | Broker giữ việc trong hàng đợi khi chưa có consumer. | ![PT4a - ba bài chờ khi worker tắt](../anh/PT4a.png)<br>![PT4b - ba bài Graded và hàng đợi về 0](../anh/PT4b.png) |
 
 ### Ảnh minh chứng chạy được
