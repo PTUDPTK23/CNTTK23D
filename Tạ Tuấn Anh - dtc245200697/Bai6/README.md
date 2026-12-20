@@ -163,6 +163,28 @@ trên một terminal:
 - `Submission.Api`: tạo submission, publish job và trả `202` cùng `statusUrl`.
 - `Grading.Worker`: consume job với `autoAck: false`, chấm xong rồi ACK.
 
+### Giải thích câu 3: nhiều worker cùng đọc hàng đợi
+
+RabbitMQ dùng mô hình competing consumers khi nhiều worker đăng ký consume cùng một
+queue: mỗi message được giao cho một consumer để xử lý, không tự nhân bản thành một
+bản cho từng worker. Broker phân phối các message còn sẵn cho những consumer đang
+nhận việc; consumer chỉ hoàn tất message sau khi gửi ACK. Nếu worker lỗi và NACK với
+`requeue: true`, message có thể được đưa lại vào queue để một consumer xử lý tiếp.
+
+Prefetch giới hạn số message chưa ACK mà một consumer được giữ cùng lúc. Prefetch
+thấp giúp tránh dồn nhiều việc chưa xử lý vào một worker; trong `TaskQueueDemo`,
+`Worker:PrefetchCount` mặc định là 1. `Grading.Worker` hiện chưa gọi `BasicQosAsync`,
+nên project Async chưa đặt giới hạn prefetch tường minh.
+
+Nếu bổ sung `Notification.Worker`, không nên để nó cùng consume
+`edusubmit.grading.jobs` khi cả grading và notification đều cần nhận mọi submission:
+hai worker sẽ cạnh tranh, khiến mỗi message chỉ tới một trong hai. Thiết kế phù hợp
+là publish một sự kiện submission qua exchange rồi định tuyến vào hai queue riêng,
+ví dụ `edusubmit.grading.jobs` và `edusubmit.notification.jobs`; mỗi worker consume
+queue của mình. Như vậy cả hai tác vụ đều nhận được sự kiện và ACK độc lập. Hiện
+`Notification.Worker`, exchange và queue notification chưa được triển khai trong
+project này.
+
 ### Bước 6: Kiểm tra trạng thái
 
 POST trả `statusUrl`, sau đó máy khách dùng `GET /api/submissions/{submissionId}` để
