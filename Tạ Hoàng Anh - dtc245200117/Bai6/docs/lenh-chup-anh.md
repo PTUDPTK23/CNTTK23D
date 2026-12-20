@@ -88,7 +88,7 @@ Send-Bai6 '{ abc'
 
 Chụp khi terminal hiện lệnh và HTTP 400.
 
-## PT3a, PT3b và PT3c · Tắt RabbitMQ trong lúc API còn chạy
+## PT3a và PT3b · Tắt RabbitMQ trong lúc API còn chạy
 
 Giữ API chạy. Dừng Grading.Worker bằng Ctrl+C trước khi chạy các dòng dưới đây. Chỉ dừng container `edusubmit-rabbitmq` đã tạo để chụp ảnh.
 
@@ -97,7 +97,7 @@ docker stop edusubmit-rabbitmq
 docker ps -a --filter name=edusubmit-rabbitmq
 ```
 
-Chụp `PT3a.png` khi container hiện `Exited`. Sau đó gửi một bài hợp lệ bằng `Send-Bai6 $valid` và chụp `PT3b.png` khi API trả HTTP 503. Bật lại broker, chờ cổng 5672 sẵn sàng rồi chụp `PT3c.png`. Giữ Grading.Worker tắt.
+Chụp `PT3a.png` khi container hiện `Exited`. Sau đó gửi một bài hợp lệ bằng `Send-Bai6 $valid` và chụp `PT3b.png` khi API trả HTTP 503. Bật lại broker và chờ cổng 5672 sẵn sàng để làm PT4. Giữ Grading.Worker tắt.
 
 ```powershell
 docker start edusubmit-rabbitmq

@@ -280,7 +280,7 @@ Nếu `Notification.Worker` cũng đọc hàng đợi đó, nó cạnh tranh nh�
 | --- | --- | --- | --- | --- |
 | PT1. POST thiếu `answerText` | API từ chối trước khi gửi việc | HTTP 400 | API kiểm tra trường bắt buộc trước khi publish. Đây là hành vi sau khi bổ sung validation. | ![PT1 - thiếu answerText trả 400](anh/PT1.png) |
 | PT2. POST JSON hỏng | API từ chối khi đọc body | HTTP 400 | Minimal API không đọc được JSON nên chưa đi đến bước publish. | ![PT2 - JSON hỏng trả HTTP 400](anh/PT2.png) |
-| PT3. Tắt RabbitMQ rồi POST | API báo dịch vụ tạm không sẵn sàng | HTTP 503 | API bắt lỗi kết nối broker và không lưu bài dưới trạng thái `Processing`. | ![PT3a - RabbitMQ đã dừng](anh/PT3a.png)<br>![PT3b - POST trả HTTP 503](anh/PT3b.png)<br>![PT3c - RabbitMQ mở lại cổng 5672](anh/PT3c.png) |
+| PT3. Tắt RabbitMQ rồi POST | API báo dịch vụ tạm không sẵn sàng | HTTP 503 | API bắt lỗi kết nối broker và không lưu bài dưới trạng thái `Processing`. | ![PT3a - RabbitMQ đã dừng](anh/PT3a.png)<br>![PT3b - POST trả HTTP 503](anh/PT3b.png) |
 | PT4. Dừng worker, nộp ba bài rồi chạy lại worker | Ba bài nằm chờ và được chấm khi worker chạy lại | Ba bài 1003–1005 trả HTTP 202. Trước khi bật worker, `Ready=3`, `Unacked=0`. Sau khi bật worker, cả ba `Graded` với 6 điểm và hàng đợi về 0. | Broker giữ việc trong hàng đợi khi chưa có consumer. | ![PT4a - ba bài chờ khi worker tắt](anh/PT4a.png)<br>![PT4b - worker chấm ba bài sau khi bật lại](anh/PT4b.png) |
 
 ### Ảnh minh chứng chạy được
