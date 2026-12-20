@@ -88,6 +88,19 @@ dotnet run --project src/MessageSender -- 1 tam-thoi
 dotnet run --project src/MessageSender -- hong
 ```
 
+## Phá thử TaskQueueDemo (trang 42)
+
+Ảnh ghi lại bốn kết quả được hiển thị trong PowerShell.
+
+| Ca | Kết quả trên ảnh |
+|---|---|
+| `AUTO_ACK` | Ready giảm từ 3 xuống 2 sau khi worker ngắt kết nối. |
+| `MISSING_ACK` | Ready từ 0 lên 1 sau khi ngắt kết nối, `Redelivered=true`. |
+| `WRONG_QUEUE` | Hàng đợi gửi có Ready = 1, hàng đợi tên sai rỗng. |
+| `DURABLE_MISMATCH` | RabbitMQ trả lỗi `406 PRECONDITION_FAILED` do giá trị `durable` không khớp. |
+
+![Minh chứng phá thử TaskQueueDemo trang 42](Screenshots/PhaThu/trang-42.png)
+
 ## EduSubmit
 
 ### Bước 1 – Tạo solution và hợp đồng
