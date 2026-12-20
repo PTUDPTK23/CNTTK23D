@@ -285,13 +285,9 @@ Nếu `Notification.Worker` cũng đọc hàng đợi đó, nó cạnh tranh nh�
 
 ### Ảnh minh chứng chạy được
 
-**CD1. EduSubmit chạy và chấm bài.** POST với priority 3 trả HTTP 202 cho bài 1001. Worker chấm bài đó 8 điểm và in priority 3. POST với priority 9 trả HTTP 400.
+**CD1. EduSubmit chạy và chấm bài.** POST với priority 3 trả HTTP 202 cho bài 1001. POST với priority 9 trả HTTP 400. Log worker chấm bài 1001 được 8 điểm với priority 3 có trong [ảnh PT4b](anh/PT4b.png).
 
 ![CD1 - build EduSubmit và POST trả 202 và 400](anh/CD1.png)
-
-![CD1 - Submission.Api nghe cổng 5000](anh/CD1-api.png)
-
-![CD1 - Grading.Worker chấm bài 1001, điểm 8, priority 3](anh/CD1-worker.png)
 
 **CD2. RabbitMQ Queues khi worker đang tắt.** Hàng đợi có Ready = 3, Unacked = 0 và Total = 3.
 
