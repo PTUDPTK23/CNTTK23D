@@ -1,6 +1,6 @@
 # Lệnh chụp ảnh nộp lại Bài 6
 
-Chạy từng khối trong **PowerShell**. Chụp toàn màn hình Windows, thấy taskbar. Ảnh terminal cần thấy lệnh và đầu ra. Lưu ảnh PNG vào thư mục `Bai6/anh/` với tên đúng ở dưới.
+Chạy từng khối trong **PowerShell**. Chụp toàn màn hình Windows, thấy taskbar. Mỗi ảnh cần thấy thao tác, kết quả, đường dẫn thư mục có MSSV và mã commit ngắn. Chạy `Get-Location` và `git rev-parse --short HEAD` trong terminal xuất hiện trên ảnh. Lưu ảnh PNG tối đa 1 MB vào thư mục `Bai6/anh/` với tên bên dưới.
 
 ## Chuẩn bị
 
@@ -67,10 +67,9 @@ function Send-Bai6([string]$Json) {
 }
 $valid = '{"assignmentId":1,"studentId":"SV001","answerText":"RabbitMQ chuyen viec cham bai sang worker chay nen.","priority":3}'
 Send-Bai6 $valid
-Send-Bai6 '{"assignmentId":1,"studentId":"SV002","answerText":"Thu muc uu tien sai.","priority":9}'
 ```
 
-Chụp `CD1.png` khi thấy API nghe ở cổng 5000, HTTP 202, HTTP 400 và dòng worker `Da cham` có `priority=3`.
+Chụp `CD1.png` khi thấy API nghe ở cổng 5000, HTTP 202 và dòng worker `Da cham` của cùng mã bài, có `priority=3`.
 
 ## PT1.png · Thiếu answerText
 
@@ -78,31 +77,58 @@ Chụp `CD1.png` khi thấy API nghe ở cổng 5000, HTTP 202, HTTP 400 và dò
 Send-Bai6 '{"assignmentId":1,"studentId":"PT1"}'
 ```
 
-Chụp khi terminal hiện lệnh và HTTP 400.
+Chụp khi terminal hiện lệnh và HTTP 400. Bản nộp kiểm tra đầu vào tại API theo lời giải BT1 ở trang 61 của slide, nên yêu cầu này không vào hàng đợi.
 
-## PT2.png · JSON sai cú pháp
+## PT2.png · Tắt RabbitMQ rồi POST bài hợp lệ
 
-```powershell
-Send-Bai6 '{ abc'
-```
-
-Chụp khi terminal hiện lệnh và HTTP 400.
-
-## PT3a và PT3b · Tắt RabbitMQ trong lúc API còn chạy
-
-Giữ API chạy. Dừng Grading.Worker bằng Ctrl+C trước khi chạy các dòng dưới đây. Chỉ dừng container `edusubmit-rabbitmq` đã tạo để chụp ảnh.
+Giữ API chạy và dừng Grading.Worker bằng Ctrl+C. Trong cửa sổ gửi yêu cầu, tắt broker thử nghiệm rồi gửi một bài hợp lệ.
 
 ```powershell
+git rev-parse --short HEAD
 docker stop edusubmit-rabbitmq
-docker ps -a --filter name=edusubmit-rabbitmq
+docker ps -a --filter 'name=edusubmit-rabbitmq' --format '{{.Names}} {{.Status}}'
+Send-Bai6 $valid
 ```
 
-Chụp `PT3a.png` khi container hiện `Exited`. Sau đó gửi một bài hợp lệ bằng `Send-Bai6 $valid` và chụp `PT3b.png` khi API trả HTTP 503. Bật lại broker và chờ cổng 5672 sẵn sàng để làm PT4. Giữ Grading.Worker tắt.
+Chụp `PT2.png` khi cửa sổ gửi yêu cầu hiện `Exited` và HTTP 500, còn cửa sổ API hiện `BrokerUnreachableException`. Bật lại broker và chờ listener sẵn sàng.
 
 ```powershell
 docker start edusubmit-rabbitmq
 docker exec edusubmit-rabbitmq rabbitmq-diagnostics -q check_port_listener 5672
 ```
+
+## PT3a.png và PT3b.png · Dừng W1 giữa lúc chấm rồi bật W2
+
+Giữ API và RabbitMQ chạy. Trước khi gửi bài PT3, kiểm tra hàng đợi `edusubmit.grading.jobs` đang trống. Nếu còn job từ lần chạy trước, dùng một broker thử riêng và trỏ cả API lẫn hai worker tới broker đó. Các lệnh kiểm tra hàng đợi bên dưới dùng tên container `edusubmit-rabbitmq`, thay bằng tên container thử riêng nếu có.
+
+Trong cửa sổ worker, chạy W1 với thời gian chấm dài để có thời gian dừng khi job vẫn chưa được ACK.
+
+```powershell
+$env:WORKER_NAME = 'W1'
+$env:GRADING_DELAY_SECONDS = '300'
+dotnet run --no-build --project .\AsyncQueueSubmissionSystem\src\Grading.Worker
+```
+
+Trong cửa sổ gửi yêu cầu, gửi đúng một bài và kiểm tra hàng đợi.
+
+```powershell
+git rev-parse --short HEAD
+Send-Bai6 '{"assignmentId":1,"studentId":"PT3","answerText":"Kiem tra giao lai bai khi dung worker."}'
+docker exec edusubmit-rabbitmq rabbitmqctl -q list_queues name messages_ready messages_unacknowledged
+```
+
+Khi thấy `Ready = 0` và `Unacked = 1`, bấm Ctrl+C trong cửa sổ W1. Chạy lại lệnh `list_queues` và chụp `PT3a.png` khi cả hai lần kiểm tra đều còn trên màn hình. Kết quả sau khi dừng W1 là `Ready = 1` và `Unacked = 0`.
+
+Sau khi chụp PT3a, chạy W2 trong cửa sổ worker.
+
+```powershell
+git rev-parse --short HEAD
+$env:WORKER_NAME = 'W2'
+$env:GRADING_DELAY_SECONDS = '2'
+dotnet run --no-build --project .\AsyncQueueSubmissionSystem\src\Grading.Worker
+```
+
+Chụp `PT3b.png` khi W2 in `GIAO LAI` và `Da cham` cho đúng mã bài trong PT3a. Dừng W2 trước khi sang PT4.
 
 ## CD2.png và PT4a.png · Dừng worker rồi nộp ba bài
 
@@ -119,6 +145,6 @@ docker exec edusubmit-rabbitmq rabbitmqctl list_queues name messages_ready messa
 - `PT4a.png` chụp terminal có ba mã HTTP 202 và dòng `edusubmit.grading.jobs` với `Ready=3`, `Unacked=0`. Giữ worker tắt để hai giá trị này hiện khi chụp CD2.
 - `CD2.png` mở [RabbitMQ Queues](http://127.0.0.2:15672/#/queues), đăng nhập bằng tài khoản demo `guest` / `guest` và chụp bảng có cột Ready, Unacked. Dòng `edusubmit.grading.jobs` cần hiện Ready = 3, Unacked = 0.
 
-Sau khi chụp, chạy lại lệnh Grading.Worker ở mục CD1 để xử lý ba bài. Chụp `PT4b.png` khi thấy ba dòng `Da cham`. Sau đó có thể dừng API và worker bằng Ctrl+C rồi chạy `docker stop edusubmit-rabbitmq`.
+Sau khi chụp, chạy lại lệnh Grading.Worker ở mục CD1 để xử lý ba bài. Kiểm tra hàng đợi một lần nữa rồi chụp `PT4b.png` khi thấy ba dòng `Da cham` và `Ready = 0`, `Unacked = 0`. Sau đó có thể dừng API và worker bằng Ctrl+C rồi chạy `docker stop edusubmit-rabbitmq`.
 
 Nhúng ảnh vào README và nhật ký theo tên đã lưu. Nếu giá trị trên ảnh khác mô tả, ghi lại giá trị thực tế và kiểm tra trước khi dùng làm minh chứng.
