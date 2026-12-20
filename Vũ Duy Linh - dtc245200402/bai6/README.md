@@ -247,11 +247,43 @@ AsyncQueueSubmissionSystem/
 
   ![Kiểm tra RabbitMQ.Client 7.2.2 và build AsyncQueueSubmissionSystem.slnx](anh/b3-p3.png)
 
+- **Bước 4 – Nộp 4 bài và chạy `Grading.Worker`:**
+  Gửi 4 request `POST /api/submissions` (`SV001`–`SV004`) nhận về `HTTP Status: 202` (`submissionId`: `1001`–`1004`), sau đó `Grading.Worker` lắng nghe `edusubmit.grading.jobs` và chấm đủ 4 bài (`score=8` cho cả 4 bài).
+
+  ![Gửi 4 bài HTTP 202 và Grading.Worker chấm bài](anh/b6-p3.png)
+
+- **Bước 5 – Kiểm thử HTTP bằng `requests.http` (CA1–CA8):**
+  File kiểm thử: [requests.http](AsyncQueueSubmissionSystem/src/Submission.Api/requests.http).
+
+  | Ca | Nội dung | HTTP mong đợi | Kết quả thực tế (từ ảnh) | Ảnh minh chứng |
+  | :--- | :--- | :--- | :--- | :--- |
+  | CA1 | Kiểm tra API `GET /` | 200 | `HTTP 200 OK`, `service: Submission.Api`, `status: Running` | `anh/ca1.png` |
+  | CA2 | Nộp bài thứ nhất (`SV001`) | 202 | `HTTP 202 Accepted`, `submissionId: 1032`, `status: Processing` | `anh/ca2.png` |
+  | CA3 | Nộp bài thứ hai (`SV002`) | 202 | `HTTP 202 Accepted`, `submissionId: 1033`, `status: Processing` | `anh/ca3.png` |
+  | CA4 | Nộp bài thứ ba (`SV003`) | 202 | `HTTP 202 Accepted`, `submissionId: 1034`, `status: Processing` | `anh/ca4.png` |
+  | CA5 | Nộp bài thứ tư (`SV004`) | 202 | `HTTP 202 Accepted`, `submissionId: 1035`, `status: Processing` | `anh/ca5.png` |
+  | CA6 | `GET /api/submissions/1001` | 200 | `HTTP 200 OK`, `submissionId: 1001`, `status: Processing` | `anh/ca6.png` |
+  | CA7 | `GET /api/submissions/1002` | 200 | `HTTP 200 OK`, `submissionId: 1002`, `status: Processing` | `anh/ca7.png` |
+  | CA8 | `GET /api/submissions/9999` (không tồn tại) | 404 | `HTTP 404 Not Found` | `anh/ca8.png` |
+
+  ![CA 1](anh/ca1.png)
+  ![CA 2](anh/ca2.png)
+  ![CA 3](anh/ca3.png)
+  ![CA 4](anh/ca4.png)
+  ![CA 5](anh/ca5.png)
+  ![CA 6](anh/ca6.png)
+  ![CA 7](anh/ca7.png)
+  ![CA 8](anh/ca8.png)
+
+- **Ảnh chạy tổng thể (`CD1.png`, `CD2.png`):**
+  - `CD1.png`: 6 Terminal chạy đồng thời gồm `Test-NetConnection localhost -Port 5672` (`TcpTestSucceeded : True`), `TaskProcessor` (`W1` xử lý `TASK-0001`, `TASK-0004`), `TaskProcessor --Worker:Name=W2` (`W2` xử lý `TASK-0002`, `TASK-0003`, `TASK-0005`), `MessageSender -- 5`, `Submission.Api --urls http://localhost:5000`, và `Grading.Worker` lắng nghe `edusubmit.grading.jobs`.
+  - `CD2.png`: Giao diện RabbitMQ Management UI (`Queues and Streams`) hiển thị 2 queue `demo.task.queue` và `edusubmit.grading.jobs` đều ở trạng thái `running`, `Ready = 0`, `Unacked = 0`, `Total = 0`. *(Đây là trạng thái sau khi đã xử lý xong, không phải trạng thái tồn đọng trước khi bật Worker).*
+
+  ![Tổng hợp các Terminal chạy thực tế](anh/CD1.png)
+  ![Trạng thái hai queue trên RabbitMQ Management UI sau khi xử lý](anh/CD2.png)
+
 - **Các bước kiểm thử chưa có ảnh minh chứng:**
-  - Gửi 4 bài khi `Grading.Worker` chưa chạy và chụp `Ready = 4, Unacked = 0`.
-  - Khởi động `Grading.Worker` và chụp log chấm đủ 4 bài (mỗi bài ~2 giây).
-  - Kiểm tra `Ready = 0, Unacked = 0` sau khi Worker xử lý xong.
-  - Kiểm thử `GET /api/submissions/{id}` (Polling) và trường hợp ID không tồn tại (`404 NotFound`).
+  - Chụp `Ready = 4, Unacked = 0` trên queue `edusubmit.grading.jobs` trước khi bật `Grading.Worker`.
 
 ---
 
@@ -264,10 +296,10 @@ AsyncQueueSubmissionSystem/
 | Build Solution `TaskQueueDemo.slnx` | Đã hoàn thành | Ảnh `B2-p2.png`, `b3-p2.png`, `b4-p2.png` (Build succeeded) |
 | Gửi 5 message bằng `MessageSender` | Đã hoàn thành | Ảnh `b4-p2.png` (`TASK-0001`..`TASK-0005`) |
 | `Ready = 5`, `Unacked = 0` trước khi có Worker | Đã hoàn thành | Ảnh `b4-p2.png` (`rabbitmqctl list_queues`: `demo.task.queue 5 0 true`) |
-| Hai Worker cùng chạy và nhận message | Đã kiểm thử (có ảnh) | Ảnh `b7.1-p2.png` (`W1` xử lý 5 bài, `W2` lắng nghe `prefetch=1`) |
+| Hai Worker cùng chạy và nhận message | Đã kiểm thử (có ảnh) | Ảnh `b7.1-p2.png` (`W1` xử lý 5 bài, `W2` lắng nghe `prefetch=1`), `CD1.png` (`W1` xử lý 2 bài, `W2` xử lý 3 bài) |
 | `NACK` với `requeue=true` (`tam-thoi`) | Đã hoàn thành | Ảnh `b7.2-p2.png` (`W1` nack `requeue=true`, `W2` nhận lại và ACK) |
 | `NACK` với `requeue=false` (`hong`) | Đã hoàn thành | Ảnh `b7.3-p2.png` (`W1` nack `requeue=false` với JSON hỏng) |
-| `Ready = 0`, `Unacked = 0` sau khi xử lý hết | Chưa có ảnh minh chứng | Chưa có ảnh chụp `rabbitmqctl` / UI cuối phiên |
+| `Ready = 0`, `Unacked = 0` sau khi xử lý hết | Đã hoàn thành | Ảnh `CD2.png` (`demo.task.queue`: `running`, `Ready = 0`, `Unacked = 0`, `Total = 0`) |
 
 ### 2. EduSubmit (`edusubmit.grading.jobs`)
 
@@ -275,12 +307,12 @@ AsyncQueueSubmissionSystem/
 | :--- | :--- | :--- |
 | API chạy tại cổng `5000` | Đã hoàn thành | Ảnh `b2-p3.png` (`Now listening on: http://localhost:5000`) |
 | `POST /api/submissions` trả `HTTP 202` | Đã hoàn thành | Ảnh `b2-p3.png` (`202`, `submissionId: 1001`, `status: Processing`) |
-| Gửi 4 bài khi Worker tắt | Chưa có ảnh minh chứng | Chưa ghi nhận log/ảnh gửi đủ 4 bài |
-| `Ready = 4`, `Unacked = 0` trên queue | Chưa có ảnh minh chứng | Chưa có ảnh chụp `rabbitmqctl` / UI |
-| Bật `Grading.Worker` | Chưa có ảnh minh chứng | Đã cài đặt code trong `Grading.Worker/Program.cs`, chưa có ảnh chạy |
-| Có đủ 4 kết quả chấm bài (~2 giây/bài) | Chưa có ảnh minh chứng | Chưa có ảnh log console của `Grading.Worker` |
-| `Ready = 0`, `Unacked = 0` sau khi xử lý | Chưa có ảnh minh chứng | Chưa có ảnh chụp `rabbitmqctl` / UI |
-| `GET /api/submissions/{id}` và ID không tồn tại | Chưa có ảnh minh chứng | Đã cài đặt endpoint trong `Submission.Api/Program.cs`, chưa có ảnh test `GET` |
+| Gửi 4 bài khi Worker tắt | Đã hoàn thành | Ảnh `b6-p3.png` (4 bài `HTTP 202`, ID `1001`–`1004`), `ca2.png`–`ca5.png` (ID `1032`–`1035`) |
+| `Ready = 4`, `Unacked = 0` trên queue | Chưa có ảnh minh chứng | Chưa có ảnh chụp `rabbitmqctl` / UI trước khi bật Worker (`CD2.png` là trạng thái sau xử lý) |
+| Bật `Grading.Worker` | Đã hoàn thành | Ảnh `b6-p3.png`, `CD1.png` |
+| Có đủ 4 kết quả chấm bài (~2 giây/bài) | Đã hoàn thành | Ảnh `b6-p3.png` (`submission 1001`–`1004`, `score=8`) |
+| `Ready = 0`, `Unacked = 0` sau khi xử lý | Đã hoàn thành | Ảnh `CD2.png` (`edusubmit.grading.jobs`: `running`, `Ready = 0`, `Unacked = 0`, `Total = 0`) |
+| `GET /api/submissions/{id}` và ID không tồn tại | Đã hoàn thành | Ảnh `ca6.png` (`1001` → `200`), `ca7.png` (`1002` → `200`), `ca8.png` (`9999` → `404`) |
 
 ---
 
@@ -312,14 +344,14 @@ Các lỗi thực tế được xác nhận từ quá trình thực hành và �
 
 Bảng đối chiếu các kịch bản phá thử hệ thống `EduSubmit` (gồm ca bắt buộc `POST thiếu answerText`):
 
-| Thao tác | Dự đoán | Kết quả thật | Giải thích |
-| :--- | :--- | :--- | :--- |
-| **POST thiếu `answerText`** *(bắt buộc)* | API từ chối `400` hoặc Worker lỗi khi chấm bài rỗng | `202; worker lỗi, Unacked 1 kẹt mãi` *(Lưu ý: mã nguồn `Submission.Api/Program.cs` hiện tại đã thêm kiểm tra `string.IsNullOrWhiteSpace(request.AnswerText)` để trả `400`; nếu không kiểm tra ở API và worker lỗi trước `ack`, message sẽ kẹt ở `Unacked 1`)* | Không kiểm tra đầu vào; lỗi trước ack |
-| **POST JSON hỏng `{ abc`** | Server từ chối request do sai định dạng JSON | `400, không vào hàng đợi` | Minimal API từ chối khi đọc body |
-| **Tắt RabbitMQ rồi POST** | API không kết nối được RabbitMQ và báo lỗi 500 | `500 BrokerUnreachableException` | Phụ thuộc chuyển sang broker |
-| **`docker pause` RabbitMQ rồi POST** | Request bị treo chờ phản hồi từ broker | `Treo, hết giờ chờ sau 40 giây` | Không có thời hạn chờ khi gửi |
-| **`Notification.Worker` nghe chung queue** | Cả 2 worker cùng nhận hoặc tranh nhau message | `Lấy mất 3/4 bài, 3 bài kẹt Processing` | Một hàng đợi = chia nhau (BT4) |
-| **Đổi `GradingQueue` ở worker** | Worker không nhận được bài từ API | `Worker chờ mãi; 2 hàng đợi trên 15672` | Gõ khác tên = tạo hàng đợi mới |
+| Thao tác | Dự đoán | Kết quả thật | Giải thích | Ảnh minh chứng |
+| :--- | :--- | :--- | :--- | :--- |
+| **POST thiếu `answerText`** *(bắt buộc)* | API từ chối `400` hoặc Worker lỗi khi chấm bài rỗng | `HTTP 400 Bad Request` (`AssignmentId, StudentId va AnswerText la bat buoc.`). *(Lưu ý đối chiếu giáo trình: bản chưa kiểm tra đầu vào trả `202; worker lỗi, Unacked 1 kẹt mãi`)* | Mã nguồn hiện tại đã thêm kiểm tra đầu vào ở API; nếu bỏ qua kiểm tra & lỗi trước ack sẽ kẹt `Unacked 1` | ![PT1](anh/PT1.png) |
+| **POST JSON hỏng `{ abc`** | Server từ chối request do sai định dạng JSON | `400, không vào hàng đợi` *(trong `PT2.png`, `Response(42ms)` hiển thị stack trace lỗi đọc JSON body; phần dòng HTTP status bị cuộn lên)* | Minimal API từ chối khi đọc body | ![PT2](anh/PT2.png) |
+| **Tắt RabbitMQ rồi POST** | API không kết nối được RabbitMQ và báo lỗi 500 | `500 BrokerUnreachableException` *(trong `PT3.png`, `Response(4025ms)` hiển thị lỗi tại `Program.cs:line 47` khi gọi `PublishAsync`; phần dòng HTTP status bị cuộn lên)* | Phụ thuộc chuyển sang broker | ![PT3](anh/PT3.png) |
+| **`docker pause` RabbitMQ rồi POST** | Request bị treo chờ phản hồi từ broker | Trong `PT4.png`, PowerShell báo `The request was aborted: The operation has timed out.` *(không hiển thị số giây chờ cụ thể trên ảnh)* | Không có thời hạn chờ khi gửi | ![PT4](anh/PT4.png) |
+| **`Notification.Worker` nghe chung queue** | Cả 2 worker cùng nhận hoặc tranh nhau message | `Lấy mất 3/4 bài, 3 bài kẹt Processing` | Một hàng đợi = chia nhau (BT4) | Chưa có ảnh |
+| **Đổi `GradingQueue` ở worker** | Worker không nhận được bài từ API | `Worker chờ mãi; 2 hàng đợi trên 15672` | Gõ khác tên = tạo hàng đợi mới | Chưa có ảnh |
 
 ---
 
@@ -404,17 +436,20 @@ Bảng đối chiếu các kịch bản phá thử hệ thống `EduSubmit` (g�
   - Xử lý đồng bộ buộc Client phải chờ toàn bộ thời gian chấm bài/xử lý mới nhận được phản hồi HTTP; xử lý bất đồng bộ qua queue giúp API phản hồi ngay `202 Accepted`, giảm nghẽn kết nối và dễ mở rộng bằng cách tăng số lượng Worker.
 - **Vai trò của RabbitMQ:** Đóng vai trò bộ đệm trung gian (Message Broker) lưu trữ bền vững (`durable: true`, `Persistent = true`) ngay cả khi Worker tạm tắt, điều phối công việc công bằng giữa nhiều Worker và đảm bảo không mất message khi Worker gặp sự cố trước lúc `ACK`.
 - **Tổng kết tiến độ:**
-  - **Đã hoàn thành & có minh chứng:** Phần 2 (`TaskQueueDemo`) hoàn thiện hầu hết các bước build, gửi 5 message, chạy 2 Worker, test `NACK requeue=true` và `requeue=false`; Phần 3 (`EduSubmit`) hoàn thiện mã nguồn cả 3 project, build thành công và kiểm thử `Submission.Api` cổng `5000` trả `202 Accepted`.
-  - **Chưa có ảnh minh chứng:** Ảnh kiểm tra queue `Ready = 0, Unacked = 0` cuối Phần 2; các ảnh chạy thực tế 4 bài và `Grading.Worker` + Polling `GET` ở Phần 3; và mã nguồn thực thi trong thư mục `LoiGiai` cho BT1–BT4.
+  - **Đã hoàn thành & có minh chứng:** Phần 2 (`TaskQueueDemo`) hoàn thiện build, gửi 5 message, chạy 2 Worker, test `NACK requeue=true`/`requeue=false` và `Ready = 0, Unacked = 0` (`CD2.png`); Phần 3 (`EduSubmit`) hoàn thiện mã nguồn cả 3 project, kiểm thử `requests.http` (`ca1.png`–`ca8.png`), nộp 4 bài và chạy `Grading.Worker` (`b6-p3.png`), các ca phá thử `PT1`–`PT4`, và ảnh chạy tổng thể (`CD1.png`, `CD2.png`).
+  - **Chưa có ảnh minh chứng:** Ảnh kiểm tra queue `Ready = 4, Unacked = 0` trước khi bật `Grading.Worker`; 2 ca phá thử cuối (`Notification.Worker`, đổi `GradingQueue`); và mã nguồn thực thi trong thư mục `LoiGiai` cho BT1–BT4.
 
 ---
 
 ## J. Báo cáo kiểm tra ảnh minh chứng
 
-- **Các ảnh đã sử dụng (12/12 ảnh trong `anh/`):**
+- **Các ảnh đã sử dụng (27/27 ảnh trong `anh/`):**
   - Phần 2: `B1-p2.png`, `B2-p2.png`, `b3-p2.png`, `b4-p2.png`, `b5-p2.png`, `b6-p2.png`, `b7.1-p2.png`, `b7.2-p2.png`, `b7.3-p2.png`.
-  - Phần 3: `b1-p3.png`, `b2-p3.png`, `b3-p3.png`.
+  - Phần 3: `b1-p3.png`, `b2-p3.png`, `b3-p3.png`, `b6-p3.png`.
+  - Kiểm thử `requests.http`: `ca1.png`, `ca2.png`, `ca3.png`, `ca4.png`, `ca5.png`, `ca6.png`, `ca7.png`, `ca8.png`.
+  - Phá thử EduSubmit: `PT1.png`, `PT2.png`, `PT3.png`, `PT4.png`.
+  - Tổng hợp chạy thực tế & trạng thái queue sau xử lý: `CD1.png`, `CD2.png`.
 - **Các bước chưa có ảnh minh chứng:**
-  - Phần 2: Trạng thái queue `Ready = 0, Unacked = 0` sau khi xử lý xong toàn bộ message.
-  - Phần 3: Gửi 4 bài khi `Grading.Worker` tắt; `Ready = 4, Unacked = 0`; chạy `Grading.Worker` chấm đủ 4 bài (~2s/bài); `Ready = 0, Unacked = 0` sau xử lý; kiểm thử `GET /api/submissions/{id}` và trường hợp ID không tồn tại.
+  - Phần 3: Trạng thái queue `Ready = 4, Unacked = 0` trước khi bật `Grading.Worker`.
+  - Phá thử EduSubmit: `Notification.Worker` nghe chung queue và đổi `GradingQueue` ở worker.
   - Bài tập cuối chương (BT1–BT4) và thư mục `LoiGiai`.
