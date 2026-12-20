@@ -151,31 +151,44 @@ $statusUrl = "http://localhost:5000$($accepted.statusUrl)"
 }
 ```
 
+### Minh chứng chạy được (`anh/CD1.png`, `anh/CD2.png`)
+
+- **CD1 – Chạy hệ thống EduSubmit thành công (terminal `Submission.Api` và `Grading.Worker`):**
+
+![CD1 - Terminal Submission.Api và Grading.Worker](anh/CD1.png)
+
+- **CD2 – Trang RabbitMQ Management (tab Queues hiển thị `Ready` / `Unacked`):**
+
+![CD2 - RabbitMQ Management tab Queues](anh/CD2.png)
+
 ## Bài tập cuối chương (trang 61–62)
 
 ### BT1 – Priority và kiểm tra đầu vào (bắt buộc)
 
-Thêm `Priority = 1` ở cuối `SubmitAssignmentRequest` và `GradingJobMessage` để tương thích với request cũ. API chỉ nhận mức 1–3, yêu cầu `studentId` và `answerText`; dữ liệu thiếu hoặc priority ngoài khoảng bị trả `400` trước khi tạo bài hay gửi vào RabbitMQ. `Grading.Worker` in priority khi nhận việc. Priority trong ví dụ chỉ được ghi log, chưa làm thay đổi thứ tự của RabbitMQ; muốn hàng đợi ưu tiên thật phải khai báo `x-max-priority`.
+Thêm `Priority = 1` ở cuối `SubmitAssignmentRequest` và `GradingJobMessage` để tương thích với request cũ. API chỉ nhận mức 1–3, yêu cầu `studentId` và `answerText`; dữ liệu thiếu hoặc priority ngoài khoảng bị trả `400` trước khi tạo bài hay gửi vào RabbitMQ. `Grading.Worker` in `priority` khi nhận việc. Priority trong ví dụ chỉ được ghi log, chưa làm thay đổi thứ tự của RabbitMQ; muốn hàng đợi ưu tiên thật phải khai báo `x-max-priority`.
 
 Các ca POST cho priority 3, priority 9 và thiếu `answerText` nằm trong [requests.http](AsyncQueueSubmissionSystem/requests.http).
 
-### BT4 – Hai worker cùng nghe một hàng đợi
+### Câu 3 / BT4 – Nhiều worker cùng đọc một hàng đợi (`Notification.Worker`)
 
-`Notification.Worker` nghe chính `edusubmit.grading.jobs`, ghi nhật ký submission rồi ACK. RabbitMQ phân phối mỗi thông điệp cho một consumer trong nhóm; vì vậy worker thông báo có thể nhận việc của worker chấm, khiến một số submission không được chấm. Đây là chia việc, không phải phát bản sao.
-
-Muốn cả hai dịch vụ cùng nhận sự kiện, dùng fanout exchange và tạo một queue riêng cho mỗi dịch vụ, chẳng hạn queue chấm bài và queue thông báo. Worker chấm publish sự kiện `SubmissionGraded` vào exchange; mỗi queue nhận một bản sao. Cách fanout này là hướng đề xuất của Bài 7, chưa được triển khai trong bài tập này.
+- **Cơ chế phân phối của RabbitMQ (Competing Consumers):** Khi nhiều worker cùng đăng ký tiêu thụ trên **cùng một hàng đợi** (`edusubmit.grading.jobs`), RabbitMQ phân phối **mỗi thông điệp cho đúng một consumer** (theo cơ chế xoay vòng round-robin có xét `prefetchCount`). Sau khi consumer đó gửi `ACK`, thông điệp bị xóa hẳn khỏi hàng đợi và các consumer khác không nhận được nữa.
+- **Chuyện gì xảy ra nếu cho `Notification.Worker` nghe chung `edusubmit.grading.jobs` với `Grading.Worker`:** Hai worker sẽ **chia nhau** các thông điệp trong hàng đợi thay vì cùng nhận đủ. Những bài nộp mà `Notification.Worker` nhận được chỉ bị ghi log thông báo rồi `ACK`, dẫn tới **`Grading.Worker` không bao giờ nhận được các bài đó để chấm điểm** (mất việc chấm bài).
+- **Phân biệt hai trường hợp sử dụng:**
+  - *Nhiều bản sao cùng vai trò* (ví dụ 2–3 tiến trình `Grading.Worker` cùng nghe `edusubmit.grading.jobs` với `prefetch = 1`): **đúng thiết kế**, giúp chia tải (load balancing) và tăng thông lượng xử lý song song.
+  - *Nhiều dịch vụ khác vai trò* (`Grading.Worker` chấm bài và `Notification.Worker` gửi thông báo): **sai thiết kế** nếu dùng chung một queue vì dịch vụ này sẽ lấy mất thông điệp của dịch vụ kia.
+- **Giải pháp đúng:** Tách **mỗi dịch vụ dùng một hàng đợi riêng** và kết nối qua **Fanout Exchange** (hoặc **Topic Exchange**). Khi đó mỗi sự kiện publish lên exchange sẽ được sao chép vào từng queue riêng (ví dụ `edusubmit.grading.jobs` cho dịch vụ chấm bài và `edusubmit.notifications` cho dịch vụ thông báo), hoặc `Grading.Worker` chấm xong sẽ publish sự kiện `SubmissionGraded` lên exchange để `Notification.Worker` đọc từ queue riêng của nó.
 
 ## Phá thử EduSubmit (trang 59)
 
-Bốn ca HTTP đầu dưới đây đã được gửi tới API hiện tại. Các ca RabbitMQ/consumer bổ sung được đối chiếu với hành vi và kết quả ở trang 59–62; chúng không được chạy lại trong lượt này.
+Bốn ca phá thử chính (**PT1 – PT4**) dùng các request tương ứng trong [requests.http](AsyncQueueSubmissionSystem/requests.http). Ảnh trong thư mục `anh/` ghi lại request và phản hồi HTTP thực tế từ `Submission.Api`.
 
-| Thao tác | Dự đoán | Kết quả thật | Giải thích |
-|---|---|---|---|
-| POST thiếu `answerText` | `400`, không tạo job | `400`: `studentId va answerText la bat buoc.` | BT1 kiểm tra dữ liệu trước khi cấp mã và publish; bản chưa có kiểm tra sẽ đẩy job lỗi vào queue. |
-| POST JSON sai cú pháp `{ abc` | `400`, không vào queue | `400 Bad Request` | Minimal API không đọc được JSON body nên handler không chạy. |
-| POST `priority = 9` | `400`, không vào queue | `400`: priority chỉ nhận 1–3 | BT1 giới hạn priority ở cửa vào. |
-| GET submission `9999` | `404 Not Found` | `404` | Mã không có trong bộ nhớ của API. |
-| Tắt RabbitMQ rồi POST hợp lệ | `500` | Trang 59 ghi nhận `BrokerUnreachableException` | API không thể gửi job nếu broker không hoạt động. |
-| Cho `Notification.Worker` nghe cùng queue | Các worker chia nhau job | Trang 62 ghi nhận Notification nhận 3/4 job | Một queue nhiều consumer phân phối mỗi job cho một consumer; muốn sao chép sự kiện cần fanout và queue riêng. |
+| Mã | Thao tác | Dự đoán | Kết quả thật | Giải thích | Ảnh |
+|---|---|---|---|---|---|
+| **PT1** | POST thiếu `answerText` | `400 Bad Request`, không tạo job | `400 Bad Request`: `{"error":"studentId va answerText la bat buoc."}` | BT1 kiểm tra `studentId` và `answerText` trước khi cấp `submissionId` và publish, tránh đẩy job rỗng vào hàng đợi. | ![PT1](anh/PT1.png) |
+| **PT2** | POST JSON sai cú pháp `{ abc` | `400 Bad Request`, không vào queue | `400 Bad Request` | Minimal API không parse được JSON body nên dừng ngay ở lớp binding, handler không chạy và không gửi gì lên RabbitMQ. | ![PT2](anh/PT2.png) |
+| **PT3** | POST `priority = 9` (ngoài khoảng 1–3) | `400 Bad Request`, không vào queue | `400 Bad Request`: `{"error":"priority chi nhan gia tri tu 1 den 3."}` | BT1 chặn giá trị `priority` không hợp lệ ở cửa vào API trước khi tạo bài và publish. | ![PT3](anh/PT3.png) |
+| **PT4** | GET `/api/submissions/9999` (mã không tồn tại) | `404 Not Found` | `404 Not Found` | Mã `9999` không tồn tại trong `SubmissionStore` của API. | ![PT4](anh/PT4.png) |
 
-Các request tái hiện lỗi đầu vào nằm trong [requests.http](AsyncQueueSubmissionSystem/requests.http). Ca RabbitMQ ngừng hoạt động và ca consumer dùng chung được nêu theo kết quả trong giáo trình; không dừng broker đang chạy để tránh ảnh hưởng các phần khác.
+**Các ca phá thử bổ sung (đối chiếu hành vi RabbitMQ/consumer theo giáo trình trang 59–62):**
+- **Tắt RabbitMQ rồi POST hợp lệ:** API trả lỗi `500` (`BrokerUnreachableException`) do không kết nối được broker, đồng thời `store.Remove(submissionId)` thu hồi mã bài vừa tạo.
+- **Cho `Notification.Worker` nghe cùng queue `edusubmit.grading.jobs`:** Các worker chia nhau job theo cơ chế competing consumers nên một số bài không tới được `Grading.Worker`; cần dùng fanout/topic exchange và queue riêng cho từng dịch vụ như đã phân tích ở Câu 3.
