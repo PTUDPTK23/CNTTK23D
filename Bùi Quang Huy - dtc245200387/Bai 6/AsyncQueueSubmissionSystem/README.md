@@ -106,29 +106,29 @@ Kết quả chạy minh họa: Notification.Worker ghi nhật ký các submissio
 
 Build solution thành công:
 
-![Build solution thành công](../Ảnh/build-success.png)
+![Build solution thành công](../anh/build-success.png)
 
 API chạy tại `http://localhost:5000`:
 
-![Submission API đang chạy](../Ảnh/api-running.png)
+![Submission API đang chạy](../anh/api-running.png)
 
 ### RabbitMQ và ba worker
 
 Queue `edusubmit.grading.jobs` trên RabbitMQ:
 
-![RabbitMQ queue](../Ảnh/rabbitmq-queues.png)
+![RabbitMQ queue](../anh/rabbitmq-queues.png)
 
 Log W1:
 
-![Grading worker W1](../Ảnh/worker-w1.png)
+![Grading worker W1](../anh/worker-w1.png)
 
 Log W2:
 
-![Grading worker W2](../Ảnh/worker-w2.png)
+![Grading worker W2](../anh/worker-w2.png)
 
 Log W3:
 
-![Grading worker W3](../Ảnh/worker-w3.png)
+![Grading worker W3](../anh/worker-w3.png)
 
 ### Ảnh cần bổ sung khi chạy lại
 
@@ -140,43 +140,43 @@ Log W3:
 
 Khởi động RabbitMQ:
 
-![Docker tải và chạy RabbitMQ](../Ảnh/docker-rabbitmq-start.png)
+![Docker tải và chạy RabbitMQ](../anh/docker-rabbitmq-start.png)
 
 Tạo solution và project:
 
-![Tạo solution TaskQueueDemo](../Ảnh/taskqueue-project-scaffold.png)
+![Tạo solution TaskQueueDemo](../anh/taskqueue-project-scaffold.png)
 
 Thêm project vào solution và thêm project reference:
 
-![Thêm project vào solution](../Ảnh/taskqueue-add-projects.png)
+![Thêm project vào solution](../anh/taskqueue-add-projects.png)
 
 Thêm RabbitMQ.Client cho sender và worker:
 
-![Thêm RabbitMQ.Client](../Ảnh/taskqueue-add-rabbitmq.png)
+![Thêm RabbitMQ.Client](../anh/taskqueue-add-rabbitmq.png)
 
 Kiểm tra message trong queue:
 
-![Queue TaskQueueDemo](../Ảnh/taskqueue-queue-state.png)
+![Queue TaskQueueDemo](../anh/taskqueue-queue-state.png)
 
 Worker nhận và ACK message:
 
-![TaskProcessor xử lý message](../Ảnh/taskprocessor-consumes.png)
+![TaskProcessor xử lý message](../anh/taskprocessor-consumes.png)
 
 Các lệnh gửi message:
 
-![MessageSender với nhiều trường hợp](../Ảnh/messagesender-cases.png)
+![MessageSender với nhiều trường hợp](../anh/messagesender-cases.png)
 
 Chạy worker thứ hai:
 
-![TaskProcessor worker thứ hai](../Ảnh/taskprocessor-second-worker.png)
+![TaskProcessor worker thứ hai](../anh/taskprocessor-second-worker.png)
 
 ### Ảnh quá trình tạo EduSubmit
 
 Khởi tạo solution và các project:
 
-![Tạo solution EduSubmit](../Ảnh/edusubmit-scaffold.png)
+![Tạo solution EduSubmit](../anh/edusubmit-scaffold.png)
 
 Worker grading nhận và xử lý bài:
 
-![Log Grading.Worker ban đầu](../Ảnh/edusubmit-worker-initial.png)
+![Log Grading.Worker ban đầu](../anh/edusubmit-worker-initial.png)
 
