@@ -11,6 +11,12 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MessageSender", "src\Messag
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaskProcessor", "src\TaskProcessor\TaskProcessor.csproj", "{23D58278-352A-47B6-BBCE-3EECD537A020}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EduSubmit.Contracts", "src\EduSubmit.Contracts\EduSubmit.Contracts.csproj", "{0FE5DB0F-851E-4C8D-95B7-538F8584C8B2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Submission.Api", "src\Submission.Api\Submission.Api.csproj", "{CDE6FD16-CC5B-45F3-BB18-74B9C5448C71}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Grading.Worker", "src\Grading.Worker\Grading.Worker.csproj", "{2D48D87B-F69F-4813-9494-4B3DCDA08CED}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -32,6 +38,18 @@ Global
 		{23D58278-352A-47B6-BBCE-3EECD537A020}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{23D58278-352A-47B6-BBCE-3EECD537A020}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{23D58278-352A-47B6-BBCE-3EECD537A020}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0FE5DB0F-851E-4C8D-95B7-538F8584C8B2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0FE5DB0F-851E-4C8D-95B7-538F8584C8B2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0FE5DB0F-851E-4C8D-95B7-538F8584C8B2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0FE5DB0F-851E-4C8D-95B7-538F8584C8B2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CDE6FD16-CC5B-45F3-BB18-74B9C5448C71}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CDE6FD16-CC5B-45F3-BB18-74B9C5448C71}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CDE6FD16-CC5B-45F3-BB18-74B9C5448C71}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CDE6FD16-CC5B-45F3-BB18-74B9C5448C71}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2D48D87B-F69F-4813-9494-4B3DCDA08CED}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2D48D87B-F69F-4813-9494-4B3DCDA08CED}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2D48D87B-F69F-4813-9494-4B3DCDA08CED}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2D48D87B-F69F-4813-9494-4B3DCDA08CED}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{5BB4CA5D-D8EE-4C53-8485-3DA378C9FFA8} = {DE8BFACE-9D87-4123-86B3-D337D33A3AB2}
