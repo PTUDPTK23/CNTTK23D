@@ -48,7 +48,10 @@ public sealed class QueueWorker(
                 task = null;
             }
 
-            if (task is null)
+            if (task is null ||
+                string.IsNullOrWhiteSpace(task.TaskId) ||
+                string.IsNullOrWhiteSpace(task.TaskName) ||
+                task.Priority is < 1 or > 3)
             {
                 logger.LogWarning("[{W}] Thong diep hong, tu choi (nack, requeue=false): {Json}", _name, json);
                 await channel.BasicNackAsync(ea.DeliveryTag, false, requeue: false);

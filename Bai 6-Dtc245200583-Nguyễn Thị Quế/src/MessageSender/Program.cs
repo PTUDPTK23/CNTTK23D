@@ -9,8 +9,7 @@ var password = Environment.GetEnvironmentVariable("RabbitMQ__Password") ?? "gues
 var malformed = args.Length > 0 && args[0].Equals("hong", StringComparison.OrdinalIgnoreCase);
 var transient = args.Length > 1 && args[1].Equals("tam-thoi", StringComparison.OrdinalIgnoreCase);
 var count = int.TryParse(args.ElementAtOrDefault(0), out var n) ? Math.Clamp(n, 1, 1000) : 5;
-var priorityArgIndex = transient ? 2 : 2;
-var priority = int.TryParse(args.ElementAtOrDefault(priorityArgIndex), out var p) ? p : 1;
+var priority = int.TryParse(args.ElementAtOrDefault(2), out var p) ? p : 1;
 var taskName = args.Length > 1 && !transient ? args[1] : "Cham bai";
 
 if (!malformed && (priority is < 1 or > 3))

@@ -12,6 +12,7 @@ builder.Services.AddSingleton<IConnection>(_ =>
         HostName = builder.Configuration["RabbitMQ:HostName"] ?? "localhost",
         UserName = builder.Configuration["RabbitMQ:UserName"] ?? "guest",
         Password = builder.Configuration["RabbitMQ:Password"] ?? "guest",
+        Port = builder.Configuration.GetValue("RabbitMQ:Port", 5672),
         AutomaticRecoveryEnabled = true,
         NetworkRecoveryInterval = TimeSpan.FromSeconds(10)
     };
