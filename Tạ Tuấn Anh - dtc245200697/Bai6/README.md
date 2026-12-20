@@ -224,7 +224,7 @@ Script tạm dừng giữa các ca để có thể chụp từng kết quả tr�
 
 | Mã | Nội dung cần thấy | Ảnh |
 | --- | --- | --- |
-| CD1 | Terminal có đường dẫn project và mã commit; `Submission.Api` và `Grading.Worker` đang chạy, worker kết nối RabbitMQ thành công. | ![CD1: API và worker chạy đúng](anh/CD1.png) |
+| CD1 | Terminal có đường dẫn project và mã commit; `Submission.Api` và `Grading.Worker` đang chạy, worker kết nối RabbitMQ thành công. | API: ![CD1: Submission.Api đang chạy](anh/CD1.png)<br>Worker: ![CD1: Grading.Worker đang nghe RabbitMQ](anh/CD1-worker.png) |
 | CD2 | RabbitMQ Management tại `http://localhost:15672`, tab **Queues**, hàng `edusubmit.grading.jobs` và các cột **Ready**/**Unacked** nhìn thấy rõ. Có thể chụp lúc worker dừng và queue có message Ready. | ![CD2: RabbitMQ Queues hiển thị Ready và Unacked](anh/CD2.png) |
 
 Lưu ảnh chụp terminal và RabbitMQ thật trong `Bai6/anh/` đúng tên `CD1.png`
