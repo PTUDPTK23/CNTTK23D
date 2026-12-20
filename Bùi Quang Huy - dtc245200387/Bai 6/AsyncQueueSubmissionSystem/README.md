@@ -50,7 +50,49 @@ Notification worker dùng chung queue để minh họa competing consumers:
 $env:WORKER_NAME="N1"; dotnet run --no-build --project .\src\Notification.Worker
 ```
 
-Gửi request bằng `requests.http`. RabbitMQ Management UI mặc định ở `http://localhost:15672` (`guest` / `guest`).
+Gửi request bằng `requests.http`; cả 9 request đều có chỉ thị `@name` để REST Client nhận diện riêng. RabbitMQ Management UI mặc định ở `http://localhost:15672` (`guest` / `guest`).
+
+## Luồng xử lý và trạng thái queue
+
+### Vì sao API trả `202 Accepted`?
+
+`202 Accepted` nghĩa là API đã nhận request để xử lý bất đồng bộ; không có nghĩa bài đã được chấm xong. Response chứa `submissionId`, trạng thái ban đầu `Processing` và `statusUrl`. API chỉ ghi trạng thái ban đầu vào `SubmissionStore`, rồi gọi `BasicPublishAsync` để gửi việc sang RabbitMQ.
+
+Publisher hiện không bật publisher confirms. Vì vậy API không đợi broker xác nhận publish trước khi trả `202`; đặc biệt khi RabbitMQ đang pause, `202` không chứng minh broker đã nhận message. Muốn xác nhận broker đã nhận publish cần bật publisher confirms.
+
+### Luồng 5 bước
+
+```mermaid
+flowchart TD
+    Client["1. Client gửi POST /api/submissions"]
+    API["2. API validate request, cấp submissionId, ghi Processing"]
+    Publish["3. API publish GradingJobMessage"]
+    Response["4. API trả 202 Accepted cùng submissionId và statusUrl"]
+    Queue["RabbitMQ queue: edusubmit.grading.jobs"]
+    Worker["5. Grading.Worker nhận message, chấm bài"]
+    Ack["Worker gửi BasicAck"]
+
+    Client --> API --> Publish
+    Publish --> Response
+    Publish --> Queue --> Worker --> Ack
+```
+
+Worker có thể nhận message ngay sau khi API publish; `202` chỉ cho biết request được nhận để xử lý, không đồng bộ hóa thời điểm chấm xong.
+
+### Phân biệt `Ready` và `Unacked`
+
+| Trạng thái | Ý nghĩa | Điều gì xảy ra tiếp theo |
+| --- | --- | --- |
+| `Ready` | Message còn trong queue, chưa được giao cho consumer. | Chờ một worker nhận message. |
+| `Unacked` | Message đã giao cho worker nhưng chưa được xác nhận bằng ACK/NACK. | Khi worker ACK, message được bỏ khỏi queue; nếu channel đóng trước ACK, RabbitMQ đưa message về `Ready` để giao lại. |
+
+Worker dùng `autoAck: false` và `prefetchCount = 1`, nên mỗi worker chỉ có tối đa một message đang `Unacked`. Xem số lượng bằng:
+
+```powershell
+docker exec edusubmit-rabbitmq rabbitmqctl list_queues name messages_ready messages_unacknowledged consumers
+```
+
+Đây là trạng thái của message trong RabbitMQ, không phải trạng thái lưu trong `SubmissionStore`. Hiện API chỉ lưu `Processing` trong bộ nhớ và worker không cập nhật lại store; vì vậy GET có thể vẫn trả `Processing` ngay cả sau khi worker đã ACK message.
 
 ## Bài tập
 
@@ -85,22 +127,44 @@ docker exec edusubmit-rabbitmq rabbitmqctl list_queues name messages_ready messa
 
 Chạy Grading.Worker và Notification.Worker cùng nghe `edusubmit.grading.jobs`, rồi gửi nhiều bài. Hai consumer **không cùng nhận mỗi message**: RabbitMQ phân phối mỗi message cho một consumer; nếu Notification.Worker nhận và ACK, Grading.Worker sẽ không chấm bài đó. Đây là competing consumers, không phải broadcast.
 
-Kết quả chạy minh họa: Notification.Worker ghi nhật ký các submission `1013`, `1014`, `1015`, trong khi W2 chấm `1012`. Các GET cho `1013`–`1015` vẫn trả `Processing`, vì consumer notification đã ACK message mà không chấm bài. Một queue với nhiều consumer là chia việc, không phải broadcast.
+Kết quả chạy minh họa: Notification.Worker ghi nhật ký các submission `1013`, `1014`, `1015`, trong khi W2 chấm `1012`. Notification.Worker ACK message mà không chấm bài, nên RabbitMQ bỏ các message đó khỏi queue. GET vẫn trả `Processing`: ngoài việc notification không cập nhật trạng thái, implementation hiện tại cũng không có bước để Grading.Worker cập nhật `SubmissionStore` sau khi chấm. Một queue với nhiều consumer là chia việc, không phải broadcast.
 
 Để cả hai dịch vụ nhận bản sao, đề xuất Grading.Worker publish sự kiện `SubmissionGraded` lên một `fanout` exchange, rồi bind queue nhật ký và queue thông báo riêng. Mỗi dịch vụ đọc queue của mình; RabbitMQ sao chép sự kiện đến cả hai queue.
 
 ## Phá thử
 
-| Thao tác | Dự đoán | Kết quả thật (theo ảnh) | Giải thích |
-| --- | --- | --- | --- |
-| POST thiếu `answerText` | API từ chối dữ liệu thiếu trước khi publish. | `400`, không vào hàng đợi. | API kiểm tra `studentId` và `answerText` trước khi tạo job. |
-| POST JSON hỏng (`{ abc`) | API trả `400`; không có message mới trong queue. | `400`, không vào hàng đợi. | Minimal API không parse được request body. |
-| Dừng RabbitMQ rồi POST | API không thể publish; request thất bại. | `500 BrokerUnreachableException`. | Broker không truy cập được. |
-| `docker pause` RabbitMQ rồi POST | Publish có thể chờ đến khi kết nối hồi phục hoặc request bị hủy. | Treo, hết thời gian chờ sau khoảng 40 giây. | Luồng publish chưa có timeout riêng. |
-| Cho `Notification.Worker` nghe cùng queue | Các consumer cùng queue chia nhau message. | Worker lấy 3/4 bài; 3 bài còn `Processing`. | Queue phân phối message cho consumer, không broadcast. |
-| Đổi tên queue ở worker | Worker không nhận được message từ queue API đang publish. | Worker chờ; Management UI có 2 queue. | Tên queue khác nhau tạo/đọc các queue khác nhau. |
+Request hợp lệ dùng làm đối chứng:
+
+![POST hợp lệ trả 202 Accepted](../anh/request-success-202.png)
+
+| Mã | Thao tác | Dự đoán | Kết quả thực tế | Giải thích | Ảnh |
+| --- | --- | --- | --- | --- | --- |
+| PT1 | POST thiếu `answerText` | API từ chối dữ liệu thiếu trước khi publish. | `400 Bad Request`; response báo `studentId va answerText la bat buoc`. | API kiểm tra dữ liệu trước khi tạo job. | ![PT1 - POST thiếu answerText](../anh/PT1.png) |
+| PT2 | POST JSON hỏng (`{ abc`) | API trả `400`; không có message mới trong queue. | `400 Bad Request`; JSON parser báo lỗi cú pháp. | Minimal API không parse được request body. | ![PT2 - JSON hỏng](../anh/PT2.png) |
+| PT3 | Dừng RabbitMQ rồi POST hợp lệ | API không thể publish; request thất bại. | `500 Internal Server Error`, `BrokerUnreachableException`. | Broker không truy cập được tại `127.0.0.1:5672`. | ![PT3 - RabbitMQ đã dừng](../anh/PT3.png) |
+| PT4 | `docker pause` RabbitMQ rồi POST hợp lệ | Request có thể chờ broker hồi phục. | REST Client nhận `202 Accepted` (`submissionId: 1009`). | Publisher không bật publisher confirms nên API không đợi broker xác nhận message. | ![PT4 - POST trả 202](../anh/PT4.png) |
 
 ## Ảnh minh chứng nộp bài
+
+### CD1 - Build và các project đang chạy
+
+![CD1 - build, API và ba worker đang chạy](../anh/CD1.png)
+
+Ảnh chi tiết từng terminal:
+
+![CD1 - Docker và build](../anh/CD1-01-Docker-Build.png)
+
+![CD1 - Submission API](../anh/CD1-02-API.png)
+
+![CD1 - Grading.Worker W1](../anh/CD1-03-W1.png)
+
+![CD1 - Grading.Worker W2](../anh/CD1-04-W2.png)
+
+![CD1 - Grading.Worker W3](../anh/CD1-05-W3.png)
+
+### CD2 - RabbitMQ Ready/Unacked
+
+![CD2 - RabbitMQ queue](../anh/CD2.png)
 
 ### Build và API
 
@@ -130,11 +194,6 @@ Log W3:
 
 ![Grading worker W3](../anh/worker-w3.png)
 
-### Ảnh cần bổ sung khi chạy lại
-
-- **requests.http:** chụp REST Client cho POST `202`, GET status `200`, mã không tồn tại `404`, thiếu `answerText` `400` và JSON hỏng `400`.
-- **BT3:** chụp `Ready/Unacked` trước khi dừng worker, sau đó log `GIAO LAI` khi worker chạy lại.
-- **Git/PR:** chụp danh sách commit và trang PR sau khi tạo.
 
 ### Ảnh quá trình tạo TaskQueueDemo
 
