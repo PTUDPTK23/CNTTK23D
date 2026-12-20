@@ -8,6 +8,10 @@ var hostName = Environment.GetEnvironmentVariable("RabbitMQ__HostName") ?? "loca
 var factory = new ConnectionFactory { HostName = hostName };
 await using var connection = await factory.CreateConnectionAsync("Grading.Worker");
 await using var channel = await connection.CreateChannelAsync();
+using var cancellationTokenSource = new CancellationTokenSource();
+var gradingDelaySeconds = int.TryParse(Environment.GetEnvironmentVariable("GRADING_DELAY_SECONDS"), out var configuredDelay)
+    ? Math.Clamp(configuredDelay, 1, 60)
+    : 2;
 
 await channel.QueueDeclareAsync(
     queue: MessagingNames.GradingQueue,
@@ -30,10 +34,24 @@ consumer.ReceivedAsync += async (_, eventArgs) =>
             return;
         }
 
+        var redelivery = eventArgs.Redelivered ? " (GIAO LAI)" : string.Empty;
+        Console.WriteLine($"Nhan submission {job.SubmissionId}{redelivery}.");
+
+        if (string.IsNullOrWhiteSpace(job.AnswerText))
+        {
+            Console.WriteLine("Loi: answerText bi thieu; message van Unacked de kiem tra PT1.");
+            await Task.Delay(Timeout.InfiniteTimeSpan, cancellationTokenSource.Token);
+            return;
+        }
+
         var score = Grade(job.AnswerText);
-        await Task.Delay(TimeSpan.FromSeconds(2));
+        await Task.Delay(TimeSpan.FromSeconds(gradingDelaySeconds));
         Console.WriteLine($"Da cham submission {job.SubmissionId}: score={score}, student={job.StudentId}");
         await channel.BasicAckAsync(eventArgs.DeliveryTag, multiple: false);
+    }
+    catch (OperationCanceledException) when (cancellationTokenSource.IsCancellationRequested)
+    {
+        // Closing the worker releases the unacknowledged delivery back to RabbitMQ.
     }
     catch (Exception exception)
     {
@@ -49,7 +67,6 @@ await channel.BasicConsumeAsync(
 
 Console.WriteLine($"Grading.Worker dang lang nghe hang doi {MessagingNames.GradingQueue}.");
 Console.WriteLine("Nhan Ctrl+C de dung worker.");
-using var cancellationTokenSource = new CancellationTokenSource();
 Console.CancelKeyPress += (_, eventArgs) =>
 {
     eventArgs.Cancel = true;

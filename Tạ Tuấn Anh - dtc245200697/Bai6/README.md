@@ -196,6 +196,28 @@ cập nhật kết quả chưa thuộc phần thực hành này.
 Các request GET mẫu nằm ở cuối [`requests.http`](AsyncQueueSubmissionSystem/requests.http). Mã submission bắt
 đầu từ `1001` sau mỗi lần khởi động API; mã không tồn tại trả `404`.
 
+### Bảng phá thử
+
+| Ca | Thao tác và kết quả cần quan sát | Ảnh |
+| --- | --- | --- |
+| PT1 | POST thiếu `answerText`: API trả `202`; worker báo lỗi và giữ message chưa ACK, queue hiện `Unacked = 1`. Dừng worker sẽ giải phóng message về queue. | ![PT1: POST thiếu answerText, worker lỗi và message chưa ACK](anh/PT1.png) |
+| PT2 | Dừng RabbitMQ rồi POST: API trả `500` với lỗi kết nối broker (`BrokerUnreachableException`). | ![PT2: POST khi RabbitMQ đã dừng](anh/PT2.png) |
+| PT3 | Dừng `Grading.Worker` giữa lúc chấm: queue đổi từ `Unacked = 1` sang `Ready = 1`; bật worker lại, console in `GIAO LAI` và queue trở về `Ready = 0`. | Trước: ![PT3a: worker dừng khi message chưa ACK](anh/PT3a.png)<br>Sau: ![PT3b: worker mới nhận lại message](anh/PT3b.png) |
+| PT4 | Khi worker dừng, gửi ba bài để queue có `Ready = 3`; bật worker và quan sát queue về `Ready = 0`. | Trước: ![PT4a: ba message đang chờ](anh/PT4a.png)<br>Sau: ![PT4b: worker xử lý xong ba message](anh/PT4b.png) |
+
+Ảnh phải là ảnh chụp terminal thật, lưu trong `anh/` theo tên ở bảng. Cần thấy
+thao tác, kết quả, đường dẫn project có mã sinh viên và mã commit ngắn; nội dung ảnh
+phải khớp với kết quả thực tế của ca.
+
+Chạy lần lượt bốn ca và giữ mỗi kết quả trên terminal để chụp:
+
+```powershell
+dotnet build AsyncQueueSubmissionSystem.slnx
+.\scripts\run-chaos-tests.ps1
+```
+
+Script tạm dừng giữa các ca để có thể chụp từng kết quả trước khi tiếp tục.
+
 ### Ảnh minh chứng AsyncQueueSubmissionSystem
 
 #### Bước 1: EduSubmit.Contracts
