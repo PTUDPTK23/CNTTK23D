@@ -9,6 +9,7 @@ Content-Type: application/json
   "studentId": "SV001",
   "answerText": "Bai lam thu nhat du dai de dat moc diem tam tren muoi."
 }
+# Mong đợi: HTTP 202 Accepted; body có submissionId (1001 nếu API vừa khởi động), status="Processing" và statusUrl="/api/submissions/{submissionId}".
 
 ### Nop bai 2
 POST {{baseUrl}}/api/submissions
@@ -19,6 +20,7 @@ Content-Type: application/json
   "studentId": "SV002",
   "answerText": "Bai lam thu hai de kiem tra xu ly hang doi bat dong bo."
 }
+# Mong đợi: HTTP 202 Accepted; body có submissionId (1002 nếu API vừa khởi động), status="Processing" và statusUrl="/api/submissions/{submissionId}".
 
 ### Nop bai 3
 POST {{baseUrl}}/api/submissions
@@ -29,6 +31,7 @@ Content-Type: application/json
   "studentId": "SV003",
   "answerText": "Bai lam thu ba duoc worker nhan va cham sau hai giay."
 }
+# Mong đợi: HTTP 202 Accepted; body có submissionId (1003 nếu API vừa khởi động), status="Processing" và statusUrl="/api/submissions/{submissionId}".
 
 ### Nop bai 4
 POST {{baseUrl}}/api/submissions
@@ -39,9 +42,12 @@ Content-Type: application/json
   "studentId": "SV004",
   "answerText": "Bai lam thu tu ket thuc minh chung queue duoc xu ly."
 }
+# Mong đợi: HTTP 202 Accepted; body có submissionId (1004 nếu API vừa khởi động), status="Processing" và statusUrl="/api/submissions/{submissionId}".
 
 ### Hoi trang thai submission (doi id theo ket qua POST)
 GET {{baseUrl}}/api/submissions/1001
+# Mong đợi: HTTP 200 OK; body {"submissionId":1001,"status":"Processing"} (1001 phải là id vừa nhận từ POST).
 
 ### Submission khong ton tai
 GET {{baseUrl}}/api/submissions/9999
+# Mong đợi: HTTP 404 Not Found vì submissionId 9999 chưa được tạo.
