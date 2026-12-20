@@ -220,6 +220,17 @@ Script tạm dừng giữa các ca để có thể chụp từng kết quả tr�
 
 ### Ảnh minh chứng AsyncQueueSubmissionSystem
 
+#### Chạy được: CD1 và CD2
+
+| Mã | Nội dung cần thấy | Ảnh |
+| --- | --- | --- |
+| CD1 | Terminal có đường dẫn project và mã commit; `Submission.Api` và `Grading.Worker` đang chạy, worker kết nối RabbitMQ thành công. | ![CD1: API và worker chạy đúng](anh/CD1.png) |
+| CD2 | RabbitMQ Management tại `http://localhost:15672`, tab **Queues**, hàng `edusubmit.grading.jobs` và các cột **Ready**/**Unacked** nhìn thấy rõ. Có thể chụp lúc worker dừng và queue có message Ready. | ![CD2: RabbitMQ Queues hiển thị Ready và Unacked](anh/CD2.png) |
+
+Lưu ảnh chụp terminal và RabbitMQ thật trong `Bai6/anh/` đúng tên `CD1.png`
+và `CD2.png`. Ảnh cần thể hiện đường dẫn project có mã sinh viên và mã commit
+ngắn để đối chiếu.
+
 #### Bước 1: EduSubmit.Contracts
 
 ![Build EduSubmit.Contracts thành công](AsyncQueueSubmissionSystem/screenshots/async-e1-contracts-build.png)
