@@ -1,0 +1,124 @@
+# Lệnh chụp ảnh nộp lại Bài 6
+
+Chạy từng khối trong **PowerShell**. Chụp toàn màn hình Windows, thấy taskbar. Ảnh terminal cần thấy lệnh và đầu ra. Lưu ảnh PNG vào thư mục `Bai6/anh/` với tên đúng ở dưới.
+
+## Chuẩn bị
+
+Mở Docker Desktop. Chạy các dòng dưới đây mỗi khi mở một cửa sổ PowerShell mới để vào đúng bản Bài 6 đang sửa. Địa chỉ `127.0.0.2` dành cho broker thử riêng.
+
+```powershell
+Set-Location -LiteralPath 'C:\Users\haido\.codex\worktrees\bai6-pr\repo\Tạ Hoàng Anh - dtc245200117\Bai6'
+$env:RabbitMQ__HostName = '127.0.0.2'
+```
+
+Trong cửa sổ chuẩn bị, tạo thư mục ảnh, build hai solution và bật broker. Nếu container này đã có sẵn thì dùng `docker start bai6-minh-chung` thay cho `docker run`. Chờ `Ping succeeded` trước khi chạy các project.
+
+```powershell
+New-Item -ItemType Directory -Force anh | Out-Null
+dotnet build .\TaskQueueDemo\TaskQueueDemo.slnx
+dotnet build .\AsyncQueueSubmissionSystem\AsyncQueueSubmissionSystem.slnx
+docker run -d --name bai6-minh-chung -p 127.0.0.2:5672:5672 -p 127.0.0.2:15672:15672 rabbitmq:3-management
+docker exec bai6-minh-chung rabbitmq-diagnostics -q ping
+```
+
+Để chạy lại **TaskQueueDemo**, gửi trước từ một cửa sổ rồi chạy worker ở cửa sổ khác. Mỗi cửa sổ chạy hai dòng chuẩn bị ở trên trước.
+
+```powershell
+dotnet run --no-build --project .\TaskQueueDemo\src\MessageSender -- 5 'Minh chung'
+docker exec bai6-minh-chung rabbitmqctl list_queues name messages_ready messages_unacknowledged
+```
+
+```powershell
+dotnet run --no-build --project .\TaskQueueDemo\src\TaskProcessor
+```
+
+Thấy đủ năm dòng `Acked` thì có thể dừng TaskProcessor bằng Ctrl+C. Ảnh gửi và ảnh nhận của TaskQueueDemo đã có trong `docs/`.
+
+## CD1.png · EduSubmit chạy và chấm
+
+Xếp cửa sổ API, worker và cửa sổ gửi yêu cầu cạnh nhau. Chạy hai dòng chuẩn bị trong từng cửa sổ. Giữ cửa sổ API mở cho đến hết PT4.
+
+**Cửa sổ API**
+
+```powershell
+dotnet run --no-build --project .\AsyncQueueSubmissionSystem\src\Submission.Api -- --urls http://localhost:5000
+```
+
+**Cửa sổ worker**
+
+```powershell
+$env:SubmissionApi__BaseUrl = 'http://localhost:5000'
+$env:WORKER_NAME = 'W1'
+$env:GRADING_DELAY_SECONDS = '2'
+dotnet run --no-build --project .\AsyncQueueSubmissionSystem\src\Grading.Worker
+```
+
+**Cửa sổ gửi yêu cầu**. Giữ cửa sổ này cho các bước sau. Hàm dưới đây in mã HTTP và nội dung phản hồi, kể cả khi API trả lỗi.
+
+```powershell
+function Send-Bai6([string]$Json) {
+    try {
+        $r = Invoke-WebRequest -UseBasicParsing -Uri 'http://localhost:5000/api/submissions' -Method Post -ContentType 'application/json' -Body $Json
+        "HTTP $([int]$r.StatusCode) $($r.Content)"
+    } catch {
+        if (-not $_.Exception.Response) { throw }
+        "HTTP $([int]$_.Exception.Response.StatusCode) $($_.ErrorDetails.Message)"
+    }
+}
+$valid = '{"assignmentId":1,"studentId":"SV001","answerText":"RabbitMQ chuyen viec cham bai sang worker chay nen.","priority":3}'
+Send-Bai6 $valid
+Send-Bai6 '{"assignmentId":1,"studentId":"SV002","answerText":"Thu muc uu tien sai.","priority":9}'
+```
+
+Chụp `CD1.png` khi thấy API nghe ở cổng 5000, HTTP 202, HTTP 400 và dòng worker `Da cham` có `priority=3`.
+
+## PT1.png · Thiếu answerText
+
+```powershell
+Send-Bai6 '{"assignmentId":1,"studentId":"PT1"}'
+```
+
+Chụp khi terminal hiện lệnh và HTTP 400.
+
+## PT2.png · JSON sai cú pháp
+
+```powershell
+Send-Bai6 '{ abc'
+```
+
+Chụp khi terminal hiện lệnh và HTTP 400.
+
+## PT3.png · Tắt RabbitMQ trong lúc API còn chạy
+
+Giữ API chạy. Dừng Grading.Worker bằng Ctrl+C trước khi chạy các dòng dưới đây. Chỉ dừng container `bai6-minh-chung` đã tạo để chụp ảnh.
+
+```powershell
+docker stop bai6-minh-chung
+Send-Bai6 $valid
+```
+
+Chụp khi terminal hiện lệnh và HTTP 503. Sau đó bật lại broker, chờ `Ping succeeded` và để Grading.Worker vẫn dừng.
+
+```powershell
+docker start bai6-minh-chung
+docker exec bai6-minh-chung rabbitmq-diagnostics -q ping
+```
+
+## CD2.png và PT4.png · Dừng worker rồi nộp ba bài
+
+Để Grading.Worker tắt. Giữ API và RabbitMQ chạy.
+
+```powershell
+1..3 | ForEach-Object {
+    $job = @{ assignmentId = 1; studentId = "PT4-SV$_"; answerText = 'Thu nop khi worker dang tat.' }
+    Send-Bai6 ($job | ConvertTo-Json -Compress)
+}
+docker exec bai6-minh-chung rabbitmqctl list_queues name messages_ready messages_unacknowledged consumers
+```
+
+- `PT4.png` chụp terminal có ba mã HTTP 202 và dòng `edusubmit.grading.jobs` với `Ready=3`, `Unacked=0`. Giữ worker tắt để hai giá trị này hiện khi chụp CD2.
+- `CD2.png` mở [RabbitMQ Queues](http://127.0.0.2:15672/#/queues), đăng nhập bằng tài khoản demo `guest` / `guest` và chụp bảng có cột Ready, Unacked. Dòng `edusubmit.grading.jobs` cần hiện Ready = 3, Unacked = 0.
+
+Sau khi chụp, chạy lại lệnh Grading.Worker ở mục CD1 để xử lý ba bài. Khi thấy ba dòng `Da cham`, có thể dừng API và worker bằng Ctrl+C rồi chạy `docker stop bai6-minh-chung`.
+
+Gửi lại sáu ảnh để nhúng vào README và nhật ký. Nếu giá trị trên ảnh khác mô tả, ghi lại giá trị thực tế và kiểm tra trước khi dùng làm minh chứng.

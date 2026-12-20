@@ -196,7 +196,7 @@ Trên broker thử ở `127.0.0.2`, bốn lượt POST đều trả 202 với c�
 
 ## EduSubmit – Bước 5. Chạy luồng nộp và chấm bài
 
-Bật RabbitMQ trước, chạy `dotnet run --project src/Submission.Api` rồi dùng `requests.http` nộp bốn bài trước khi bật `dotnet run --project src/Grading.Worker`. Trong lượt thử, worker chấm lần lượt bài 1001–1004, mỗi bài 8 điểm. Sau khi chấm, hàng đợi về Ready = 0 và Unacked = 0. Ở phạm vi bước 5, API vẫn lưu `Processing` và điểm xuất hiện trong log worker.
+Bật RabbitMQ trước, chạy `dotnet run --project src/Submission.Api` rồi dùng [requests.http](../requests.http) ở thư mục Bai6 để nộp bốn bài trước khi bật `dotnet run --project src/Grading.Worker`. Trong lượt thử, worker chấm lần lượt bài 1001–1004, mỗi bài 8 điểm. Sau khi chấm, hàng đợi về Ready = 0 và Unacked = 0. Ở phạm vi bước 5, API vẫn lưu `Processing` và điểm xuất hiện trong log worker.
 
 Các ca bổ sung cho thấy thiếu `answerText` trả 400, câu trả lời ngắn được nhận với 202, và dừng broker thử nghiệm làm POST trả 503. GET mã của lần gửi thất bại trả 404.
 
@@ -241,7 +241,7 @@ sequenceDiagram
     C->>A: 5. Poll GET /api/submissions/{id} (lặp đến khi Graded)
 ```
 
-Mã `202 Accepted` có nghĩa là bài nộp đã được tiếp nhận và đưa vào hàng đợi để xử lý bất đồng bộ, **chưa chấm xong** (trạng thái ban đầu là `Processing`).
+**Câu 1. Vì sao POST trả 202 Accepted thay vì 200 OK?** Khi RabbitMQ xác nhận đã nhận việc, API đã hoàn thành bước tiếp nhận bài. Tại thời điểm trả phản hồi, worker còn phải chấm và API chưa có điểm để trả. HTTP 202 diễn đạt đúng trạng thái đó. Nếu API chờ chấm xong rồi trả điểm ngay trong phản hồi POST, HTTP 200 sẽ phù hợp với luồng đồng bộ ấy. Trong luồng hiện tại, POST trả `Processing` và `statusUrl`. GET theo URL đó trả HTTP 200 khi tra cứu thành công, với `Processing` hoặc `Graded` tùy tiến độ.
 
 ### Kiểm tra vòng đời và chia tải
 
@@ -263,7 +263,9 @@ Mã `202 Accepted` có nghĩa là bài nộp đã được tiếp nhận và đ�
   | `W3` | `1003, 1006, 1009` | `3` | `Ready = 0`, `Unacked = 0` |
 
 - **BT3 (tùy chọn – đã kiểm chứng):** Dừng worker trước khi ack khiến RabbitMQ trả thông điệp từ `Unacked` về `Ready` và giao lại cho worker khác; kết quả `Graded` được cập nhật theo đúng mã bài cũ.
-- **BT4 (tùy chọn – phân tích theo slide, chưa chạy thử):** Hai worker đọc cùng một hàng đợi là **competing consumers** và sẽ chia nhau thông điệp (mỗi thông điệp chỉ giao cho một worker). Để **broadcast** mỗi thông điệp tới tất cả consumer, cần dùng **fanout exchange** kết hợp **một hàng đợi riêng cho mỗi consumer**.
+**Câu 3 và BT4. Nhiều worker đọc cùng một hàng đợi thì chuyện gì xảy ra?** Với ba `Grading.Worker` trên `edusubmit.grading.jobs`, RabbitMQ giao mỗi lượt nhận của một bài cho một worker. Các worker chia nhau xử lý theo khả năng nhận việc, nên tỉ lệ 4/3/3 trong BT2 có thể thay đổi. Nếu một worker dừng trước khi ACK, bài có thể được giao lại.
+
+Nếu `Notification.Worker` cũng đọc hàng đợi đó, nó cạnh tranh nhận việc với `Grading.Worker`. Nếu nó chỉ ghi thông báo rồi ACK, bài nó nhận có thể kẹt ở `Processing` vì dịch vụ chấm không nhận bài đó. Slide trang 62 ghi nhận 3 trong 4 bài gặp tình huống này trong lượt minh họa. Giữ hàng đợi việc chấm riêng cho `Grading.Worker`. Sau khi chấm, worker phát sự kiện `SubmissionGraded` qua fanout exchange, với hàng đợi riêng cho thông báo và hàng đợi riêng cho nhật ký. Mỗi hàng đợi được gắn vào exchange nhận một bản sao sự kiện. Phần này là phương án thiết kế theo slide.
 - **So sánh Callback `PUT` và Fanout event:** Callback `PUT /api/submissions/{id}/result` cập nhật trực tiếp trạng thái vào `Submission.Api` để client poll; fanout event phù hợp khi nhiều dịch vụ cần nhận thông báo kết quả độc lập hoặc đẩy real-time.
 - **So sánh REST, gRPC và Queue:** REST và gRPC phù hợp giao tiếp đồng bộ, phản hồi tức thì; hàng đợi (RabbitMQ) tách rời bên gửi và bên xử lý, chịu tải đột biến, đảm bảo độ tin cậy qua `durable` và `ack`, đồng thời dễ mở rộng số lượng worker.
 
@@ -274,13 +276,19 @@ Mã `202 Accepted` có nghĩa là bài nộp đã được tiếp nhận và đ�
 
 ### Phá thử EduSubmit
 
-| Thao tác | Dự đoán | Kết quả thật | Giải thích |
-| --- | --- | --- | --- |
-| POST thiếu `answerText` | API từ chối trước khi publish | `400 Bad Request` | Dữ liệu bắt buộc được kiểm tra trước khi tạo việc |
-| POST JSON sai cú pháp | API không đưa dữ liệu vào hàng đợi | `400 Bad Request` | ASP.NET không bind được body JSON |
-| Tắt RabbitMQ rồi POST | API báo không nhận bài; GET mã đó là 404 | `503 Service Unavailable`, GET `404` | Publisher confirm thất bại nên không lưu `Processing` giả |
-| Tắt worker, POST ba bài, rồi bật lại | Việc nằm chờ và được xử lý tiếp | `Ready=3`, sau khi bật worker cả ba `Graded` | Hàng durable giữ việc khi không có consumer |
-| Dừng W1 lúc đang chấm, bật W2 | Bài chưa ack được giao lại | `Unacked=1` → `Ready=1` → cùng mã `Graded` bởi W2 | `autoAck=false`; broker chỉ bỏ việc sau ack |
-| Chạy ba worker rồi gửi mười bài | Các worker cùng chia việc, không mất mã | 10 mã duy nhất `Graded`; cuối lượt `Ready=0`, `Unacked=0` | Competing consumers cùng đọc một hàng đợi; prefetch giới hạn việc đang giữ |
+| Thao tác | Dự đoán | Kết quả | Giải thích | Ảnh |
+| --- | --- | --- | --- | --- |
+| PT1. POST thiếu `answerText` | API từ chối trước khi gửi việc | HTTP 400 | API kiểm tra trường bắt buộc trước khi publish. Đây là hành vi sau khi bổ sung validation. | Chờ `../anh/PT1.png` |
+| PT2. POST JSON hỏng | API từ chối khi đọc body | HTTP 400 | Minimal API không đọc được JSON nên chưa đi đến bước publish. | Chờ `../anh/PT2.png` |
+| PT3. Tắt RabbitMQ rồi POST | API báo dịch vụ tạm không sẵn sàng | HTTP 503 | API bắt lỗi kết nối broker và không lưu bài dưới trạng thái `Processing`. | Chờ `../anh/PT3.png` |
+| PT4. Dừng worker, nộp ba bài rồi chạy lại worker | Ba bài nằm chờ và được chấm khi worker chạy lại | Ba phản hồi HTTP 202. Trước khi bật lại worker, `Ready=3`, `Unacked=0`. | Broker giữ việc trong hàng đợi khi chưa có consumer. | Chờ `../anh/PT4.png` |
+
+### Ảnh minh chứng chạy được
+
+- CD1 (`../anh/CD1.png`): chờ ảnh terminal API, worker và lệnh gửi bài. Ảnh cần thể hiện HTTP 202, lỗi priority trả HTTP 400 và log `Da cham` có priority.
+- CD2 (`../anh/CD2.png`): chờ ảnh trang RabbitMQ Queues có cột Ready và Unacked.
+
+Xem [lệnh PowerShell để chụp CD1, CD2 và PT1–PT4](lenh-chup-anh.md).
+
 
 Trạng thái và điểm hiện lưu trong bộ nhớ của `Submission.Api`; khởi động lại API sẽ mất lịch sử tra cứu. RabbitMQ giữ các việc chưa ack trong hàng durable, nhưng lưu kết quả bền vững cần thêm kho dữ liệu ngoài phạm vi bước này. Luồng phản hồi bằng event/SignalR thuộc Bài 7.

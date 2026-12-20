@@ -1,0 +1,70 @@
+@baseUrl = http://localhost:5000
+# Sau khi gửi ca 2, thay 1001 bằng submissionId trong phản hồi nếu cần.
+@submissionId = 1001
+
+### 1. GET trang gốc -> 200
+GET {{baseUrl}}/
+
+### 2. Nộp bài hợp lệ -> 202 Processing và statusUrl
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "RabbitMQ decouples the HTTP submission API from background grading workers using durable queues and publisher confirms."
+}
+
+### 3. Tra trạng thái -> 200 Processing, sau khi worker chấm -> 200 Graded
+GET {{baseUrl}}/api/submissions/{{submissionId}}
+
+### 4. Tra mã không có -> 404
+GET {{baseUrl}}/api/submissions/999999
+
+### 5. Thiếu answerText -> 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV003"
+}
+
+### 6. JSON hỏng có chủ ý -> 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 7. BT1: priority=3 -> 202, worker in priority=3
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV005",
+  "answerText": "Bai nop uu tien muc 3.",
+  "priority": 3
+}
+
+### 8. BT1: priority=9 -> 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV006",
+  "answerText": "Bai nop voi priority khong hop le.",
+  "priority": 9
+}
+
+### 9. RabbitMQ tắt -> 503
+# Chỉ chạy khi đã dừng broker thử, giữ API chạy. Bật lại broker sau khi thử.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV-OFFLINE",
+  "answerText": "Thu nop bai khi broker da dung."
+}
