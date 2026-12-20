@@ -62,12 +62,12 @@ TaskQueueDemo/
 #### Bước 1: Khởi chạy và kiểm tra RabbitMQ
 RabbitMQ chạy trong Docker container `edusubmit-rabbitmq`, giao diện quản trị Management UI truy cập tại cổng `15672` hiển thị phiên bản **RabbitMQ 3.13.7** / **Erlang 26.2.5.16** với trạng thái ban đầu `Connections: 0`, `Queues: 0`, `Consumers: 0`.
 
-![Giao diện RabbitMQ Management UI ban đầu](New%20folder/B1-p2.png)
+![Giao diện RabbitMQ Management UI ban đầu](anh/B1-p2.png)
 
 #### Bước 2: Tạo Solution, ba Project và cài đặt `RabbitMQ.Client` `7.2.2`
 Cài đặt `RabbitMQ.Client` phiên bản `7.2.2` cho `MessageSender` và `TaskProcessor`, `TaskProcessor` có thêm `Microsoft.Extensions.Hosting`, sau đó build toàn bộ solution `TaskQueueDemo.slnx` thành công.
 
-![Cài đặt package và build TaskQueueDemo.slnx](New%20folder/B2-p2.png)
+![Cài đặt package và build TaskQueueDemo.slnx](anh/B2-p2.png)
 
 #### Bước 3: Xây dựng hợp đồng thông điệp `TaskMessage`
 Trong [TaskMessage.cs](TaskQueueDemo/src/Messaging.Contracts/TaskMessage.cs), định nghĩa tên queue dùng chung `demo.task.queue` và record `TaskMessage`:
@@ -87,7 +87,7 @@ public sealed record TaskMessage(
     DateTimeOffset CreatedAt);
 ```
 
-![Code TaskMessage.cs và build solution](New%20folder/b3-p2.png)
+![Code TaskMessage.cs và build solution](anh/b3-p2.png)
 
 #### Bước 4: Xây dựng Producer `MessageSender`
 Trong [Program.cs](TaskQueueDemo/src/MessageSender/Program.cs):
@@ -107,7 +107,7 @@ docker exec edusubmit-rabbitmq rabbitmqctl list_queues name messages_ready messa
 
 Kết quả quan sát được: `demo.task.queue` có `messages_ready = 5`, `messages_unacknowledged = 0`, `durable = true`.
 
-![Gửi 5 message và kiểm tra Ready = 5, Unacked = 0](New%20folder/b4-p2.png)
+![Gửi 5 message và kiểm tra Ready = 5, Unacked = 0](anh/b4-p2.png)
 
 #### Bước 5 & 6: Xây dựng Consumer `TaskProcessor` (`BackgroundService`) và cấu hình Prefetch, ACK/NACK
 - Trong [Program.cs](TaskQueueDemo/src/TaskProcessor/Program.cs): đăng ký `IConnection` dạng `Singleton` (bật `AutomaticRecoveryEnabled = true`) và đăng ký `QueueWorker` bằng `builder.Services.AddHostedService<TaskProcessor.QueueWorker>();`.
@@ -121,9 +121,9 @@ Kết quả quan sát được: `demo.task.queue` có `messages_ready = 5`, `mes
 
 > **Ghi nhận thực tế từ ảnh `b5-p2.png` và `b6-p2.png`:** Ở bước đầu khi chạy `dotnet run --project src/TaskProcessor`, file `QueueWorker.cs` từng bị đặt nhầm vào thư mục `src/MessageSender` và `TaskProcessor/Program.cs` vẫn đang chạy `Worker` mặc định (`TaskProcessor.Worker[0] Worker running at: ...`). Sau khi khắc phục (đưa `QueueWorker.cs` về `src/TaskProcessor` và đăng ký `QueueWorker`), các bước kiểm thử ở `b7.1-p2.png` – `b7.3-p2.png` đã chạy đúng `TaskProcessor.QueueWorker`.
 
-![Chạy TaskProcessor lần đầu khi vẫn còn Worker mặc định](New%20folder/b5-p2.png)
+![Chạy TaskProcessor lần đầu khi vẫn còn Worker mặc định](anh/b5-p2.png)
 
-![Tiếp tục ghi nhận Worker mặc định chạy và QueueWorker.cs đang nằm nhầm thư mục](New%20folder/b6-p2.png)
+![Tiếp tục ghi nhận Worker mặc định chạy và QueueWorker.cs đang nằm nhầm thư mục](anh/b6-p2.png)
 
 ### 4. Khái niệm cốt lõi trong Phần 2
 - **Ready và Unacked:**
@@ -144,7 +144,7 @@ Kết quả quan sát được: `demo.task.queue` có `messages_ready = 5`, `mes
    ```
    Trong ảnh `b7.1-p2.png`, `W1` đã nhận và `ACK` lần lượt `TASK-0001` đến `TASK-0005` (`Tong da xu ly: 5`), còn `W2` khởi động sau và lắng nghe `demo.task.queue` với `prefetch=1`.
 
-   ![Kiểm thử chạy hai Worker W1 và W2](New%20folder/b7.1-p2.png)
+   ![Kiểm thử chạy hai Worker W1 và W2](anh/b7.1-p2.png)
 
 2. **Kiểm thử lỗi tạm thời (`requeue=true`):**
    ```powershell
@@ -152,7 +152,7 @@ Kết quả quan sát được: `demo.task.queue` có `messages_ready = 5`, `mes
    ```
    Trong ảnh `b7.2-p2.png`, `W1` nhận `TASK-0001` và ghi cảnh báo `[W1] TASK-0001 loi tam thoi -> nack, requeue=true`; sau đó RabbitMQ giao lại cho `W2` và `W2` xử lý thành công (`[W2] Xong TASK-0001 -> ack. Tong da xu ly: 1`).
 
-   ![Kiểm thử NACK requeue=true giữa W1 và W2](New%20folder/b7.2-p2.png)
+   ![Kiểm thử NACK requeue=true giữa W1 và W2](anh/b7.2-p2.png)
 
 3. **Kiểm thử thông điệp hỏng (`requeue=false`):**
    ```powershell
@@ -160,7 +160,7 @@ Kết quả quan sát được: `demo.task.queue` có `messages_ready = 5`, `mes
    ```
    Trong ảnh `b7.3-p2.png`, `W1` nhận thông điệp và ghi lỗi `[W1] Thong diep hong, tu choi (nack, requeue=false): { day-khong-phai-json`.
 
-   ![Kiểm thử NACK requeue=false với thông điệp hỏng](New%20folder/b7.3-p2.png)
+   ![Kiểm thử NACK requeue=false với thông điệp hỏng](anh/b7.3-p2.png)
 
 4. **Kiểm tra `Ready = 0, Unacked = 0` cuối phiên:** Chưa có ảnh chụp màn hình lệnh `rabbitmqctl list_queues` hoặc Management UI ở thời điểm kết thúc phần 2.
 
@@ -231,7 +231,7 @@ AsyncQueueSubmissionSystem/
 - **Bước 1 – Tạo Solution, Project Reference và `Messages.cs`:**
   Thêm 3 project vào `AsyncQueueSubmissionSystem.slnx`, thêm reference từ `Submission.Api` và `Grading.Worker` tới `EduSubmit.Contracts`, build thành công.
 
-  ![Tạo Solution AsyncQueueSubmissionSystem và Messages.cs](New%20folder/b1-p3.png)
+  ![Tạo Solution AsyncQueueSubmissionSystem và Messages.cs](anh/b1-p3.png)
 
 - **Bước 2 – Chạy `Submission.Api` tại cổng `5000` và kiểm thử `POST /api/submissions`:**
   ```powershell
@@ -240,12 +240,12 @@ AsyncQueueSubmissionSystem/
   Trong ảnh `b2-p3.png`, gọi `POST` tới `/api/submissions` bằng `Invoke-WebRequest` trả về mã trạng thái **`202`** và nội dung:
   `{"submissionId":1001,"status":"Processing","statusUrl":"/api/submissions/1001"}`.
 
-  ![Chạy Submission.Api cổng 5000 và nhận HTTP 202](New%20folder/b2-p3.png)
+  ![Chạy Submission.Api cổng 5000 và nhận HTTP 202](anh/b2-p3.png)
 
 - **Bước 3 – Kiểm tra package `RabbitMQ.Client` `7.2.2` và build lại Solution:**
   `dotnet list src/Submission.Api package` xác nhận `RabbitMQ.Client` `7.2.2` và `dotnet build AsyncQueueSubmissionSystem.slnx` thành công.
 
-  ![Kiểm tra RabbitMQ.Client 7.2.2 và build AsyncQueueSubmissionSystem.slnx](New%20folder/b3-p3.png)
+  ![Kiểm tra RabbitMQ.Client 7.2.2 và build AsyncQueueSubmissionSystem.slnx](anh/b3-p3.png)
 
 - **Các bước kiểm thử chưa có ảnh minh chứng:**
   - Gửi 4 bài khi `Grading.Worker` chưa chạy và chụp `Ready = 4, Unacked = 0`.
@@ -411,7 +411,7 @@ Bảng đối chiếu các kịch bản phá thử hệ thống `EduSubmit` (g�
 
 ## J. Báo cáo kiểm tra ảnh minh chứng
 
-- **Các ảnh đã sử dụng (12/12 ảnh trong `New folder/`):**
+- **Các ảnh đã sử dụng (12/12 ảnh trong `anh/`):**
   - Phần 2: `B1-p2.png`, `B2-p2.png`, `b3-p2.png`, `b4-p2.png`, `b5-p2.png`, `b6-p2.png`, `b7.1-p2.png`, `b7.2-p2.png`, `b7.3-p2.png`.
   - Phần 3: `b1-p3.png`, `b2-p3.png`, `b3-p3.png`.
 - **Các bước chưa có ảnh minh chứng:**
