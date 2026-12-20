@@ -21,7 +21,7 @@ Nếu đã tạo container, dùng `docker start edusubmit-rabbitmq`. Mở [Rabbi
 
 ## Ba câu giải thích
 
-1. **Vì sao trả 202?** Client gửi bài → API kiểm tra dữ liệu → API đẩy việc vào RabbitMQ và trả `202` kèm `Location` → worker nhận và chấm bài → worker ACK. `202` nghĩa là đã nhận bài để xử lý, không có nghĩa là đã chấm xong. Bài này chưa có luồng trả kết quả từ worker về API nên GET vẫn trả `Processing`.
+1. **Vì sao POST trả `202 Accepted` thay vì `200 OK`?** Client gửi bài → API kiểm tra dữ liệu → API đưa việc vào RabbitMQ và trả `202` kèm `Location` → worker nhận và chấm bài → worker ACK. Lúc POST trả về, API mới nhận bài để chấm nền, chưa chờ kết quả chấm. `202` nói rõ công việc đã được tiếp nhận nhưng chưa hoàn tất; `200` chỉ nói yêu cầu thành công, không thể hiện bài còn chờ chấm. Client dùng URL trong `Location` để hỏi trạng thái. GET có thể trả `200` vì việc **đọc trạng thái** đã thành công, dù bài vẫn là `Processing`. Bài này chưa có luồng cập nhật điểm từ worker về API.
 2. **Worker tắt thì bài đi đâu?** Nếu RabbitMQ vẫn chạy, bài còn trong hàng đợi. `Ready` là việc chưa giao; `Unacked` là việc đã giao nhưng chưa có ACK. Worker bật lại thì xử lý các bài chờ. Nếu mất kết nối trước ACK, RabbitMQ có thể giao lại việc đó.
 3. **Ba worker nhận 10 bài thế nào?** Các worker dùng chung hàng đợi và `prefetch=1`; mỗi worker nhận thêm việc khi còn chỗ. Lượt thử chia 4/3/3 như bảng dưới, không phải tỷ lệ cố định. Bài đã giao mà chưa ACK có thể được xử lý lại.
 
