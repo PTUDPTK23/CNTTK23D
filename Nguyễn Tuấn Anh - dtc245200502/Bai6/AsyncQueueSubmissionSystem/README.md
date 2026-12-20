@@ -37,6 +37,13 @@ Máy khách ──(1) POST /api/submissions──▶ Submission.Api (:5000)
 - **Vì sao trả `202 Accepted` thay vì `200 OK`:** API chỉ tiếp nhận yêu cầu và đưa việc vào hàng đợi, chưa chấm ngay trong kết nối HTTP nên trả `202` ("đã nhận, đang xử lý") kèm `statusUrl` để hỏi lại sau.
 - **`Ready` và `Unacked`:** `Ready` là số thông điệp đang chờ trong hàng đợi để giao cho worker; `Unacked` là số thông điệp đã giao cho worker nhưng chưa được xác nhận xong (`BasicAckAsync`).
 
+## Ảnh chạy được (`Bai6/anh/CD1.png`, `Bai6/anh/CD2.png`)
+
+| Mã | Minh chứng | Ảnh tại `Bai6/anh` |
+| --- | --- | --- |
+| `CD1` | Chạy đúng, thấy terminal các project (`Submission.Api` và `Grading.Worker`) | ![CD1](../anh/CD1.png) |
+| `CD2` | Trang RabbitMQ Management `Queues` (`http://localhost:15672/#/queues`) thấy cột `Ready` / `Unacked` | ![CD2](../anh/CD2.png) |
+
 ## Minh chứng thực hành tại `Bai6/ảnh`
 
 > Bấm vào tên file ảnh bên dưới để mở trực tiếp ảnh tại thư mục `Bai6/ảnh`:
@@ -101,11 +108,11 @@ Máy khách ──(1) POST /api/submissions──▶ Submission.Api (:5000)
 
 ## Phá thử
 
-| Thao tác | Dự đoán | Kết quả thật | Giải thích |
-| --- | --- | --- | --- |
-| `POST` thiếu `answerText` *(chạy trước BT1 validation)* | API chưa kiểm tra đầu vào vẫn trả `202`, worker lỗi null và không `ack` được | `202`; worker lỗi `NullReferenceException`, `Unacked = 1` kẹt mãi *(sau BT1 API chặn và trả `400`)* | Trước BT1 không validate ở API nên lỗi rơi vào worker trước khi `BasicAckAsync` |
-| `POST` JSON hỏng `{ abc` *(đã chạy thực tế)* | API từ chối ngay khi đọc body, không đẩy vào hàng đợi | `400 Bad Request`, không vào hàng đợi | Minimal API tự từ chối khi deserialize JSON lỗi |
-| Tắt RabbitMQ rồi `POST` *(đối chiếu giáo trình)* | API không kết nối được broker nên trả lỗi `500` | `500 BrokerUnreachableException` | Phụ thuộc chuyển từ worker sang message broker |
-| `docker pause` RabbitMQ rồi `POST` *(đối chiếu giáo trình)* | Kết nối treo chờ broker phản hồi đến khi hết timeout | Treo, hết giờ chờ sau 40 giây | Không đặt timeout ngắn khi gửi thông điệp |
-| `Notification.Worker` nghe chung queue *(đã chạy thực tế — BT4)* | Hai worker chia nhau thông điệp trên cùng 1 hàng đợi | `Notification.Worker` lấy mất `3/4` bài (`1014`–`1016`), chỉ `1013` được chấm | Một hàng đợi = chia việc giữa các consumer (competing consumers) |
-| Đổi `GradingQueue` ở worker *(đối chiếu giáo trình)* | Worker lắng nghe sai hàng đợi nên không nhận được việc | Worker chờ mãi; tạo 2 hàng đợi trên `15672` | Khai báo khác tên = tạo hàng đợi mới |
+| Ca | Thao tác | Dự đoán | Kết quả thật | Giải thích | Ảnh |
+| --- | --- | --- | --- | --- | --- |
+| `PT1` | `POST` thiếu `answerText` (`SV999`) | API từ chối dữ liệu thiếu trường bắt buộc, không đẩy vào hàng đợi | `400 Bad Request`: `{"error":"studentId va answerText la bat buoc."}` | Đã kiểm tra đầu vào tại `Submission.Api` (BT1); trước BT1 lỗi lọt xuống worker gây `NullReferenceException` và kẹt `Unacked = 1` | ![PT1](../anh/PT1.png) |
+| `PT2` | `POST` body rỗng / JSON hỏng | API từ chối ngay khi đọc body, không đẩy vào hàng đợi | `400 Bad Request` (`BadHttpRequestException`), không vào hàng đợi | Minimal API tự từ chối khi đọc/deserialize body JSON lỗi hoặc rỗng | ![PT2](../anh/PT2.png) |
+| `PT3` | Tắt RabbitMQ (`docker stop edusubmit-rabbitmq`) rồi `POST` | API không kết nối được broker nên trả lỗi `500` | `500 Internal Server Error` (`BrokerUnreachableException`) | Phụ thuộc chuyển từ worker sang message broker | ![PT3](../anh/PT3.png) |
+| `PT4` | `docker pause edusubmit-rabbitmq` rồi `POST` | Kết nối treo chờ broker phản hồi do không đặt timeout ngắn | Request bị treo ở trạng thái `Waiting...` không nhận được phản hồi | Không đặt timeout ngắn khi gửi thông điệp, kết nối AMQP bị đóng băng | ![PT4](../anh/PT4.png) |
+| `PT5` | `Notification.Worker` nghe chung queue | Hai worker chia nhau thông điệp trên cùng 1 hàng đợi | `Notification.Worker` lấy mất `3/4` bài (`1014`–`1016`), chỉ `1013` được chấm | Một hàng đợi = chia việc giữa các consumer (competing consumers) | — |
+| `PT6` | Đổi `GradingQueue` ở worker | Worker lắng nghe sai hàng đợi nên không nhận được việc | Worker chờ mãi; tạo 2 hàng đợi trên `15672` | Khai báo khác tên = tạo hàng đợi mới | — |
