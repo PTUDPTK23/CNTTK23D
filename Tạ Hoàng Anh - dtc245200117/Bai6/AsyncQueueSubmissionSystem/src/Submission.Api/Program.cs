@@ -66,7 +66,7 @@ app.MapPost("/api/submissions", async (
             or TimeoutException)
     {
         app.Logger.LogError(ex, "Failed to publish grading job for submission {SubmissionId}.", submissionId);
-        return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+        return Results.StatusCode(StatusCodes.Status500InternalServerError);
     }
 
     const string status = "Processing";
