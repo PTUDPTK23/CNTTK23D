@@ -1,6 +1,7 @@
 @baseUrl = http://localhost:5000
 
 ### 1. Nop bai hop le (mong doi 202 Accepted; bam 4 lan -> 1001..1004, Ready = 4)
+# @name submitValid
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -12,6 +13,7 @@ Content-Type: application/json
 }
 
 ### 2. Priority 3 (hop le, worker log priority=3)
+# @name submitPriorityThree
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -23,6 +25,7 @@ Content-Type: application/json
 }
 
 ### 3. Priority 9 (khong hop le, mong doi 400 Bad Request; khong vao queue)
+# @name rejectPriorityNine
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -34,6 +37,7 @@ Content-Type: application/json
 }
 
 ### 4. Thieu priority (tuong thich client cu, mac dinh priority=1)
+# @name submitWithoutPriority
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -44,6 +48,7 @@ Content-Type: application/json
 }
 
 ### 5. Thieu answerText (mong doi 400 Bad Request, khong vao queue)
+# @name rejectMissingAnswerText
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -54,6 +59,7 @@ Content-Type: application/json
 }
 
 ### 6. Thieu studentId (mong doi 400 Bad Request, khong vao queue)
+# @name rejectMissingStudentId
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
@@ -64,12 +70,15 @@ Content-Type: application/json
 }
 
 ### 7. Xem trang thai bai vua nop (mong doi 200 OK)
+# @name getSubmissionStatus
 GET {{baseUrl}}/api/submissions/1001
 
 ### 8. Xem ma khong ton tai (mong doi 404 Not Found)
+# @name getMissingSubmission
 GET {{baseUrl}}/api/submissions/9999
 
 ### 9. Gui JSON hong (mong doi 400 Bad Request, khong vao hang doi)
+# @name rejectMalformedJson
 POST {{baseUrl}}/api/submissions
 Content-Type: application/json
 
