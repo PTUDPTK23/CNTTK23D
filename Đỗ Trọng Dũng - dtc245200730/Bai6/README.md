@@ -7,7 +7,7 @@ Sinh viên: **Đỗ Trọng Dũng – dtc245200730**
 | `TaskQueueDemo` | `Messaging.Contracts`, `MessageSender`, `TaskProcessor` | Ví dụ cơ bản: gửi việc vào hàng đợi `demo.task.queue`, Worker Service nhận, ack/nack |
 | `AsyncQueueSubmissionSystem` | `EduSubmit.Contracts`, `Submission.Api` (cổng 5000), `Grading.Worker` | EduSubmit: API nhận bài trả 202 ngay, worker chấm ở nền qua hàng đợi `edusubmit.grading.jobs` |
 
-RabbitMQ chạy trong **WSL Ubuntu** (máy em không dùng Docker Desktop mà dùng docker trong Ubuntu của em): cổng AMQP 5672, trang quản trị http://localhost:15672 (guest / guest).
+RabbitMQ chạy trong **WSL Ubuntu**, cài trực tiếp bằng `apt` (không qua Docker): cổng AMQP 5672, trang quản trị http://localhost:15672 (guest / guest).
 
 ---
 
@@ -151,25 +151,25 @@ Gửi các ca từ `../requests.http`. Chạy ca có tên `submitDefault` trư�
 
 ### Bước 7. Chạy thử và phá thử
 
-Phần lớn ảnh được chụp toàn màn hình Windows khi ứng dụng .NET chạy trên Windows và RabbitMQ chạy trong Ubuntu WSL. Ảnh solution EduSubmit, PT3b và PT4b là ảnh toàn màn hình của một lần chạy riêng trong Ubuntu WSL. Các mã bài bắt đầu lại từ 1001 mỗi lần khởi động API. Kết quả trạng thái hàng đợi đọc bằng `rabbitmqctl list_queues`.
+Ảnh CD1, CD2, PT1, PT2 được chụp lại ngày 20/12/2026 trên commit `c36a38a`: toàn màn hình Windows, gồm ba cửa sổ PowerShell (API, worker, gửi bài) và trang Queues của RabbitMQ. Các ảnh còn lại chụp ngày 18/12/2026. Ảnh solution EduSubmit, PT3b và PT4b là ảnh toàn màn hình của một lần chạy riêng trong Ubuntu WSL. Mã `0188728` trong ảnh ngày 18/12 là commit thêm ảnh, sau đó được gộp vào `b535e27`; phần code không đổi. Các mã bài bắt đầu lại từ 1001 mỗi lần khởi động API. Kết quả trạng thái hàng đợi đọc bằng `rabbitmqctl list_queues`.
 
 | Ca chạy đúng | Thao tác | Kết quả | Ảnh |
 |---|---|---|---|
-| CD1 | Để worker tắt, nộp 4 bài 1001–1004 | Cả 4 lượt trả 202 (57–246 ms). `Ready=4, Unacked=0`. GET bài 1001 trả 200/Processing | ![CD1, nhận 4 bài khi worker tắt](anh/CD1.png) |
-| CD2 | Bật worker và đợi chấm 4 bài | Worker chấm đủ 1001–1004. Phần log thấy trong ảnh ghi các bài 1002–1004, với `priority=3` ở bài 1003. Hàng đợi về `Ready=0, Unacked=0` | ![CD2, worker chấm 4 bài](anh/CD2.png) |
+| CD1 | Để worker tắt, nộp 4 bài 1001–1004 (bài 1004 có `priority=3`) | Cả 4 lượt trả 202 (49–144 ms). `Ready=4, Unacked=0`. GET bài 1001 trả 200/Processing | ![CD1, nhận 4 bài khi worker tắt](anh/CD1.png) |
+| CD2 | Bật worker và đợi chấm 4 bài | Worker chấm đủ 1001–1004, mỗi bài 2 giây, bài 1004 in `priority=3`. Hàng đợi về `Ready=0, Unacked=0` | ![CD2, worker chấm 4 bài](anh/CD2.png) |
 
 | Ca | Thao tác | Dự đoán | Kết quả và giải thích | Ảnh |
 |---|---|---|---|---|
-| PT1 | Để worker chạy, POST thiếu `answerText` ở cuối buổi | HTTP 202, worker báo lỗi, giữ 1 việc Unacked | HTTP 202, bài #1010. Worker báo thiếu `AnswerText` và giữ việc chưa ack. `Ready=0, Unacked=1` | ![PT1, thiếu AnswerText và giữ một việc Unacked](anh/PT1.png) |
-| PT2 | Chạy `rabbitmqctl stop_app`, POST một bài, rồi `rabbitmqctl start_app` | HTTP 500 vì broker không nhận thông điệp | HTTP 500 với `BrokerUnreachableException` (35 ms), API ghi lỗi kết nối. Broker hoạt động lại sau ca thử | ![PT2, broker tắt và API trả 500](anh/PT2.png) |
+| PT1 | Để worker chạy, POST thiếu `answerText` | HTTP 202, worker báo lỗi, giữ 1 việc Unacked | HTTP 202, bài #1007. Worker báo thiếu `AnswerText` và giữ việc chưa ack. `Ready=0, Unacked=1` | ![PT1, thiếu AnswerText và giữ một việc Unacked](anh/PT1.png) |
+| PT2 | Tắt worker, chạy `rabbitmqctl stop_app`, POST một bài, rồi `rabbitmqctl start_app` | HTTP 500 vì broker không nhận thông điệp | HTTP 500 với `BrokerUnreachableException`, API ghi lỗi kết nối. Trang quản trị báo `could not connect to server`, số Ready/Unacked trên trang là số cũ trước khi tắt. Broker hoạt động lại sau `start_app` | ![PT2, broker tắt và API trả 500](anh/PT2.png) |
 | PT3 | Tăng `GRADING_DELAY_SECONDS` cho W1 (3600 giây ở ảnh PT3a), nộp bài, tắt W1 khi đang chấm, rồi bật W2 | `Unacked=1` về `Ready=1`, W2 nhận lại và chấm | #1005 có `Ready=0, Unacked=1` khi W1 giữ. Khi W1 tắt thì `Ready=1, Unacked=0`. W2 in `GIAO LAI`, chấm xong đưa hai số về 0 | ![PT3a, W1 đang chấm](anh/PT3a.png)<br>![PT3b, W2 nhận lại bài](anh/PT3b.png) |
 | PT4 | Tắt worker, nộp 3 bài rồi bật lại | API nhận cả 3 bài, hàng đợi từ Ready 3 về 0 khi worker chấm | #1006–#1008 đều trả 202 (50–75 ms) trong ảnh PT4a, `Ready=3, Unacked=0`. Worker chấm đủ 3 bài và `Ready=0, Unacked=0` | ![PT4a, 3 bài chờ trong queue](anh/PT4a.png)<br>![PT4b, worker xử lý hết hàng đợi](anh/PT4b.png) |
 
-JSON hỏng và `priority=9` trả 400 trước khi gửi vào queue. GET mã 999999 trả 404. Chạy PT1 trên queue thử riêng và thực hiện sau cùng. Việc thiếu `AnswerText` được giữ lại có chủ đích để quan sát lỗi theo đề bài. Do prefetch bằng 1, worker đang giữ việc lỗi sẽ không nhận thêm việc.
+JSON hỏng và `priority=9` trả 400 trước khi gửi vào queue. GET mã 999999 trả 404. PT1 chạy sau cùng. Việc thiếu `AnswerText` được giữ lại có chủ đích để quan sát lỗi theo đề bài. Do prefetch bằng 1, worker đang giữ việc lỗi sẽ không nhận thêm việc.
 
 ### Bước 8. Trả lời ba câu hỏi và bài nâng cao
 
-1. **Máy khách phải chờ bao lâu?** Với cuộc gọi gRPC đồng bộ ở Bài 5, máy khách chờ khoảng thời gian chấm 2 giây cộng thêm thời gian gọi. Ở Bài 6, lượt POST hợp lệ trong ảnh CD1 và PT4a trả 202 trong 50–246 ms. API chờ xác nhận gửi từ RabbitMQ. Hai giây chấm vẫn diễn ra ở tiến trình nền.
+1. **Máy khách phải chờ bao lâu?** Với cuộc gọi gRPC đồng bộ ở Bài 5, máy khách chờ khoảng thời gian chấm 2 giây cộng thêm thời gian gọi. Ở Bài 6, lượt POST hợp lệ trong ảnh CD1 và PT4a trả 202 trong khoảng 49–144 ms. API chờ xác nhận gửi từ RabbitMQ. Hai giây chấm vẫn diễn ra ở tiến trình nền.
 2. **Worker tắt trong lúc sinh viên nộp bài thì sao?** Nếu RabbitMQ vẫn hoạt động, API có thể chấp nhận bài và broker giữ thông điệp bền trên queue bền. Khi worker khởi động lại, RabbitMQ giao những việc có trạng thái Ready. Nếu RabbitMQ tắt, ca PT2 cho thấy API không thể nhận bài và trả 500.
 3. **Ba worker chấm mười bài thế nào?** Mỗi lần giao, broker chọn một consumer. Prefetch 1 giúp từng worker chỉ giữ một bài chưa xác nhận. Nếu worker chết trước khi ack, bài có thể được giao lại. Tác vụ có tác dụng phụ trong hệ thống thật cần chống xử lý trùng theo mã bài.
 
