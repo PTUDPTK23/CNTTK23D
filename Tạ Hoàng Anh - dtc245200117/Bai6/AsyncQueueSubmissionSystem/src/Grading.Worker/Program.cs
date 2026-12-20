@@ -79,6 +79,12 @@ consumer.ReceivedAsync += async (_, ea) =>
         return;
     }
 
+    if (ea.Redelivered)
+    {
+        Console.WriteLine(
+            $"[{DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss}] [{workerName}] GIAO LAI submission {job.SubmissionId}");
+    }
+
     var trimmedLength = job.AnswerText.Trim().Length;
     var score = trimmedLength switch
     {
