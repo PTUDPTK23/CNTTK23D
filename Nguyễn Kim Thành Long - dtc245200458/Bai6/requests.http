@@ -1,0 +1,67 @@
+﻿@baseUrl = http://localhost:5000
+
+### Ca 1: Nop bai hop le (Priority = Normal) -> 202 Accepted
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "DTC245200458",
+  "assignmentId": "Bai6",
+  "content": "Bai nop hop le 1",
+  "priority": "Normal"
+}
+
+### Ca 2: Nop bai hop le (Priority = High) -> 202 Accepted
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "DTC245200458",
+  "assignmentId": "Bai6",
+  "content": "Bai nop uu tien cao",
+  "priority": "High"
+}
+
+### Ca 3: Nop bai hop le (Priority = Low) -> 202 Accepted
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "DTC245200458",
+  "assignmentId": "Bai6",
+  "content": "Bai nop uu tien thap",
+  "priority": "Low"
+}
+
+### Ca 4: Priority sai gia tri -> 400 Bad Request
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "DTC245200458",
+  "assignmentId": "Bai6",
+  "content": "Test priority sai",
+  "priority": "Urgent"
+}
+
+### Ca 5: Thieu studentId -> 400 Bad Request
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "",
+  "assignmentId": "Bai6",
+  "content": "Thieu ma sinh vien",
+  "priority": "Normal"
+}
+
+### Ca 6: Thieu content -> 400 Bad Request
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "studentId": "DTC245200458",
+  "assignmentId": "Bai6",
+  "content": "",
+  "priority": "Normal"
+}
