@@ -1,0 +1,42 @@
+@submission = http://localhost:5200
+@notification = http://localhost:5300
+@id = {{submit.response.body.$.submissionId}}
+
+### 1. Submission.Api
+# Mong đợi: 200
+GET {{submission}}/
+
+### 2. Notification.Api
+# Mong đợi: 200, student = dtc245200620
+GET {{notification}}/
+
+### 3. Nộp bài
+# Mong đợi: 202, Processing
+# @name submit
+POST {{submission}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"dtc245200620","answerText":"Su kien la mot su that da xay ra, publisher khong biet ai nhan."}
+
+### 4. Xem trạng thái ở Submission.Api
+# Mong đợi: 200, Processing
+GET {{submission}}/api/submissions/{{id}}
+
+### 5. Xem điểm sau khi worker chấm
+# Mong đợi: 200, Graded, score = 8 sau khoảng 2 giây
+GET {{notification}}/api/submissions/{{id}}/notifications
+
+### 6. Không có bài nộp
+# Mong đợi: 404
+GET {{submission}}/api/submissions/99999999
+
+### 7. Không có thông báo
+# Mong đợi: 404
+GET {{notification}}/api/submissions/99999999/notifications
+
+### 8. Thiếu câu trả lời
+# Mong đợi: 400
+POST {{submission}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"dtc245200620"}
