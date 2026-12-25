@@ -95,7 +95,7 @@ await Task.Delay(Timeout.InfiniteTimeSpan);
 static async Task PublishGradedEventAsync(
     IChannel channel,
     SubmissionGradedEvent gradedEvent)
-{
+{   
     var body = Encoding.UTF8.GetBytes(
         JsonSerializer.Serialize(gradedEvent));
 
@@ -110,7 +110,7 @@ static async Task PublishGradedEventAsync(
 
     await channel.BasicPublishAsync(
         exchange: MessagingNames.SubmissionEventsExchange,
-        routingKey: MessagingNames.SubmissionGradedRoutingKey,
+       routingKey: "submission.grade",
         mandatory: false,
         basicProperties: properties,
         body: body);
@@ -128,4 +128,4 @@ static int Grade(string answerText)
         >= 12 => 6,
         _ => 3
     };
-}
+}   
