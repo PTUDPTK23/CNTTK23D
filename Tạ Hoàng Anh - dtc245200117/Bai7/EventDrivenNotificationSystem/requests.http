@@ -2,6 +2,11 @@
 @noti = http://localhost:5300
 @id = 11701
 
+# Chạy Submission.Api, Grading.Worker và Notification.Api trước khi thử.
+# Khởi động lại Submission.Api để ca 3 tạo mã 11701.
+# Nếu đã nộp bài trước đó, sửa @id theo submissionId mà ca 3 trả về.
+# Chạy ca 4 sau ca 3; chờ worker chấm và Notification.Api nhận sự kiện rồi chạy ca 5.
+
 ### 1. Mong đợi: 200 – Submission.Api chạy
 GET {{api}}/
 
@@ -26,7 +31,7 @@ GET {{noti}}/api/submissions/99999/notifications
 ### 7. Mong đợi: 404 – bài nộp không tồn tại ở API
 GET {{api}}/api/submissions/99999
 
-### 8. Mong đợi: 400 – JSON hỏng
+### 8. Mong đợi: 400 – JSON hỏng có chủ ý
 POST {{api}}/api/submissions
 Content-Type: application/json
 
