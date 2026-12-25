@@ -213,4 +213,18 @@ dotnet run --project src/EventPublisher -- order.created.v2
 
 Phần code của PubSubDemo đã hoàn thành đến Bước 7. Đã có đủ hai ảnh bắt buộc của Bước 6 là B2.png và B3.png. Đã có đủ ba ảnh kiểm thử Bước 7: P7-duplicate.png (chống trùng), P7-v2.png (phiên bản 2.0), P7-exclusive.png (queue exclusive). Chưa thực hiện các ca phá thử của Phần 4.
 
-Phần 3 EventDrivenNotificationSystem giữ nguyên tệp StudentInfo.cs đã chuẩn bị ở Bước 0.
+## Phần 3 - EduSubmit 7.3
+
+### Bước 1 - Tạo solution và năm project (trang 18-20)
+
+Đã tạo EventDrivenNotificationSystem.slnx với năm project net10.0: EduSubmit.Contracts, Submission.Api, Grading.Worker, Notification.Api và Submission.RealtimeClient. Bốn chương trình tham chiếu EduSubmit.Contracts. Submission.Api, Grading.Worker và Notification.Api dùng RabbitMQ.Client 7.2.2; máy khách dùng Microsoft.AspNetCore.SignalR.Client 10.0.15.
+
+Hai project web được cấu hình launchSettings.json với profile http, không tự mở trình duyệt: Submission.Api chạy cổng 5200, Notification.Api chạy cổng 5300. Cả hai appsettings.json có RabbitMq.HostName là localhost. Đã thêm .gitignore, bỏ Class1.cs mẫu; bin/obj không đưa vào Git.
+
+| Ca | Mong đợi | Kết quả thực tế |
+| --- | --- | --- |
+| E1-1 | dotnet build không lỗi | Build succeeded, 0 Warning(s), 0 Error(s) |
+| E1-2 | Solution có đúng 5 project | dotnet sln list liệt kê đủ năm project, tệp slnx có 5 Project |
+
+Bước này mới tạo khung chương trình theo hướng dẫn; các chức năng REST, chấm bài, nhận sự kiện và SignalR sẽ được viết ở các bước sau. Hướng dẫn không yêu cầu ảnh B riêng tại E1; ảnh B4-B6 sẽ chụp khi triển khai tới các bước chạy tương ứng.
+
