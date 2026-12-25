@@ -43,3 +43,6 @@ Content-Type: application/json
 
 { "assignmentId": 1, "studentId":
 
+### 9. Hub SignalR sẵn sàng
+# Mong đợi: 200, có connectionId
+POST {{noti}}/hubs/submissions/negotiate?negotiateVersion=1

@@ -1,14 +1,17 @@
-// ===== Bước 6: Notification.Api – BÊN NHẬN SỰ KIỆN (chưa có SignalR) =====
-// BackgroundService nghe RabbitMQ, lưu vào kho, cho đọc lại bằng GET.
+// ===== Bài 7 – PI 7.3: Notification.Api – một tiến trình, hai vai =====
+// (1) BackgroundService nghe RabbitMQ (dịch vụ <-> dịch vụ), lưu vào kho, cho đọc lại bằng GET.
+// (2) SignalR hub đẩy thông báo xuống máy khách (dịch vụ -> máy khách).
 using System.Collections.Concurrent;
 using System.Text;
 using System.Text.Json;
 using EduSubmit.Contracts;
+using Microsoft.AspNetCore.SignalR;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddSignalR();
 builder.Services.AddSingleton<NotificationStore>();
 builder.Services.AddHostedService<RabbitMqGradedEventSubscriber>();
 
@@ -30,7 +33,28 @@ app.MapGet("/api/submissions/{submissionId:int}/notifications", (
     return message is null ? Results.NotFound() : Results.Ok(message);
 });
 
+app.MapHub<SubmissionHub>("/hubs/submissions");
+
 app.Run();
+
+// ===== Mã nguồn 7.12: hub nhóm kết nối theo mã bài nộp =====
+public sealed class SubmissionHub : Hub
+{
+    // Máy khách gọi WatchSubmission(27901) -> vào nhóm "submission:27901"
+    public Task WatchSubmission(int submissionId)
+    {
+        Console.WriteLine($"{StudentInfo.Tag} Ket noi {Context.ConnectionId} theo doi {SubmissionGroups.ForSubmission(submissionId)}");
+        return Groups.AddToGroupAsync(
+            Context.ConnectionId,
+            SubmissionGroups.ForSubmission(submissionId));
+    }
+}
+
+public static class SubmissionGroups
+{
+    public static string ForSubmission(int submissionId) =>
+        $"submission:{submissionId}";
+}
 
 // Kho trong bộ nhớ (hệ thống thật: CSDL hoặc cache dùng chung)
 public sealed class NotificationStore
@@ -56,6 +80,7 @@ public sealed class NotificationStore
 public sealed class RabbitMqGradedEventSubscriber(
     IConfiguration configuration,
     NotificationStore store,
+    IHubContext<SubmissionHub> hubContext,
     ILogger<RabbitMqGradedEventSubscriber> logger) : BackgroundService
 {
     private readonly string _hostName = configuration["RabbitMq:HostName"] ?? "localhost";
@@ -110,11 +135,24 @@ public sealed class RabbitMqGradedEventSubscriber(
 
             store.Save(gradedEvent);
 
-            logger.LogInformation(
-                "{Tag} Nhan event submission.graded: submission {SubmissionId} score={Score} -> da luu",
-                StudentInfo.Tag, gradedEvent.SubmissionId, gradedEvent.Score);
+            var notification = new SubmissionNotification(
+                gradedEvent.SubmissionId,
+                gradedEvent.StudentId,
+                gradedEvent.Score,
+                gradedEvent.Status,
+                gradedEvent.GradedAt);
 
-            // Lưu xong mới ack
+            // Chỉ nhóm đang theo dõi bài nộp này mới nhận
+            await hubContext.Clients
+                .Group(SubmissionGroups.ForSubmission(gradedEvent.SubmissionId))
+                .SendAsync("SubmissionGraded", notification, stoppingToken);
+
+            logger.LogInformation(
+                "{Tag} Nhan event submission.graded: submission {SubmissionId} score={Score} -> da gui SignalR nhom {Group}",
+                StudentInfo.Tag, gradedEvent.SubmissionId, gradedEvent.Score,
+                SubmissionGroups.ForSubmission(gradedEvent.SubmissionId));
+
+            // Lưu và gửi xong mới ack
             await channel.BasicAckAsync(eventArgs.DeliveryTag, multiple: false, cancellationToken: stoppingToken);
         };
 
