@@ -128,7 +128,24 @@ Hướng dẫn còn yêu cầu ảnh B4 gồm cả bốn cửa sổ và ảnh B5
 
 ### E9 – Kiểm thử bằng `requests.http`
 
-Hoàn thiện tám ca theo hướng dẫn, ghi `# Mong đợi: ...` cạnh từng request, chạy và ghi kết quả thực tế. Kiểm tra các ca thành công, `404` và JSON không hợp lệ `400`.
+Tệp [requests.http](EventDrivenNotificationSystem/requests.http) có tám ca. Chạy ca 3 trước ca 4 và 5 để REST Client lấy mã từ phản hồi `submit`. Chờ khoảng 3 giây trước khi gửi ca 5.
+
+Ảnh phản hồi ca 5 trong lần kiểm tra tiếp theo (HTTP 200, Graded).
+
+![Bước 9 – B6 – phản hồi ca 5](anh/Bước%209%20–%20B6%20–%20requests.http%20ca%205%20Graded.png)
+
+Kết quả chạy thật với MSSV `dtc245200599` và submission `59901`.
+
+| Ca | HTTP | Kết quả |
+|---|---|---|
+| 1 | 200 | Submission.Api chạy |
+| 2 | 200 | Notification.Api trả MSSV |
+| 3 | 202 | Processing, có statusUrl |
+| 4 | 200 | Processing |
+| 5 | 200 | Graded, score 8 |
+| 6 | 404 | Chưa có thông báo |
+| 7 | 404 | Mã bài không tồn tại |
+| 8 | 400 | JSON không hợp lệ |
 
 ## Phá thử PT1–PT4
 
@@ -169,7 +186,7 @@ Trả lời câu hỏi về nhiều worker cùng đọc một queue, sự khác 
 | `anh/B3.png` | PubSubDemo: chống trùng hoặc phiên bản event | Chưa bổ sung |
 | `anh/B4.png` | EduSubmit: worker và notification subscriber | Chưa bổ sung |
 | `anh/B5.png` | EduSubmit: luồng SignalR end-to-end | Chưa bổ sung |
-| `anh/B6.png` | `requests.http`, gồm response ca 5 `200 Graded` | Chưa bổ sung |
+| [Bước 9 – B6](anh/Bước%209%20–%20B6%20–%20requests.http%20ca%205%20Graded.png) | Phản hồi ca 5 `200 Graded` | Đã thêm vào README |
 | `anh/Bước 4 – Grading.Worker nhận job và chấm (chưa phát sự kiện).png` | Worker nhận job, chấm xong và ACK | Đã thêm vào README |
 | `anh/B7.png` | BT1 Analytics.Worker (nếu làm bài cộng điểm) | Chưa bổ sung |
 

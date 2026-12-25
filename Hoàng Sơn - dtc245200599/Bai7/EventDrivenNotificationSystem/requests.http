@@ -1,0 +1,42 @@
+# Bài 7, EduSubmit. Chạy Submission.Api, Notification.Api và Grading.Worker trước.
+# Gửi ca 3 trước ca 4 và ca 5. Ca 5 cần đợi khoảng 3 giây sau ca 3.
+# REST Client dùng phản hồi của ca 3 để lấy đúng mã bài nộp.
+@api = http://localhost:5200
+@noti = http://localhost:5300
+@studentId = dtc245200599
+@id = {{submit.response.body.$.submissionId}}
+
+### 1. Mong đợi: 200, Submission.Api đang chạy và có MSSV
+GET {{api}}/
+
+### 2. Mong đợi: 200, Notification.Api đang chạy và có MSSV
+GET {{noti}}/
+
+### 3. Mong đợi: 202 Processing, trả mã bài nộp và statusUrl
+# @name submit
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "{{studentId}}",
+  "answerText": "Su kien la mot su that da xay ra, publisher khong biet ai nhan."
+}
+
+### 4. Mong đợi: 200 Processing, Submission.Api giữ trạng thái tiếp nhận
+GET {{api}}/api/submissions/{{id}}
+
+### 5. Mong đợi: 200 Graded và score, gửi sau ca 3 khoảng 3 giây
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### 6. Mong đợi: 404, chưa có thông báo cho mã này
+GET {{noti}}/api/submissions/99999/notifications
+
+### 7. Mong đợi: 404, mã bài nộp không tồn tại
+GET {{api}}/api/submissions/99999
+
+### 8. Mong đợi: 400 Bad Request, JSON cố ý không hợp lệ
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId":
