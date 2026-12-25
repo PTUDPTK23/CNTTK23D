@@ -6,7 +6,7 @@ Sinh viên: **Dương Ngô Hùng** – MSSV **dtc245200279** – lớp CNTT K23D
 |---|---|
 | `PubSubDemo/` | PI 7.2: publisher phát sự kiện lên topic exchange `demo.events`, mỗi subscriber một hàng đợi riêng, chống trùng theo `EventId` |
 | `EventDrivenNotificationSystem/` | PI 7.3: EduSubmit – nộp bài, worker chấm và phát `submission.graded`, `Notification.Api` nhận rồi đẩy SignalR tới máy khách |
-| `anh/` | Ảnh các bước B1–B6, phá thử PT1–PT4, ảnh chạy đúng CD1 |
+| `anh/` | Ảnh các bước B1–B6, phá thử PT1–PT4, ảnh chạy đúng CD1, BT1 B7 |
 
 Build cả hai solution: 0 Warning, 0 Error. MSSV đặt trong `StudentInfo.cs` của mỗi solution, nên mã sự kiện có dạng `EVT-0279-…` và mã bài nộp bắt đầu từ `27901`.
 
@@ -33,6 +33,7 @@ EduSubmit – đứng ở `EventDrivenNotificationSystem/`, mỗi lệnh một c
 dotnet run --project src/Submission.Api            # cổng 5200
 dotnet run --project src/Notification.Api          # cổng 5300
 dotnet run --project src/Grading.Worker
+dotnet run --project src/Analytics.Worker           # BT1, không bắt buộc
 dotnet run --project src/Submission.RealtimeClient
 ```
 
@@ -126,3 +127,17 @@ Số liệu: ở PT4, cùng một `EventId` được giao 2 lần. Có khối `T
 Trong `Grading.Worker`, lệnh phát sự kiện đứng trước lệnh ack. Nếu ack trước rồi worker sập, RabbitMQ đã xóa job mà sự kiện chưa được phát, sinh viên không bao giờ nhận được điểm. Nếu phát trước rồi sập khi chưa ack, RabbitMQ giao lại job, bài được chấm lại và sự kiện có thể phát hai lần. Trùng thì còn xử lý được, mất thì không, nên chọn phát trước.
 
 RabbitMQ giao "ít nhất một lần" nên subscriber phải chịu được tin trùng: nhớ `EventId` đã xử lý, gặp lại thì bỏ qua và vẫn ack. Trong bài, tin trùng được tạo bằng chế độ `dup`; em chưa thử làm worker sập giữa lúc phát và lúc ack.
+
+## 6. BT1 – Analytics.Worker (cộng điểm)
+
+Dịch vụ thứ ba đếm số bài đã nhận và số bài đã chấm.
+
+- `Submission.Api`: sau khi đẩy job thì phát thêm sự kiện `submission.received` lên exchange `edusubmit.submission.events`.
+- `Analytics.Worker`: hàng đợi bền riêng `edusubmit.analytics.submission-events`, bind hai routing key `submission.received` và `submission.graded`.
+- `Grading.Worker` và `Notification.Api`: **không sửa dòng nào**. Hàng đợi riêng nên `Notification.Api` vẫn nhận đủ sự kiện của mình.
+
+Kết quả (ảnh B7): nộp 27901 và 27902, `Analytics.Worker` in đủ hai loại sự kiện cho từng bài, cuối cùng "da nhan 2 bai, da cham 2 bai"; máy khách vẫn nhận điểm qua SignalR sau 2 giây.
+
+Số đếm dựa trên mã bài đã gặp, không cộng dồn, nên tin bị giao trùng không làm sai kết quả. Đã thử gửi lại sự kiện `submission.graded` của bài 27901: số bài đã chấm vẫn là 2. Hạn chế: số đếm chỉ lưu trong bộ nhớ, tắt `Analytics.Worker` thì đếm lại từ 0.
+
+![B7](anh/B7.png)
