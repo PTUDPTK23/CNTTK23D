@@ -1,0 +1,9 @@
+﻿CA1 200
+CA2 {"service":"Notification.Api","student":"dtc245200583","status":"running"}
+CA3 202 {"submissionId":58301,"status":"Processing","statusUrl":"/api/submissions/58301"}
+CA4 {"submissionId":58301,"status":"Processing"}
+CA5 {"submissionId":58301,"studentId":"dtc245200583","score":8,"status":"Graded","gradedAt":"2026-12-25T01:25:40.0604671+00:00"}
+CA6 404
+CA7 404
+CA8 0
+CA9 {"negotiateVersion":1,"connectionId":"YP_EJsRYO9flr4oSgEklwA","connectionToken":"J8EmwUKTrqRN2nxyLNnNSQ","availableTransports":[{"transport":"WebSockets","transferFormats":["Text","Binary"]},{"transport":"ServerSentEvents","transferFormats":["Text"]},{"transport":"LongPolling","transferFormats":["Text","Binary"]}]}
