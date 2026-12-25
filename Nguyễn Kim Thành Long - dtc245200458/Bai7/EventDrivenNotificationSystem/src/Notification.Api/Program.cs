@@ -2,10 +2,12 @@
 using System.Text;
 using System.Text.Json;
 using EduSubmit.Contracts;
+using Microsoft.AspNetCore.SignalR;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddSignalR();
 builder.Services.AddSingleton<NotificationStore>();
 builder.Services.AddHostedService<RabbitMqGradedEventSubscriber>();
 
@@ -26,7 +28,11 @@ app.MapGet("/api/submissions/{submissionId:int}/notifications", (
     return message is null ? Results.NotFound() : Results.Ok(message);
 });
 
+app.MapHub<SubmissionHub>("/hubs/submissions");
+
 app.Run();
+
+public sealed class SubmissionHub : Hub { }
 
 public sealed class NotificationStore
 {
@@ -49,6 +55,7 @@ public sealed class NotificationStore
 public sealed class RabbitMqGradedEventSubscriber(
     IConfiguration configuration,
     NotificationStore store,
+    IHubContext<SubmissionHub> hubContext,
     ILogger<RabbitMqGradedEventSubscriber> logger) : BackgroundService
 {
     private readonly string _hostName = configuration["RabbitMq:HostName"] ?? "localhost";
@@ -97,8 +104,11 @@ public sealed class RabbitMqGradedEventSubscriber(
             }
 
             store.Save(gradedEvent);
+            var notification = store.Get(gradedEvent.SubmissionId)!;
+            await hubContext.Clients.All.SendAsync("SubmissionGraded", notification, stoppingToken);
+
             logger.LogInformation(
-                "{Tag} Nhan event submission.graded: submission {SubmissionId} score={Score} -> da luu",
+                "{Tag} Nhan event submission.graded: submission {SubmissionId} score={Score} -> da luu + day SignalR",
                 StudentInfo.Tag, gradedEvent.SubmissionId, gradedEvent.Score);
 
             await channel.BasicAckAsync(eventArgs.DeliveryTag, multiple: false, cancellationToken: stoppingToken);
@@ -110,7 +120,7 @@ public sealed class RabbitMqGradedEventSubscriber(
             consumer: consumer,
             cancellationToken: stoppingToken);
 
-        logger.LogInformation("{Tag} Notification.Api dang nghe event {RoutingKey}",
+        logger.LogInformation("{Tag} Notification.Api dang nghe event {RoutingKey} + SignalR /hubs/submissions",
             StudentInfo.Tag, MessagingNames.SubmissionGradedRoutingKey);
         await Task.Delay(Timeout.InfiniteTimeSpan, stoppingToken);
     }
