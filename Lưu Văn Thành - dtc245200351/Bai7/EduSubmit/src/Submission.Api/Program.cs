@@ -1,45 +1,82 @@
+using System.Collections.Concurrent;
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using EduSubmit.Contracts;
 using RabbitMQ.Client;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddHttpClient("notify", c => c.BaseAddress = new Uri("http://localhost:5300"));
-
 var app = builder.Build();
 
-app.MapPost("/submissions", async (SubmissionRequest req, IHttpClientFactory httpFactory) =>
+var statuses = new ConcurrentDictionary<int, string>();
+var nextId = StudentInfo.SubmissionIdBase;
+
+app.MapGet("/", () => Results.Ok(new
 {
+    service = "Submission.Api",
+    student = StudentInfo.Mssv,
+    status = "running"
+}));
+
+app.MapPost("/api/submissions", async (SubmitAssignmentRequest request, IConfiguration config, CancellationToken ct) =>
+{
+    if (request.AssignmentId <= 0 || string.IsNullOrWhiteSpace(request.StudentId) || string.IsNullOrWhiteSpace(request.AnswerText))
+        return Results.BadRequest(new { error = "Invalid submission payload" });
+
+    var submissionId = Interlocked.Increment(ref nextId);
+    statuses[submissionId] = "Queued";
+
+    var job = new GradingJobMessage(
+        submissionId,
+        request.AssignmentId,
+        request.StudentId.Trim(),
+        request.AnswerText.Trim(),
+        DateTimeOffset.UtcNow);
+
     var factory = new ConnectionFactory
     {
-        HostName = "localhost",
-        Port = 5672,
-        ClientProvidedName = $"Submission.Api-{EduConstants.Suffix}"
+        HostName = config["RabbitMq:HostName"] ?? "localhost",
+        ClientProvidedName = $"Submission.Api-{StudentInfo.Mssv}"
     };
 
-    await using var conn = await factory.CreateConnectionAsync();
-    await using var ch = await conn.CreateChannelAsync();
-    await ch.ExchangeDeclareAsync(EduConstants.ExchangeName, ExchangeType.Topic, durable: true);
+    await using var connection = await factory.CreateConnectionAsync(ct);
+    await using var channel = await connection.CreateChannelAsync(cancellationToken: ct);
 
-    var client = httpFactory.CreateClient("notify");
-    await client.PostAsJsonAsync("/statuses/pending",
-        new SubmissionStatus(req.SubmissionId, "Pending", null, "Queued"));
+    await channel.QueueDeclareAsync(
+        queue: MessagingNames.GradingQueue,
+        durable: true,
+        exclusive: false,
+        autoDelete: false,
+        arguments: null,
+        cancellationToken: ct);
 
-    var body = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(req));
-    var props = new BasicProperties { Persistent = true, MessageId = req.SubmissionId };
-    await ch.BasicPublishAsync(EduConstants.ExchangeName, EduConstants.RoutingKeySubmitted, false, props, body);
+    var body = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(job));
+    var props = new BasicProperties
+    {
+        ContentType = "application/json",
+        MessageId = submissionId.ToString(CultureInfo.InvariantCulture),
+        Type = nameof(GradingJobMessage),
+        Persistent = true
+    };
 
-    return Results.Accepted($"/submissions/{req.SubmissionId}", new { req.SubmissionId, Status = "Pending" });
+    await channel.BasicPublishAsync(
+        exchange: string.Empty,
+        routingKey: MessagingNames.GradingQueue,
+        mandatory: false,
+        basicProperties: props,
+        body: body,
+        cancellationToken: ct);
+
+    var response = new SubmissionAcceptedResponse(submissionId, "Queued", $"/api/submissions/{submissionId}");
+    return Results.Accepted(response.StatusUrl, response);
 });
 
-app.MapGet("/submissions/{id}", async (string id, IHttpClientFactory httpFactory) =>
+app.MapGet("/api/submissions/{submissionId:int}", (int submissionId) =>
 {
-    var client = httpFactory.CreateClient("notify");
-    var resp = await client.GetAsync($"/statuses/{id}");
-    if (!resp.IsSuccessStatusCode) return Results.NotFound();
+    if (!statuses.TryGetValue(submissionId, out var status))
+        return Results.NotFound();
 
-    var status = await resp.Content.ReadFromJsonAsync<SubmissionStatus>();
-    return Results.Ok(status);
+    return Results.Ok(new SubmissionStatusResponse(submissionId, status));
 });
 
-app.Run("http://localhost:5200");
+app.Run();
