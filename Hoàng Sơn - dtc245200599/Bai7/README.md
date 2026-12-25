@@ -151,14 +151,25 @@ Kết quả chạy thật với MSSV `dtc245200599` và submission `59901`.
 
 ## Phá thử PT1–PT4
 
-Với mỗi ca: ghi dự đoán trước, chạy thử, chụp ảnh, ghi kết quả và tự giải thích. Đặt ảnh trong `anh/`.
+Các ảnh dưới đây là bản ghi đầu ra chạy thật được trình bày thành PNG. Chúng chưa phải ảnh chụp cửa sổ PowerShell hoặc trang RabbitMQ. Có thể dùng chúng để đối chiếu khi chụp màn hình theo hướng dẫn.
 
-| Ca | Nội dung | Ảnh cần có |
-|---|---|---|
-| PT1 | So sánh pattern `order.*` và `order.#` với `order.created.v2` | `PT1.png` |
-| PT2 | Tắt Notification.Api, gửi sự kiện, xem queue bền và bật lại dịch vụ | `PT2a.png`, `PT2b.png` |
-| PT3 | Cố ý gõ sai routing key `submission.grade`, kiểm tra không nhận event | `PT3.png` |
-| PT4 | So sánh xử lý EventId trùng trước và sau khi tắt khối idempotency | `PT4a.png`, `PT4b.png` |
+| Ca | Dự đoán | Kết quả chạy | Giải thích | Ảnh |
+|---|---|---|---|---|
+| PT1 | `order.#` nhận `order.created.v2`, `order.*` không nhận | Publisher phát một sự kiện, chỉ subscriber `order.#` in Nhan | `*` khớp đúng một từ, `#` khớp từ không đến nhiều từ. Khóa có thêm `v2` | [PT1](anh/PT1.png) |
+| PT2 | Worker vẫn chấm khi Notification.Api tắt, sự kiện chờ trong queue | Hai bài 59901 và 59902 được chấm 8 điểm. Queue Ready 2, Unacked 0, Consumers 0. Bật lại API, GET hai thông báo trả 200 | Queue bền đã bind với exchange giữ sự kiện đến khi consumer nhận. Worker không gọi trực tiếp API | [PT2a](anh/PT2a.png) và [PT2b](anh/PT2b.png) |
+| PT3 | Khóa `submission.grade` khiến máy khách hết thời gian chờ | Worker chấm bài 59903, máy khách báo quá thời gian chờ sau 15 giây | Topic exchange không định tuyến khóa sai tới queue bind `submission.graded`. Publish không bắt buộc nên worker không báo lỗi | [PT3](anh/PT3.png) |
+| PT4 | Bật chống trùng chỉ xử lý một lần, tắt sẽ xử lý hai lần | Cùng EventId được bỏ qua lần thứ hai khi bật. Khi tắt, subscriber in Nhan hai lần | Lặp sự kiện thanh toán có thể gây trừ tiền hai lần. Cần lưu khóa chống trùng bền vững trong hệ thống thật | [PT4a](anh/PT4a.png) và [PT4b](anh/PT4b.png) |
+
+PT3 chạy worker từ bản sao tạm với khóa sai, mã nguồn chính giữ khóa đúng. PT4 tắt chống trùng bằng biến môi trường `DEMO_DISABLE_DEDUPE=1` chỉ cho tiến trình thử. Khi chạy bình thường biến này không được đặt.
+
+### Minh chứng phá thử
+
+![PT1](anh/PT1.png)
+![PT2a](anh/PT2a.png)
+![PT2b](anh/PT2b.png)
+![PT3](anh/PT3.png)
+![PT4a](anh/PT4a.png)
+![PT4b](anh/PT4b.png)
 
 ## Bài tập
 
