@@ -17,9 +17,9 @@ string[] keys = mode switch {
     null => RoutingKeys.All,
     _ => Enumerable.Repeat(mode, args.Length > 1 ? int.Parse(args[1]) : 1).ToArray()
 };
-var duplicateId = $"{StudentInfo.Last4}-{Guid.NewGuid():N}";
+var duplicateId = $"EVT-{StudentInfo.Last4}-{Guid.NewGuid():N}";
 foreach (var key in keys) {
-    var id = mode == "--dup" ? duplicateId : $"{StudentInfo.Last4}-{Guid.NewGuid():N}";
+    var id = mode == "--dup" ? duplicateId : $"EVT-{StudentInfo.Last4}-{Guid.NewGuid():N}";
     var evt = new DemoEvent(id, key, $"Event {key}", mode == "v2" ? "2" : "1", DateTimeOffset.UtcNow);
     await channel.BasicPublishAsync(EventNames.Exchange, key, false, new BasicProperties { ContentType = "application/json", MessageId = id, Persistent = true }, Encoding.UTF8.GetBytes(JsonSerializer.Serialize(evt)));
     Console.WriteLine($"{StudentInfo.Tag} Phat: {id} [{key}] v{evt.Version}");

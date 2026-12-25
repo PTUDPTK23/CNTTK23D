@@ -58,9 +58,11 @@ Minh chứng: [Bước 3 – Publisher khai báo topic exchange.png](<anh/Bướ
 
 ![Phần 2, Bước 3: RabbitMQ nhận kết nối từ EventPublisher](<anh/Bước 3 – RabbitMQ nhận kết nối Publisher.png>)
 
-### P4 – Subscriber tạo queue và bind pattern
+### P4 – Publisher phát 5 sự kiện
 
-Mỗi subscriber tạo queue riêng, bind theo pattern như `order.*`, `user.*` hoặc `#`; chạy subscriber trước publisher để quan sát nhận sự kiện.
+Publisher phát 5 sự kiện với EventId mang 4 số cuối MSSV, routing key và phiên bản. PowerShell hiển thị 5 dòng phát.
+
+![Phần 2, Bước 4](<anh/Bước 4 – Publisher phát 5 sự kiện.png>)
 
 ### P5 – Publisher phát sự kiện
 
