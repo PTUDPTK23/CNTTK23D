@@ -145,7 +145,13 @@ dotnet run --project src/EventPublisher
 
 Lượt kiểm tra lúc 08:58:52 dùng EVT-0117-2a2bfb cho order.created. Một sự kiện được chép vào mọi queue có binding khớp. Có queue và binding thì thông điệp nằm chờ được dù chưa có consumer.
 
-Đã build với 0 cảnh báo, 0 lỗi. Theo yêu cầu, ảnh bổ sung cho bước này sẽ chụp sau; kết quả trên được ghi từ lần chạy kiểm tra, chưa có ảnh của Bước 5.
+Đã build với 0 cảnh báo, 0 lỗi. Ảnh P5-queues.png chụp lúc 09:14 cho thấy hai subscriber chạy bản Bước 5 được build từ commit e6cd3be, chỉ tạo queue và binding, chưa đăng ký consumer. Publisher phát đủ 5 sự kiện lúc 09:14:38. Lệnh rabbitmqctl xác nhận demo.subscriber.order.star có Ready 3, demo.subscriber.hash có Ready 5; cả hai Unacked 0 và Consumers 0. Ảnh có thao tác, kết quả, đường dẫn chứa MSSV, mã commit Bước 5 và đồng hồ máy. Kết quả đóng subscriber tự xóa queue ở P5-4 được thể hiện trong ảnh P5-autodelete.png bên dưới.
+
+![P5 - Hai queue có Ready 3 và 5, chưa có consumer](../anh/P5-queues.png)
+
+Ảnh P5-autodelete.png chụp lúc 09:16 cho thấy hai subscriber đã kết thúc sau khi nhấn Enter. Lệnh list_queues lần đầu có hai queue Ready 3 và 5; lần sau không còn dòng queue nào. Ảnh giữ đường dẫn chứa MSSV và mã commit e6cd3be, xác nhận hai queue exclusive được xóa khi kết nối của chúng đóng.
+
+![P5-4 - Đóng hai subscriber, hai queue tự xóa](../anh/P5-autodelete.png)
 
 ### Bước 6 - Subscriber nhận tin và ACK (trang 13-15)
 
@@ -161,7 +167,13 @@ Subscriber dùng AsyncEventingBasicConsumer để đọc JSON thành DemoEvent, 
 
 Lượt kiểm tra lúc 08:59:56 nhận lần lượt 3 / 2 / 5 dòng Nhan. Sau khi xử lý xong, cả ba queue có Ready 0, Unacked 0, Consumers 1. Build 0 cảnh báo, 0 lỗi.
 
-Ảnh bắt buộc đang chờ chụp theo yêu cầu thực hiện code trước. B2.png cần publisher và ba subscriber trên cùng màn hình với 3 / 2 / 5 dòng nhận. B3.png cần trang demo.events có bảng Bindings ba dòng và node mang MSSV. Khi chụp B3 phải giữ ba subscriber chạy vì đóng kết nối sẽ xóa queue và binding.
+Ảnh B2 đã chụp lúc 09:07:20–09:07:22, thấy lệnh chạy publisher và ba subscriber, đường dẫn chứa MSSV, log [dtc245200117] và đồng hồ máy. Publisher phát đủ 5 sự kiện; order.* nhận 3, user.* nhận 2, # nhận 5. EVT-0117-9df1b4 xuất hiện ở cả order.* và #, thể hiện hai bản sao của cùng sự kiện. Các mã còn lại trong ảnh là EVT-0117-0650d4, EVT-0117-8dec45, EVT-0117-c13dac và EVT-0117-1573d9.
+
+![B2 - Publisher phát 5 sự kiện, ba subscriber nhận 3 / 2 / 5](../anh/B2.png)
+
+Ảnh B3 đã chụp lúc 09:11, thấy exchange demo.events kiểu topic, durable true và bảng Bindings đủ ba dòng: # tới demo.subscriber.hash, order.* tới demo.subscriber.order.star, user.* tới demo.subscriber.user.star. Góc phải hiển thị node rabbit@rmq-dtc245200117; ảnh có thanh tác vụ và đồng hồ máy. Ba subscriber được giữ chạy trong lúc chụp.
+
+![B3 - Exchange demo.events với ba binding và node mang MSSV](../anh/B3.png)
 
 ### Bước 7 - Chống trùng và các chế độ phát (trang 15-18)
 
@@ -171,11 +183,23 @@ Publisher hỗ trợ all, dup, v2 và routing key tùy chọn kèm số lượng
 
 | Ca | Mong đợi | Kết quả chạy thật |
 | --- | --- | --- |
-| P7-1 | dup gửi hai lần cùng EventId, nhận một lần rồi bỏ trùng | EVT-0117-424533 có một dòng Nhan lúc 09:01:19 và một dòng Bo qua trung lap lúc 09:01:20 |
-| P7-2 | v2 vẫn được subscriber dùng DemoEvent đọc thành công | Nhận EVT-0117-0364af với v2.0 và thông báo có Priority |
-| P7-3 | Subscriber order.* thứ hai không dùng được queue exclusive của kết nối đầu | Code 405 RESOURCE_LOCKED cho demo.subscriber.order.star |
+| P7-1 | dup gửi hai lần cùng EventId, nhận một lần rồi bỏ trùng | Ảnh P7-duplicate.png: EVT-0117-4d6573 được phát hai lần lúc 09:18:10; subscriber có một dòng Nhan và một dòng Bo qua trung lap cùng mã |
+| P7-2 | v2 vẫn được subscriber dùng DemoEvent đọc thành công | Ảnh P7-v2.png: nhận EVT-0117-96967d lúc 09:19:01 với v2.0 và thông báo co Priority, không báo lỗi |
+| P7-3 | Subscriber order.* thứ hai không dùng được queue exclusive của kết nối đầu | Ảnh P7-exclusive.png: subscriber thứ hai báo code 405 RESOURCE_LOCKED cho demo.subscriber.order.star trong khi subscriber thứ nhất còn chạy |
 
 Đã kiểm tra thêm order.created 3 tạo đủ ba EventId và ba dòng nhận. Chế độ mặc định phát đủ năm routing key như Bước 4. Phát order.created.v2 không xuất hiện trong log order.*, phù hợp dự đoán wildcard; phép so sánh với order.# và # sẽ được làm đầy đủ trong PT1. Sau khi xử lý, queue của order.* có Ready 0 và Unacked 0. Build 0 cảnh báo, 0 lỗi.
+
+Ảnh P7-1 cho thấy thao tác phát dup, hai lần gửi cùng EventId và kết quả bỏ trùng. Hai cửa sổ phía trên có đường dẫn chứa MSSV và lệnh git rev-parse --short HEAD trả 0566b7a; ảnh có đồng hồ máy.
+
+![P7-1 - Phát hai lần cùng EventId, subscriber bỏ qua bản trùng](../anh/P7-duplicate.png)
+
+Ảnh P7-2 cho thấy publisher chạy chế độ v2 và subscriber đang chạy nhận được cùng EventId EVT-0117-96967d với phiên bản 2.0. Hai cửa sổ phía trên hiển thị đường dẫn chứa MSSV và mã commit 0566b7a; ảnh có đồng hồ máy. Subscriber vẫn dùng record DemoEvent, bỏ qua trường JSON mới Priority khi giải tuần tự.
+
+![P7-2 - Subscriber nhận được sự kiện v2.0 có thêm trường Priority](../anh/P7-v2.png)
+
+Ảnh P7-3 chụp lúc 09:20 cho thấy subscriber order.* đầu tiên còn chạy ở trái trên. Cửa sổ phải trên chạy thêm subscriber order.* và nhận lỗi 405 RESOURCE_LOCKED do queue exclusive thuộc kết nối đầu tiên. Ảnh có lệnh chạy, kết quả, đường dẫn chứa MSSV, mã commit 0566b7a và đồng hồ máy.
+
+![P7-3 - Subscriber thứ hai bị từ chối truy cập queue exclusive](../anh/P7-exclusive.png)
 
 Các lệnh chạy publisher trong PubSubDemo.
 
@@ -187,6 +211,6 @@ dotnet run --project src/EventPublisher -- order.created 3
 dotnet run --project src/EventPublisher -- order.created.v2
 ```
 
-Phần code của PubSubDemo đã hoàn thành đến Bước 7. Ảnh bắt buộc B2.png, B3.png và ảnh kiểm thử bổ sung đang chờ chụp theo yêu cầu của người làm bài. Các kết quả trên được lấy từ log và truy vấn broker của lần chạy kiểm tra, chưa phải ảnh chụp nộp bài. Chưa thực hiện các ca phá thử của Phần 4.
+Phần code của PubSubDemo đã hoàn thành đến Bước 7. Đã có đủ hai ảnh bắt buộc của Bước 6 là B2.png và B3.png. Đã có đủ ba ảnh kiểm thử Bước 7: P7-duplicate.png (chống trùng), P7-v2.png (phiên bản 2.0), P7-exclusive.png (queue exclusive). Chưa thực hiện các ca phá thử của Phần 4.
 
 Phần 3 EventDrivenNotificationSystem giữ nguyên tệp StudentInfo.cs đã chuẩn bị ở Bước 0.
