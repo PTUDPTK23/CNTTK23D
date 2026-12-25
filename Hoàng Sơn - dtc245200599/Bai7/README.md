@@ -76,9 +76,11 @@ Subscriber nhận ba sự kiện order.created, order.paid, order.shipped phù h
 
 ![Phần 2, Bước 6](<anh/Bước 6 – Subscriber nhận tin và ACK.png>)
 
-### P7 – Chống trùng, phiên bản sự kiện và queue
+### P7 – Chống xử lý trùng và các chế độ phát
 
-Kiểm tra chế độ phát trùng `dup`, phiên bản `v2` và hành vi queue/subscriber. Ghi nhận EventId trùng được bỏ qua nhưng vẫn ACK.
+Phát hai lần cùng EventId bằng --dup. Subscriber xử lý một lần, bỏ qua bản trùng và ACK. Publisher cũng hỗ trợ v2 và routing key tùy chọn.
+
+![Phần 2, Bước 7](<anh/Bước 7 – Chống xử lý trùng.png>)
 
 ## Phần 3 – EduSubmit 7.3
 
