@@ -250,3 +250,17 @@ GradingJobMessage là công việc cần một worker xử lý. SubmissionGraded
 Ảnh E2-contract.png cho thấy MSSV, công thức SubmissionIdBase, các khai báo trong Messages.cs và Build succeeded. Mã commit trong ảnh là b2261f1.
 
 ![E2 - Hợp đồng chung và MSSV](../anh/E2-contract.png)
+
+### Bước 3 - Submission.Api (trang 22-25)
+
+API nhận bài tại POST /api/submissions, tạo mã từ 11701, lưu trạng thái Processing trong RAM và gửi GradingJobMessage vào edusubmit.grading.jobs. Trả 202 kèm Location và statusUrl. GET theo mã đọc trạng thái trong API. requests.http có 8 ca theo hướng dẫn, các ca Notification.Api chờ bước 6.
+
+| Ca | Kết quả kiểm tra thực tế |
+| --- | --- |
+| E3-1 | GET / trả 200 và MSSV dtc245200117 |
+| E3-2 | POST trả 202, submissionId 11701, Processing |
+| E3-3 | GET /api/submissions/11701 trả 200 Processing |
+| E3-4 | GET mã 99999 trả 404 |
+| E3-5 | POST JSON hỏng trả 400 |
+
+Build 0 cảnh báo, 0 lỗi. API đã gửi một job vào RabbitMQ khi kiểm tra. E3-6 cần quan sát Ready 1, Consumers 0 trước khi chạy worker.
