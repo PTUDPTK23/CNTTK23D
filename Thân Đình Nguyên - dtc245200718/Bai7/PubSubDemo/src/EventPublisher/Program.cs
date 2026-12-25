@@ -1,10 +1,25 @@
 ﻿using EventContracts;
-using static EventContracts.EventNames;
-using static EventContracts.RoutingKeys;
-using static EventContracts.StudentInfo;
+using RabbitMQ.Client;
 
-Console.WriteLine($"{StudentInfo.Tag} Exchange se dung: {EventNames.Exchange}");
+var hostName = Environment.GetEnvironmentVariable("RabbitMQ__HostName")
+    ?? "localhost";
 
-Console.WriteLine($"{StudentInfo.Tag} So routing key: {RoutingKeys.All.Length}");
+var factory = new ConnectionFactory
+{
+    HostName = hostName,
+    ClientProvidedName = $"EventPublisher-{StudentInfo.Mssv}"
+};
 
-Console.WriteLine($"{StudentInfo.Tag} Vi du EventId: EVT-{StudentInfo.Last4}-{Guid.NewGuid().ToString("N")[..6]}");
+await using var connection = await factory.CreateConnectionAsync();
+await using var channel = await connection.CreateChannelAsync();
+
+await channel.ExchangeDeclareAsync(
+    exchange: EventNames.Exchange,
+    type: ExchangeType.Topic,
+    durable: true,
+    autoDelete: false,
+    arguments: null);
+
+Console.WriteLine($"{StudentInfo.Tag} Da khai bao exchange {EventNames.Exchange} (topic). Nhan Enter de thoat...");
+
+Console.ReadLine();
