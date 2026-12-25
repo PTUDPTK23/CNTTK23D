@@ -1,284 +1,33 @@
-# Bài 7 - Event-driven và pub/sub
+![E1 - Solution có đủ năm project và build thành công](E1-build.png)
 
-Sinh viên Tạ Hoàng Anh, MSSV `dtc245200117`.
+![E2 - Hợp đồng chung và MSSV](E2-contract.png)
 
-## Bước 0 - RabbitMQ và thông tin sinh viên
+![E3 - API nhận bài và job chờ worker](E3-submission.png)
 
-Theo hướng dẫn sinh viên mục 1.3 (trang 5), đặt hostname của RabbitMQ là `rmq-dtc245200117` và MSSV trong cả hai thư viện hợp đồng là `dtc245200117`.
+![E4 - Worker chấm bài và queue về 0](E4-worker.png)
 
-Đã chuẩn bị hai tệp thông tin sinh viên cho PubSubDemo và EventDrivenNotificationSystem. Chưa tạo project ở bước này. Các giá trị dự kiến là `Last4 = 0117`, `Tag = [dtc245200117]`, tiền tố sự kiện `EVT-0117-` và mã bài nộp đầu tiên `11701` khi triển khai phần EduSubmit.
+![E5 - Exchange topic chưa có binding](E5-bindings.png)
 
-Máy đã kiểm tra có .NET `10.0.402`, Docker Server `29.8.2` và image `rabbitmq:3-management`. Container Bài 6 đã tắt được đổi tên thành `edusubmit-rabbitmq-bai6` để giữ dữ liệu cũ và dành tên `edusubmit-rabbitmq` cho Bài 7.
+![E5 - Worker phát sự kiện và exchange topic](E5-publish.png)
 
-Chạy trong PowerShell tại thư mục Bai7 để có lệnh khởi động trong ảnh B1.
+![E6 và E7 - Notification nhận sự kiện, GET trả Graded](E6-notification.png)
 
-```powershell
-docker run --name edusubmit-rabbitmq --hostname rmq-dtc245200117 --rm -p 5672:5672 -p 15672:15672 rabbitmq:3-management
-```
+![E7 - SignalR negotiate trả connectionId và transports](E7-signalr.png)
 
-Chờ `Server startup complete` rồi mở trang quản trị tại `http://localhost:15672`, đăng nhập tài khoản demo `guest` và mật khẩu `guest`.
+![Bước 2 - Event contract, build và kết quả kiểm tra publisher](P1-contract.png)
 
-Ảnh `anh/B1.png` cần thấy PowerShell với lệnh docker run, trang Overview với node `rabbit@rmq-dtc245200117`, đường dẫn chứa MSSV và thanh tác vụ có đồng hồ. Giữ chữ đọc được và dung lượng ảnh tối đa 1 MB.
+![P3 - Connection EventPublisher-dtc245200117 đang running](P3-connections.png)
 
-Kết quả Bước 0 đã quan sát: RabbitMQ 3.13.7 chạy với node `rabbit@rmq-dtc245200117`. Kiểm tra `rabbitmq-diagnostics -q ping` trả `Ping succeeded`, trang quản trị trả HTTP 200. Ảnh B1 cho thấy trang Overview, lệnh khởi động, đường dẫn chứa MSSV và đồng hồ máy. Ảnh PNG có dung lượng 390.055 byte, dưới 1 MB.
+![P3 - Exchange demo.events kiểu topic, Features D](P3-exchange.png)
 
-![B1 - PowerShell khởi động RabbitMQ và trang Overview mang MSSV](../anh/B1.png)
+![P4 - Publisher phát 5 sự kiện khi chưa có subscriber, All queues (0)](P4-publish.png)
 
-## Phần 2 - PubSubDemo
+![P5-4 - Đóng hai subscriber, hai queue tự xóa](P5-autodelete.png)
 
-### Bước 1 - Tạo solution và ba project (trang 7)
+![P5 - Hai queue có Ready 3 và 5, chưa có consumer](P5-queues.png)
 
-Đã tạo solution PubSubDemo gồm EventContracts, EventPublisher và EventSubscriber. Hai chương trình tham chiếu EventContracts và dùng RabbitMQ.Client 7.2.2 theo hướng dẫn. Đã kiểm tra P1-1 build với 0 cảnh báo, 0 lỗi và P1-2 solution có đúng ba project.
+![P7-1 - Phát hai lần cùng EventId, subscriber bỏ qua bản trùng](P7-duplicate.png)
 
-### Bước 2 - Hợp đồng sự kiện và MSSV (trang 7-9)
+![P7-3 - Subscriber thứ hai bị từ chối truy cập queue exclusive](P7-exclusive.png)
 
-Đã tạo StudentInfo.cs và EventContracts.cs. Publisher dùng chương trình kiểm tra hợp đồng theo trang 8. Phần tạo solution và hợp đồng đã được thực hiện chung trước khi thống nhất dùng thứ tự của hướng dẫn sinh viên.
-
-Tệp dùng chung EventContracts.cs định nghĩa exchange topic dự kiến demo.events, năm routing key order.created, order.paid, order.shipped, user.registered, user.updated và record DemoEvent gồm EventId, EventType, Message, Version, Timestamp.
-
-EventId định danh sự kiện để subscriber có thể chống trùng. EventType thể hiện loại sự kiện. Version cho biết phiên bản cấu trúc dữ liệu. Tên exchange, routing key và record được đặt trong cùng thư viện để hai bên dùng chung hợp đồng.
-
-Chạy kiểm tra từ thư mục Bai7.
-
-```powershell
-dotnet build PubSubDemo/PubSubDemo.slnx
-dotnet sln PubSubDemo/PubSubDemo.slnx list
-dotnet run --no-build --project PubSubDemo/src/EventPublisher
-```
-
-| Ca kiểm tra trong hướng dẫn | Mong đợi | Kết quả thực tế |
-| --- | --- | --- |
-| P1-1 | Build không lỗi | 0 Warning(s), 0 Error(s) |
-| P1-2 | Solution có đúng 3 project | EventContracts, EventPublisher, EventSubscriber |
-| P2-1 | Publisher in 3 dòng có MSSV | Cả ba dòng bắt đầu bằng [dtc245200117] |
-| P2-2 | Có 5 routing key | So routing key: 5 |
-| P2-3 | EventId có 0117, hậu tố thay đổi mỗi lần chạy | EVT-0117-ae8791 và EVT-0117-23a9ce |
-
-Ảnh bổ sung phần hợp đồng sự kiện cho thấy các khai báo trong hợp đồng, build thành công, publisher in đúng MSSV, exchange demo.events, 5 routing key và mã sự kiện EVT-0117-b51501.
-
-![Bước 2 - Event contract, build và kết quả kiểm tra publisher](../anh/P1-contract.png)
-
-### Dự đoán wildcard trước khi chạy PT1
-
-Dấu * khớp đúng một từ. Dấu # khớp không hoặc nhiều từ, các từ được phân cách bằng dấu chấm.
-
-| Routing key | order.* | order.# | # | *.created |
-| --- | --- | --- | --- | --- |
-| order.created | Nhận | Nhận | Nhận | Nhận |
-| order.paid | Nhận | Nhận | Nhận | Không nhận |
-| order.created.v2 | Không nhận | Nhận | Nhận | Không nhận |
-| order | Không nhận | Nhận | Nhận | Không nhận |
-| user.registered | Không nhận | Không nhận | Nhận | Không nhận |
-
-Dự đoán PT1 khi phát order.created.v2 là order.* không nhận, order.# và # nhận vì sau order có hai từ. Đây là dự đoán theo bảng trên, kết quả thực tế và ảnh PT1 sẽ được bổ sung khi thực hiện ca phá thử.
-
-Ảnh B2 được chụp ở bước các subscriber đã nhận tin, thấy publisher và ba subscriber nhận 3 / 2 / 5 sự kiện. Ảnh B3 chụp bảng Bindings có đủ ba dòng. Hai ảnh này thuộc các bước sau.
-
-### Bước 3 - Publisher kết nối RabbitMQ và khai báo exchange (trang 9-10)
-
-Đã cập nhật EventPublisher theo hướng dẫn sinh viên trang 9. Publisher mở connection tên EventPublisher-dtc245200117, khai báo demo.events với type Topic, durable true, autoDelete false và arguments null. Console.ReadLine giữ kết nối mở để quan sát tab Connections.
-
-Khai báo lặp lại cùng tham số được RabbitMQ chấp nhận. Các thành phần sau sẽ khai báo cùng cấu hình khi được triển khai. EventSubscriber hiện giữ chương trình mẫu, sẽ tạo hàng đợi riêng và binding ở Bước 5.
-
-| Kiểm tra đã chạy | Mong đợi | Kết quả thực tế |
-| --- | --- | --- |
-| Build PubSubDemo | Không lỗi | 0 Warning(s), 0 Error(s) |
-| Publisher khai báo exchange | Thành công, log có MSSV | EventPublisher da khai bao exchange demo.events |
-| Publisher khai báo lặp lại | Thành công | Lần chạy tiếp theo không báo lỗi |
-| Liệt kê exchange | demo.events, topic, durable true, auto_delete false | demo.events topic true false |
-
-### Kiểm thử theo hướng dẫn trang 10
-
-| Ca | Mong đợi | Kết quả đã kiểm tra |
-| --- | --- | --- |
-| P3-1 | Publisher khai báo demo.events thành công | Log có MSSV dtc245200117 và demo.events |
-| P3-2 | Exchange kiểu topic, có durable | API quản trị xác nhận type topic, durable true, auto_delete false; ảnh P3-exchange.png thấy demo.events, topic và Features D |
-| P3-3 | Tên connection có MSSV và đang chạy khi publisher chờ Enter | API quản trị và ảnh P3-connections.png đều xác nhận EventPublisher-dtc245200117, state running |
-| P3-4 | Tạm đổi Topic thành Fanout sẽ lỗi | RabbitMQ trả code 406, PRECONDITION_FAILED, received fanout but current is topic |
-| P3-5 | Tắt RabbitMQ rồi chạy publisher sẽ lỗi kết nối | BrokerUnreachableException: None of the specified endpoints were reachable |
-
-Sau P3-4 đã khôi phục ExchangeType.Topic và build lại với 0 cảnh báo, 0 lỗi. Sau P3-5 đã chạy lại container cùng tên edusubmit-rabbitmq, hostname rmq-dtc245200117, có --rm và hai cổng 5672, 15672. Container được chạy nền để tiếp tục kiểm thử. Publisher khai báo lại được exchange và kiểm tra broker trả Ping succeeded.
-
-Ảnh Bước 3 đã chụp toàn màn hình với thao tác, kết quả, MSSV và đồng hồ. Publisher giữ kết nối trong lúc chụp, thể hiện cả lệnh chạy và dòng khai báo exchange thành công.
-
-![P3 - Exchange demo.events kiểu topic, Features D](../anh/P3-exchange.png)
-
-![P3 - Connection EventPublisher-dtc245200117 đang running](../anh/P3-connections.png)
-
-Bước 3 đã hoàn thành kiểm thử P3-1 đến P3-5 và có hai ảnh minh chứng. Ảnh bắt buộc B2 và B3 sẽ được chụp ở bước subscriber nhận tin.
-
-### Bước 4 - Publisher phát 5 sự kiện (trang 10-12)
-
-Đã đối chiếu mã và các ca P4-1 đến P4-3 trong hướng dẫn sinh viên. Publisher duyệt RoutingKeys.All và gửi mỗi routing key một DemoEvent lên demo.events. Các trường EventId, EventType, Message, Version và Timestamp được tuần tự hóa JSON rồi chuyển thành UTF-8.
-
-Thuộc tính thông điệp gồm ContentType application/json, MessageId bằng EventId, Type bằng routing key và Persistent true. Publisher dùng mandatory false và kết thúc sau khi phát xong năm sự kiện.
-
-| Ca | Mong đợi trước khi chạy | Kết quả thực tế |
-| --- | --- | --- |
-| P4-1 | Năm dòng Da phat với tiền tố EVT-0117-, rồi dòng Xong | Đủ năm routing key order.created, order.paid, order.shipped, user.registered, user.updated. Năm EventId khác nhau, log có MSSV dtc245200117 |
-| P4-2 | Chưa có subscriber nên tab Queues không có hàng đợi | Trước khi chạy và sau khi phát đều không có hàng đợi. API quản trị xác nhận 0 hàng đợi sau khi phát |
-| P4-3 | Sự kiện không được lưu để subscriber nhận sau | Không có hàng đợi nào được bind nên RabbitMQ bỏ sự kiện; mandatory false nên publisher không nhận lỗi vì không định tuyến được |
-
-Build kiểm tra 0 cảnh báo, 0 lỗi. Lượt chạy trong ảnh lúc 08:52:18 sinh các mã EVT-0117-3bef49, EVT-0117-856211, EVT-0117-da8acd, EVT-0117-cead43 và EVT-0117-5e77d5 tương ứng năm routing key. Trang Queues trong cùng ảnh ghi All queues (0).
-
-Lệnh chạy tại Bai7/PubSubDemo.
-
-```powershell
-$env:RabbitMQ__HostName = 'localhost'
-dotnet run --project src/EventPublisher
-```
-
-Ảnh bổ sung Bước 4 thấy lệnh chạy publisher, năm sự kiện đã phát, hàng đợi trống, MSSV và thanh tác vụ có đồng hồ.
-
-![P4 - Publisher phát 5 sự kiện khi chưa có subscriber, All queues (0)](../anh/P4-publish.png)
-
-### Bước 5 - Subscriber tạo hàng đợi riêng và binding (trang 12-13)
-
-Đã đối chiếu hướng dẫn sinh viên. Subscriber khai báo topic exchange demo.events, tạo queue theo mẫu, durable false, exclusive true và autoDelete true. Chương trình giữ kết nối chờ Enter để quan sát queue; chưa đăng ký consumer ở bước này.
-
-| Ca | Mong đợi | Kết quả chạy thật |
-| --- | --- | --- |
-| P5-1 | Hai subscriber in hai tên queue | demo.subscriber.order.star và demo.subscriber.hash |
-| P5-2 | Exchange có hai binding | order.* tới order.star và # tới hash |
-| P5-3 | Phát 5 sự kiện, Consumers 0 | order.star Ready 3, hash Ready 5, cả hai Consumers 0 |
-| P5-4 | Enter để đóng hai subscriber | Hai queue tự xóa, broker còn 0 queue |
-
-Lượt kiểm tra lúc 08:58:52 dùng EVT-0117-2a2bfb cho order.created. Một sự kiện được chép vào mọi queue có binding khớp. Có queue và binding thì thông điệp nằm chờ được dù chưa có consumer.
-
-Đã build với 0 cảnh báo, 0 lỗi. Ảnh P5-queues.png chụp lúc 09:14 cho thấy hai subscriber chạy bản Bước 5 được build từ commit e6cd3be, chỉ tạo queue và binding, chưa đăng ký consumer. Publisher phát đủ 5 sự kiện lúc 09:14:38. Lệnh rabbitmqctl xác nhận demo.subscriber.order.star có Ready 3, demo.subscriber.hash có Ready 5; cả hai Unacked 0 và Consumers 0. Ảnh có thao tác, kết quả, đường dẫn chứa MSSV, mã commit Bước 5 và đồng hồ máy. Kết quả đóng subscriber tự xóa queue ở P5-4 được thể hiện trong ảnh P5-autodelete.png bên dưới.
-
-![P5 - Hai queue có Ready 3 và 5, chưa có consumer](../anh/P5-queues.png)
-
-Ảnh P5-autodelete.png chụp lúc 09:16 cho thấy hai subscriber đã kết thúc sau khi nhấn Enter. Lệnh list_queues lần đầu có hai queue Ready 3 và 5; lần sau không còn dòng queue nào. Ảnh giữ đường dẫn chứa MSSV và mã commit e6cd3be, xác nhận hai queue exclusive được xóa khi kết nối của chúng đóng.
-
-![P5-4 - Đóng hai subscriber, hai queue tự xóa](../anh/P5-autodelete.png)
-
-### Bước 6 - Subscriber nhận tin và ACK (trang 13-15)
-
-Subscriber dùng AsyncEventingBasicConsumer để đọc JSON thành DemoEvent, in EventId và routing key, xử lý 500 ms rồi BasicAckAsync. Consumer dùng autoAck false. Bản ở bước này chưa có kho chống trùng.
-
-| Ca | Mong đợi | Kết quả chạy thật |
-| --- | --- | --- |
-| P6-1 | order.* nhận 3 sự kiện | Nhận order.created, order.paid, order.shipped |
-| P6-2 | user.* nhận 2 sự kiện | Nhận user.registered, user.updated |
-| P6-3 | # nhận cả 5 | Nhận đủ 5 routing key |
-| P6-4 | Hai queue nhận bản sao có cùng EventId | EVT-0117-503b40 xuất hiện ở order.* và # |
-| P6-5 | demo.events có 3 binding | order.*, user.*, # tới ba queue riêng |
-
-Lượt kiểm tra lúc 08:59:56 nhận lần lượt 3 / 2 / 5 dòng Nhan. Sau khi xử lý xong, cả ba queue có Ready 0, Unacked 0, Consumers 1. Build 0 cảnh báo, 0 lỗi.
-
-Ảnh B2 đã chụp lúc 09:07:20–09:07:22, thấy lệnh chạy publisher và ba subscriber, đường dẫn chứa MSSV, log [dtc245200117] và đồng hồ máy. Publisher phát đủ 5 sự kiện; order.* nhận 3, user.* nhận 2, # nhận 5. EVT-0117-9df1b4 xuất hiện ở cả order.* và #, thể hiện hai bản sao của cùng sự kiện. Các mã còn lại trong ảnh là EVT-0117-0650d4, EVT-0117-8dec45, EVT-0117-c13dac và EVT-0117-1573d9.
-
-![B2 - Publisher phát 5 sự kiện, ba subscriber nhận 3 / 2 / 5](../anh/B2.png)
-
-Ảnh B3 đã chụp lúc 09:11, thấy exchange demo.events kiểu topic, durable true và bảng Bindings đủ ba dòng: # tới demo.subscriber.hash, order.* tới demo.subscriber.order.star, user.* tới demo.subscriber.user.star. Góc phải hiển thị node rabbit@rmq-dtc245200117; ảnh có thanh tác vụ và đồng hồ máy. Ba subscriber được giữ chạy trong lúc chụp.
-
-![B3 - Exchange demo.events với ba binding và node mang MSSV](../anh/B3.png)
-
-### Bước 7 - Chống trùng và các chế độ phát (trang 15-18)
-
-Đã đối chiếu hướng dẫn sinh viên đến hết Phần 2. Subscriber lưu EventId đã xử lý trong ConcurrentDictionary. Khi TryAdd trả false, chương trình in Bo qua trung lap và vẫn ACK. Kho này nằm trong RAM, mất khi tiến trình khởi động lại.
-
-Publisher hỗ trợ all, dup, v2 và routing key tùy chọn kèm số lượng. V2 dùng đối tượng JSON có thêm Priority, giữ nguyên record DemoEvent của subscriber để kiểm tra tương thích khi thêm trường.
-
-| Ca | Mong đợi | Kết quả chạy thật |
-| --- | --- | --- |
-| P7-1 | dup gửi hai lần cùng EventId, nhận một lần rồi bỏ trùng | Ảnh P7-duplicate.png: EVT-0117-4d6573 được phát hai lần lúc 09:18:10; subscriber có một dòng Nhan và một dòng Bo qua trung lap cùng mã |
-| P7-2 | v2 vẫn được subscriber dùng DemoEvent đọc thành công | Ảnh P7-v2.png: nhận EVT-0117-96967d lúc 09:19:01 với v2.0 và thông báo co Priority, không báo lỗi |
-| P7-3 | Subscriber order.* thứ hai không dùng được queue exclusive của kết nối đầu | Ảnh P7-exclusive.png: subscriber thứ hai báo code 405 RESOURCE_LOCKED cho demo.subscriber.order.star trong khi subscriber thứ nhất còn chạy |
-
-Đã kiểm tra thêm order.created 3 tạo đủ ba EventId và ba dòng nhận. Chế độ mặc định phát đủ năm routing key như Bước 4. Phát order.created.v2 không xuất hiện trong log order.*, phù hợp dự đoán wildcard; phép so sánh với order.# và # sẽ được làm đầy đủ trong PT1. Sau khi xử lý, queue của order.* có Ready 0 và Unacked 0. Build 0 cảnh báo, 0 lỗi.
-
-Ảnh P7-1 cho thấy thao tác phát dup, hai lần gửi cùng EventId và kết quả bỏ trùng. Hai cửa sổ phía trên có đường dẫn chứa MSSV và lệnh git rev-parse --short HEAD trả 0566b7a; ảnh có đồng hồ máy.
-
-![P7-1 - Phát hai lần cùng EventId, subscriber bỏ qua bản trùng](../anh/P7-duplicate.png)
-
-Ảnh P7-2 cho thấy publisher chạy chế độ v2 và subscriber đang chạy nhận được cùng EventId EVT-0117-96967d với phiên bản 2.0. Hai cửa sổ phía trên hiển thị đường dẫn chứa MSSV và mã commit 0566b7a; ảnh có đồng hồ máy. Subscriber vẫn dùng record DemoEvent, bỏ qua trường JSON mới Priority khi giải tuần tự.
-
-![P7-2 - Subscriber nhận được sự kiện v2.0 có thêm trường Priority](../anh/P7-v2.png)
-
-Ảnh P7-3 chụp lúc 09:20 cho thấy subscriber order.* đầu tiên còn chạy ở trái trên. Cửa sổ phải trên chạy thêm subscriber order.* và nhận lỗi 405 RESOURCE_LOCKED do queue exclusive thuộc kết nối đầu tiên. Ảnh có lệnh chạy, kết quả, đường dẫn chứa MSSV, mã commit 0566b7a và đồng hồ máy.
-
-![P7-3 - Subscriber thứ hai bị từ chối truy cập queue exclusive](../anh/P7-exclusive.png)
-
-Các lệnh chạy publisher trong PubSubDemo.
-
-```powershell
-dotnet run --project src/EventPublisher
-dotnet run --project src/EventPublisher -- dup
-dotnet run --project src/EventPublisher -- v2
-dotnet run --project src/EventPublisher -- order.created 3
-dotnet run --project src/EventPublisher -- order.created.v2
-```
-
-Phần code của PubSubDemo đã hoàn thành đến Bước 7. Đã có đủ hai ảnh bắt buộc của Bước 6 là B2.png và B3.png. Đã có đủ ba ảnh kiểm thử Bước 7: P7-duplicate.png (chống trùng), P7-v2.png (phiên bản 2.0), P7-exclusive.png (queue exclusive). Chưa thực hiện các ca phá thử của Phần 4.
-
-## Phần 3 - EduSubmit 7.3
-
-### Bước 1 - Tạo solution và năm project (trang 18-20)
-
-Đã tạo EventDrivenNotificationSystem.slnx với năm project net10.0: EduSubmit.Contracts, Submission.Api, Grading.Worker, Notification.Api và Submission.RealtimeClient. Bốn chương trình tham chiếu EduSubmit.Contracts. Submission.Api, Grading.Worker và Notification.Api dùng RabbitMQ.Client 7.2.2; máy khách dùng Microsoft.AspNetCore.SignalR.Client 10.0.15.
-
-Hai project web được cấu hình launchSettings.json với profile http, không tự mở trình duyệt: Submission.Api chạy cổng 5200, Notification.Api chạy cổng 5300. Cả hai appsettings.json có RabbitMq.HostName là localhost. Đã thêm .gitignore, bỏ Class1.cs mẫu; bin/obj không đưa vào Git.
-
-| Ca | Mong đợi | Kết quả thực tế |
-| --- | --- | --- |
-| E1-1 | dotnet build không lỗi | Build succeeded, 0 Warning(s), 0 Error(s) |
-| E1-2 | Solution có đúng 5 project | dotnet sln list liệt kê đủ năm project, tệp slnx có 5 Project |
-
-Bước này mới tạo khung chương trình theo hướng dẫn; các chức năng REST, chấm bài, nhận sự kiện và SignalR sẽ được viết ở các bước sau. Hướng dẫn không yêu cầu ảnh B riêng tại E1; ảnh B4-B6 sẽ chụp khi triển khai tới các bước chạy tương ứng.
-
-
-Ảnh bổ sung E1-build.png chụp lúc 09:26 cho thấy lệnh dotnet sln list liệt kê đủ năm project và dotnet build --no-restore --nologo kết thúc Build succeeded in 1.4s. Ảnh có đường dẫn chứa MSSV, mã commit b2261f1 và đồng hồ máy. Ảnh được chụp sau khi hoàn thành E2, xác nhận cấu trúc solution của E1 vẫn đủ năm project và build thành công.
-
-![E1 - Solution có đủ năm project và build thành công](../anh/E1-build.png)
-
-### Bước 2 - Hợp đồng chung và MSSV (trang 20-22)
-
-StudentInfo.cs dùng MSSV dtc245200117 và SubmissionIdBase = int.Parse(Mssv[^4..]) * 100. Với bốn số cuối 0117, giá trị cơ sở là 11700; bài đầu tiên sẽ có mã 11701 khi API tăng bộ đếm ở Bước 3. Tag là [dtc245200117].
-
-Messages.cs có bốn tên kênh đúng hướng dẫn: edusubmit.grading.jobs, edusubmit.submission.events, submission.graded và edusubmit.notifications.submission-graded. Sáu record dùng chung gồm SubmitAssignmentRequest, GradingJobMessage, SubmissionGradedEvent, SubmissionAcceptedResponse, SubmissionStatusResponse và SubmissionNotification, giữ đúng trường và kiểu dữ liệu trong tài liệu.
-
-GradingJobMessage là công việc cần một worker xử lý. SubmissionGradedEvent là sự kiện kết quả đã chấm, mang đủ thông tin để dịch vụ nhận phản ứng. SubmissionNotification là dữ liệu thông báo cho máy khách SignalR.
-
-| Ca | Mong đợi | Kết quả thực tế |
-| --- | --- | --- |
-| E2-1 | Build solution sau khi thêm hợp đồng không lỗi | Build succeeded, 0 Warning(s), 0 Error(s) |
-
-Đã đồng bộ README.md và docs/bai7.md. Bước 1-2 không có ảnh B bắt buộc riêng trong hướng dẫn. Chưa triển khai Bước 3, chưa có endpoint nộp bài hoặc luồng chấm bài chạy thực tế.
-
-Ảnh E2-contract.png cho thấy MSSV, công thức SubmissionIdBase, các khai báo trong Messages.cs và Build succeeded. Mã commit trong ảnh là b2261f1.
-
-![E2 - Hợp đồng chung và MSSV](../anh/E2-contract.png)
-
-### Bước 3 - Submission.Api (trang 22-25)
-
-API nhận bài tại POST /api/submissions, tạo mã từ 11701, lưu trạng thái Processing trong RAM và gửi GradingJobMessage vào edusubmit.grading.jobs. Trả 202 kèm Location và statusUrl. GET theo mã đọc trạng thái trong API. requests.http có 8 ca theo hướng dẫn, các ca Notification.Api chờ bước 6.
-
-| Ca | Kết quả kiểm tra thực tế |
-| --- | --- |
-| E3-1 | GET / trả 200 và MSSV dtc245200117 |
-| E3-2 | POST trả 202, submissionId 11701, Processing |
-| E3-3 | GET /api/submissions/11701 trả 200 Processing |
-| E3-4 | GET mã 99999 trả 404 |
-| E3-5 | POST JSON hỏng trả 400 |
-
-Build 0 cảnh báo, 0 lỗi. API đã gửi một job vào RabbitMQ khi kiểm tra. E3-6 cần quan sát Ready 1, Consumers 0 trước khi chạy worker.
-
-### Bước 4 - Worker chấm bài (trang 26-27)
-
-Grading.Worker nhận job từ edusubmit.grading.jobs, giả lập chấm 2 giây rồi ACK. Điểm dựa trên độ dài câu trả lời. Ở bước này worker chưa phát sự kiện, nên trạng thái ở Submission.Api vẫn là Processing.
-
-| Ca | Kết quả kiểm tra thực tế |
-| --- | --- |
-| E4-1 | Worker nhận job 11701 từ E3, in score=6 |
-| E4-2 | rabbitmqctl báo Ready 0, Unacked 0, Consumers 1 khi worker chạy |
-| E4-3 | Trạng thái API giữ Processing theo thiết kế, chưa có đường trả kết quả từ worker |
-
-Build 0 cảnh báo, 0 lỗi. E4-3 đã kiểm tra Processing trước khi worker chạy; cần chạy lại API và worker cùng lúc để quan sát trạng thái sau khi chấm.
-
-### Bước 5 - Worker phát sự kiện submission.graded (trang 27-29)
-
-Worker khai báo exchange topic edusubmit.submission.events, durable true. Sau khi chấm, worker tạo SubmissionGradedEvent và phát với routing key submission.graded trước khi ACK job. Worker không gọi Notification.Api. Nếu worker dừng giữa lúc phát và ACK, sự kiện có thể được phát lại.
-
-Build thành công với 0 cảnh báo, 0 lỗi. Chưa xác nhận bằng lần chạy thực tế sau thay đổi E5. Khi chụp, gửi ca 3 trong requests.http với API và worker đang chạy, quan sát dòng Da phat event submission.graded, exchange topic và Bindings trống trước khi triển khai Notification.Api.
+![P7-2 - Subscriber nhận được sự kiện v2.0 có thêm trường Priority](P7-v2.png)
