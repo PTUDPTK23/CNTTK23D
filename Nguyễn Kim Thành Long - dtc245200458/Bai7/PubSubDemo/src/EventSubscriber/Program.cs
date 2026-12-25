@@ -1,4 +1,4 @@
-﻿// Buoc 6: tao hang doi rieng + bind theo mau + NHAN VA XU LY SU KIEN
+﻿using System.Collections.Concurrent;
 using System.Text;
 using System.Text.Json;
 using EventContracts;
@@ -38,22 +38,33 @@ await channel.QueueBindAsync(
     routingKey: bindingPattern,
     arguments: null);
 
-await channel.BasicQosAsync(prefetchSize: 0, prefetchCount: 1, global: false);
+Console.WriteLine($"{StudentInfo.Tag} Subscriber dang lang nghe: exchange={EventNames.Exchange}, pattern={bindingPattern}");
+Console.WriteLine($"{StudentInfo.Tag} Queue: {queueName}");
 
+var processedIds = new ConcurrentDictionary<string, byte>();
 var consumer = new AsyncEventingBasicConsumer(channel);
-var received = 0;
 
-consumer.ReceivedAsync += async (sender, ea) =>
+consumer.ReceivedAsync += async (_, eventArgs) =>
 {
-    var json = Encoding.UTF8.GetString(ea.Body.ToArray());
+    var json = Encoding.UTF8.GetString(eventArgs.Body.Span);
     var evt = JsonSerializer.Deserialize<DemoEvent>(json);
-    received++;
+    if (evt is null)
+    {
+        await channel.BasicNackAsync(eventArgs.DeliveryTag, multiple: false, requeue: false);
+        return;
+    }
+
+    if (!processedIds.TryAdd(evt.EventId, 0))
+    {
+        Console.WriteLine($"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] Bo qua trung lap: {evt.EventId}");
+        await channel.BasicAckAsync(eventArgs.DeliveryTag, multiple: false);
+        return;
+    }
 
     Console.WriteLine(
-        $"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] NHAN #{received} " +
-        $"key={ea.RoutingKey} id={evt?.EventId} ver={evt?.Version} msg=\"{evt?.Message}\"");
-
-    await channel.BasicAckAsync(deliveryTag: ea.DeliveryTag, multiple: false);
+        $"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] Nhan: {evt.EventId} [{eventArgs.RoutingKey}] v{evt.Version} {evt.Message}");
+    await Task.Delay(TimeSpan.FromMilliseconds(500));
+    await channel.BasicAckAsync(eventArgs.DeliveryTag, multiple: false);
 };
 
 await channel.BasicConsumeAsync(
@@ -61,6 +72,5 @@ await channel.BasicConsumeAsync(
     autoAck: false,
     consumer: consumer);
 
-Console.WriteLine($"{StudentInfo.Tag} Subscriber dang lang nghe: exchange={EventNames.Exchange}, pattern={bindingPattern}, queue={queueName}");
-Console.WriteLine($"{StudentInfo.Tag} Nhan Enter de thoat...");
-Console.ReadLine();
+Console.WriteLine($"{StudentInfo.Tag} Nhan Ctrl+C de dung.");
+await Task.Delay(Timeout.InfiniteTimeSpan);
