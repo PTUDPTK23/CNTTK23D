@@ -1,5 +1,5 @@
-// ===== Bài 7 – PI 7.3: Submission.Api – GIỮ NGUYÊN như Bài 6.3, chỉ đổi cổng 5200 và mã bài nộp theo MSSV =====
-// API vẫn chỉ biết HÀNG ĐỢI CÔNG VIỆC. API KHÔNG biết Notification.Api tồn tại.
+// ===== Bài 7 – PI 7.3: Submission.Api – như Bài 6.3, đổi cổng 5200 và mã bài nộp theo MSSV =====
+// BT1: sau khi đẩy job, phát thêm sự kiện submission.received. API KHÔNG biết ai nhận sự kiện đó.
 // Chạy: dotnet run --project src/Submission.Api   (cổng 5200, xem Properties/launchSettings.json)
 using System.Collections.Concurrent;
 using System.Globalization;
@@ -34,6 +34,11 @@ app.MapPost("/api/submissions", async (
         DateTimeOffset.UtcNow);
 
     await publisher.PublishAsync(job, cancellationToken);
+
+    // BT1: báo "đã tiếp nhận" lên bảng tin sự kiện (Analytics.Worker đang quan tâm)
+    await publisher.PublishReceivedEventAsync(
+        new SubmissionReceivedEvent(submissionId, request.AssignmentId, request.StudentId, DateTimeOffset.UtcNow),
+        cancellationToken);
     app.Logger.LogInformation("{Tag} Nhan bai {SubmissionId}, da day job vao hang doi", StudentInfo.Tag, submissionId);
 
     // 202 = "đã tiếp nhận, kết quả chưa có" (khác 200 = "đây là kết quả")
@@ -117,6 +122,47 @@ public sealed class RabbitMqPublisher(IConfiguration configuration)
         await channel.BasicPublishAsync(
             exchange: string.Empty,
             routingKey: MessagingNames.GradingQueue,
+            mandatory: false,
+            basicProperties: properties,
+            body: body,
+            cancellationToken: cancellationToken);
+    }
+
+    // BT1: phát vào EXCHANGE sự kiện (khác PublishAsync ở trên: gửi thẳng vào hàng đợi công việc)
+    public async Task PublishReceivedEventAsync(
+        SubmissionReceivedEvent receivedEvent,
+        CancellationToken cancellationToken)
+    {
+        var factory = new ConnectionFactory
+        {
+            HostName = _hostName,
+            ClientProvidedName = $"Submission.Api-{StudentInfo.Mssv}"
+        };
+
+        await using var connection =
+            await factory.CreateConnectionAsync(cancellationToken);
+        await using var channel =
+            await connection.CreateChannelAsync(cancellationToken: cancellationToken);
+
+        await channel.ExchangeDeclareAsync(
+            exchange: MessagingNames.SubmissionEventsExchange,
+            type: ExchangeType.Topic,
+            durable: true,
+            autoDelete: false,
+            cancellationToken: cancellationToken);
+
+        var body = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(receivedEvent));
+        var properties = new BasicProperties
+        {
+            ContentType = "application/json",
+            MessageId = receivedEvent.SubmissionId.ToString(CultureInfo.InvariantCulture),
+            Type = nameof(SubmissionReceivedEvent),
+            Persistent = true
+        };
+
+        await channel.BasicPublishAsync(
+            exchange: MessagingNames.SubmissionEventsExchange,
+            routingKey: MessagingNames.SubmissionReceivedRoutingKey,
             mandatory: false,
             basicProperties: properties,
             body: body,
