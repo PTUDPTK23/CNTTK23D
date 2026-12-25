@@ -1,11 +1,13 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
 using EduSubmit.Contracts;
+using Microsoft.AspNetCore.SignalR;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton<NotificationStore>();
+builder.Services.AddSignalR();
 builder.Services.AddHostedService<RabbitMqGradedEventSubscriber>();
 var app = builder.Build();
 
@@ -16,8 +18,20 @@ app.MapGet("/", () => Results.Ok(new
 app.MapGet("/api/submissions/{submissionId:int}/notifications",
     (int submissionId, NotificationStore store) =>
         store.Get(submissionId) is { } item ? Results.Ok(item) : Results.NotFound());
+app.MapHub<SubmissionHub>("/hubs/submissions");
 app.Lifetime.ApplicationStarted.Register(() => StudentInfo.Log($"Notification.Api: {string.Join(", ", app.Urls)}"));
 app.Run();
+
+public sealed class SubmissionHub : Hub
+{
+    public static string GroupName(int id) => $"submission:{id}";
+
+    public async Task WatchSubmission(int submissionId)
+    {
+        await Groups.AddToGroupAsync(Context.ConnectionId, GroupName(submissionId));
+        StudentInfo.Log($"Dang theo doi {GroupName(submissionId)}");
+    }
+}
 
 public sealed class NotificationStore
 {
@@ -27,7 +41,7 @@ public sealed class NotificationStore
 }
 
 public sealed class RabbitMqGradedEventSubscriber(
-    IConfiguration config, NotificationStore store) : BackgroundService
+    IConfiguration config, NotificationStore store, IHubContext<SubmissionHub> hub) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken ct)
     {
@@ -46,7 +60,7 @@ public sealed class RabbitMqGradedEventSubscriber(
             MessagingNames.SubmissionGradedRoutingKey, cancellationToken: ct);
         await channel.BasicQosAsync(0, prefetchCount: 1, global: false, cancellationToken: ct);
 
-        // Một consumer xử lý tuần tự. Chỉ ghi nhận MessageId sau khi đã lưu thành công.
+        // Một consumer xử lý tuần tự. Chỉ ghi nhận MessageId sau khi đã gửi thành công.
         var processed = new HashSet<string>();
         var consumer = new AsyncEventingBasicConsumer(channel);
         consumer.ReceivedAsync += async (_, delivery) =>
@@ -68,6 +82,9 @@ public sealed class RabbitMqGradedEventSubscriber(
                     evt.Score, evt.Status, evt.GradedAt);
                 store.Save(item);
                 StudentInfo.Log($"Nhan {delivery.RoutingKey}: {item.SubmissionId}, score={item.Score}");
+                var group = SubmissionHub.GroupName(item.SubmissionId);
+                await hub.Clients.Group(group).SendAsync("SubmissionGraded", item, ct);
+                StudentInfo.Log($"Da gui SignalR -> {group}");
                 if (id != null) processed.Add(id);
             }
             catch (Exception ex) when (!ct.IsCancellationRequested)
