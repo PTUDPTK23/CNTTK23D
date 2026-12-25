@@ -44,23 +44,23 @@ Mở [requests.http](EventDrivenNotificationSystem/requests.http) bằng VS Code
 
 | Ảnh | Nội dung | Kết quả |
 |---|---|---|
-| ![B1](anh/B1.png) | RabbitMQ chạy với `--hostname rmq-dtc245200730`, trang Overview | (điền sau khi chụp) |
-| ![B2](anh/B2.png) | PubSubDemo: publisher phát 5 sự kiện, ba subscriber `order.*`, `user.*`, `#` | (điền sau khi chụp) |
-| ![B3](anh/B3.png) | Exchange `demo.events`, bảng Bindings có 3 dòng | (điền sau khi chụp) |
-| ![B4](anh/B4.png) | EduSubmit: Submission.Api, Notification.Api, Grading.Worker và client nhận điểm qua SignalR | (điền sau khi chụp) |
-| ![B5](anh/B5.png) | Tab Connections: tên kết nối của worker và Notification.Api có MSSV | (điền sau khi chụp) |
-| ![B6](anh/B6.png) | `requests.http`: ca 4 trả Processing, ca 5 trả Graded | (điền sau khi chụp) |
-| ![B7](anh/B7.png) | BT1: Analytics.Worker nhận `submission.received` và `submission.graded` | (điền sau khi chụp) |
-| ![CD1](anh/CD1.png) | Chạy đúng toàn hệ thống sau khi trả lại code của PT3 và PT4 | (điền sau khi chụp) |
+| ![B1](anh/B1.png) | RabbitMQ chạy với `--hostname rmq-dtc245200730`, trang Overview | 10:15, node rabbit@rmq-dtc245200730; PowerShell hiện lệnh docker run. |
+| ![B2](anh/B2.png) | PubSubDemo: publisher phát 5 sự kiện, ba subscriber `order.*`, `user.*`, `#` | 10:16, order.* nhận 3, user.* nhận 2, # nhận 5. order.created có mã EVT-0730-592253. |
+| ![B3](anh/B3.png) | Exchange `demo.events`, bảng Bindings có 3 dòng | 10:29, demo.events có ba binding #, order.*, user.*. |
+| ![B4](anh/B4.png) | EduSubmit: Submission.Api, Notification.Api, Grading.Worker và client nhận điểm qua SignalR | 10:24:38–10:24:40, bài 73001 được chấm 8 điểm và client nhận SignalR. |
+| ![B5](anh/B5.png) | Tab Connections: tên kết nối của worker và Notification.Api có MSSV | 10:26, Connections có Notification.Api-dtc245200730 và Grading.Worker-dtc245200730. |
+| ![B6](anh/B6.png) | `requests.http`: ca 4 trả Processing, ca 5 trả Graded | 10:36, ca 5 trả 200 Graded, submissionId 73001, score 8, studentId dtc245200730. |
+| ![B7](anh/B7.png) | BT1: Analytics.Worker nhận `submission.received` và `submission.graded` | 10:33 và 10:34, Analytics nhận submission.received và submission.graded của bài 73001. Thống kê cuối là 2 bài nhận, 2 bài chấm. |
+| ![CD1](anh/CD1.png) | Chạy đúng toàn hệ thống sau khi trả lại code của PT3 và PT4 | 10:43:17–10:43:19, client nhận SignalR của bài 73001, score 8; worker và Notification.Api cùng ghi mã 73001. |
 
 ## Phá thử
 
 | Ca | Thao tác | Dự đoán | Kết quả thật | Giải thích | Ảnh |
 |---|---|---|---|---|---|
-| PT1 | Bật thêm subscriber `order.#`, phát `order.created.v2` | (dự đoán PT1) | (điền sau khi chụp) | Khóa `order.created.v2` có ba từ. `*` khớp đúng một từ nên `order.*` chỉ hợp với khóa hai từ. `#` khớp không hoặc nhiều từ nên `order.#` và `#` đều hợp. | ![PT1](anh/PT1.png) |
-| PT2 | Tắt Notification.Api, nộp 2 bài, rồi bật lại | (dự đoán PT2) | (điền sau khi chụp) | Hàng đợi `edusubmit.notifications.submission-graded` là hàng đợi bền và vẫn bind vào exchange khi Notification.Api tắt, nên sự kiện được giữ lại. Worker không biết bên nhận đang tắt nên không báo lỗi. Nếu chưa từng có hàng đợi nào bind thì sự kiện mất, vì exchange không lưu tin. | ![PT2a](anh/PT2a.png) ![PT2b](anh/PT2b.png) |
-| PT3 | Worker phát với routing key sai `submission.grade` | (dự đoán PT3) | (điền sau khi chụp) | Không binding nào khớp `submission.grade` nên exchange bỏ sự kiện. Do `mandatory: false`, RabbitMQ không báo lại cho worker, và log vẫn in `submission.graded` vì đó là chuỗi viết sẵn. Dùng hằng số trong `EduSubmit.Contracts` thì tránh được lỗi gõ sai. | ![PT3](anh/PT3.png) |
-| PT4 | Phát `dup`, có và không có khối `TryAdd` | (dự đoán PT4) | (điền sau khi chụp) | Hai tin có cùng `EventId`. Có `TryAdd` thì subscriber nhận ra mã đã xử lý, bỏ qua nhưng vẫn ack. Bỏ khối này thì mỗi tin được xử lý như tin mới. Với sự kiện thanh toán, xử lý hai lần có thể trừ tiền hoặc giao hàng hai lần. | ![PT4a](anh/PT4a.png) ![PT4b](anh/PT4b.png) |
+| PT1 | Bật thêm subscriber `order.#`, phát `order.created.v2` | `order.*` sẽ không nhận tin ba từ; `order.#` và `#` sẽ nhận. | 10:22, EVT-0730-699625 đến order.# và #; order.* không nhận. | Khóa `order.created.v2` có ba từ. `*` khớp đúng một từ nên `order.*` chỉ hợp với khóa hai từ. `#` khớp không hoặc nhiều từ nên `order.#` và `#` đều hợp. | ![PT1](anh/PT1.png) |
+| PT2 | Tắt Notification.Api, nộp 2 bài, rồi bật lại | Hai sự kiện sẽ nằm trong hàng đợi khi tắt Notification.Api và được nhận khi bật lại. | 10:39, PT2a có Ready 2, Consumers 0. PT2b ghi nhận bài 73002 và 73003, mỗi bài 8 điểm. | Hàng đợi `edusubmit.notifications.submission-graded` là hàng đợi bền và vẫn bind vào exchange khi Notification.Api tắt, nên sự kiện được giữ lại. Worker không biết bên nhận đang tắt nên không báo lỗi. Nếu chưa từng có hàng đợi nào bind thì sự kiện mất, vì exchange không lưu tin. | ![PT2a](anh/PT2a.png) ![PT2b](anh/PT2b.png) |
+| PT3 | Worker phát với routing key sai `submission.grade` | Worker vẫn báo đã phát, nhưng client sẽ chờ hết giờ vì khóa định tuyến bị sai. | 10:40:51 nộp bài 73004, worker báo chấm lúc 10:40:53. Client báo hết thời gian chờ. | Không binding nào khớp `submission.grade` nên exchange bỏ sự kiện. Do `mandatory: false`, RabbitMQ không báo lại cho worker, và log vẫn in `submission.graded` vì đó là chuỗi viết sẵn. Dùng hằng số trong `EduSubmit.Contracts` thì tránh được lỗi gõ sai. | ![PT3](anh/PT3.png) |
+| PT4 | Phát `dup`, có và không có khối `TryAdd` | Có `TryAdd` thì tin trùng bị bỏ qua. Bỏ khối này thì cùng một sự kiện được xử lý hai lần. | 10:22, EVT-0730-0d3ca3 được bỏ qua lần trùng. 10:23, EVT-0730-d1d65f có hai dòng Nhan khi bỏ TryAdd. | Hai tin có cùng `EventId`. Có `TryAdd` thì subscriber nhận ra mã đã xử lý, bỏ qua nhưng vẫn ack. Bỏ khối này thì mỗi tin được xử lý như tin mới. Với sự kiện thanh toán, xử lý hai lần có thể trừ tiền hoặc giao hàng hai lần. | ![PT4a](anh/PT4a.png) ![PT4b](anh/PT4b.png) |
 
 ## Ba câu giải thích
 
