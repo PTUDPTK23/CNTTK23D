@@ -64,9 +64,11 @@ Publisher phát 5 sự kiện với EventId mang 4 số cuối MSSV, routing key
 
 ![Phần 2, Bước 4](<anh/Bước 4 – Publisher phát 5 sự kiện.png>)
 
-### P5 – Publisher phát sự kiện
+### P5 – Subscriber tạo hàng đợi và bind theo mẫu
 
-Phát sự kiện JSON có `EventId`, `EventType`, `Message`, `Version`, `Timestamp`; kiểm tra routing key và các subscriber nhận được bản sao phù hợp.
+Subscriber khai báo queue riêng và bind order.*. Chế độ --bind-only giữ kết nối để kiểm tra queue trước khi nhận tin.
+
+![Phần 2, Bước 5](<anh/Bước 5 – Subscriber tạo hàng đợi và bind.png>)
 
 ### P6 – Kiểm tra wildcard và fan-out
 

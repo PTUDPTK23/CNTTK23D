@@ -17,6 +17,12 @@ var queue = $"demo.subscriber.{pattern.Replace("*", "star").Replace("#", "hash")
 await channel.QueueDeclareAsync(queue, durable: false, exclusive: true, autoDelete: true);
 await channel.QueueBindAsync(queue, EventNames.Exchange, pattern);
 Console.WriteLine($"{StudentInfo.Tag} Subscriber pattern={pattern}, queue={queue}");
+if (args.Contains("--bind-only"))
+{
+    Console.WriteLine($"{StudentInfo.Tag} Queue bound, chua nhan tin. Nhan Enter de dung.");
+    Console.ReadLine();
+    return;
+}
 var processedIds = new ConcurrentDictionary<string, byte>();
 var disableDeduplication = Environment.GetEnvironmentVariable("DEMO_DISABLE_DEDUPE") == "1";
 var consumer = new AsyncEventingBasicConsumer(channel);
