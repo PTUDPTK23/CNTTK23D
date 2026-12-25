@@ -110,7 +110,9 @@ Sau khi chấm xong, worker publish `SubmissionGradedEvent` lên topic exchange 
 
 ### E7 – SignalR hub và nhóm theo submission
 
-Thêm hub, cho client theo dõi nhóm theo `submissionId`; Notification.Api gửi `SubmissionGraded` tới nhóm tương ứng.
+Notification.Api có hub `/hubs/submissions`; client gọi `WatchSubmission(submissionId)` để vào nhóm `submission:<id>`. Khi nhận `submission.graded`, BackgroundService lưu kết quả rồi gửi SignalR `SubmissionGraded` tới đúng nhóm. Test thật: negotiate trả HTTP 200 với `connectionId` và WebSockets/ServerSentEvents/LongPolling; submission `59913` được chấm 10 điểm và Notification.Api ghi log gửi thông báo tới nhóm `submission:59913`. Ảnh minh chứng: [Bước 7 – Notification.Api gửi SignalR theo submission.png](<anh/Bước 7 – Notification.Api gửi SignalR theo submission.png>).
+
+![Bước 7 – Notification.Api gửi SignalR theo submission](<anh/Bước 7 – Notification.Api gửi SignalR theo submission.png>)
 
 ### E8 – Kiểm tra end-to-end
 
