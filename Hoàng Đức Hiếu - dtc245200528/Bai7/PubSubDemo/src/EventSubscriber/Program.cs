@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using RabbitMQ.Client.Events;
 using System.Text.Json;
 using EventContracts;
@@ -17,6 +18,7 @@ var queue = (await channel.QueueDeclareAsync("", durable: false, exclusive: true
 await channel.QueueBindAsync(queue, EventNames.Exchange, pattern);
 Console.WriteLine($"{StudentInfo.Tag} {queue} bind {pattern}");
 
+var processedIds = new ConcurrentDictionary<string, byte>();
 var consumer = new AsyncEventingBasicConsumer(channel);
 consumer.ReceivedAsync += async (_, delivery) =>
 {
@@ -26,6 +28,12 @@ consumer.ReceivedAsync += async (_, delivery) =>
     if (evt is null || string.IsNullOrEmpty(evt.EventId))
     {
         await channel.BasicNackAsync(delivery.DeliveryTag, false, false);
+        return;
+    }
+    if (!processedIds.TryAdd(evt.EventId, 0))
+    {
+        Console.WriteLine($"{StudentInfo.Tag} Bo qua trung {evt.EventId}");
+        await channel.BasicAckAsync(delivery.DeliveryTag, false);
         return;
     }
     Console.WriteLine($"{StudentInfo.Tag} Nhan {evt.EventId} [{delivery.RoutingKey}] v{evt.Version} - {evt.Message}");

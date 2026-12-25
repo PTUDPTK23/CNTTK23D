@@ -12,8 +12,27 @@ await using var channel = await connection.CreateChannelAsync();
 await channel.ExchangeDeclareAsync(EventNames.Exchange, ExchangeType.Topic, durable: true, autoDelete: false);
 string NextId() => $"EVT-{StudentInfo.Last4}-{Guid.NewGuid().ToString("N")[..6]}";
 
-foreach (var key in RoutingKeys.All)
-    await PublishAsync(key, NextId(), $"Su kien {key}");
+var mode = args.FirstOrDefault() ?? "all";
+switch (mode)
+{
+    case "all":
+        foreach (var key in RoutingKeys.All)
+            await PublishAsync(key, NextId(), $"Su kien {key}");
+        break;
+    case "dup":
+        var id = NextId();
+        await PublishAsync(RoutingKeys.OrderPaid, id, "Thanh toan lan 1");
+        await PublishAsync(RoutingKeys.OrderPaid, id, "Thanh toan lan 2");
+        break;
+    case "v2":
+        await PublishAsync(RoutingKeys.OrderCreated, NextId(), "Don hang uu tien", true);
+        break;
+    default:
+        var count = args.Length > 1 && int.TryParse(args[1], out var n) ? n : 1;
+        for (var i = 1; i <= count; i++)
+            await PublishAsync(mode, NextId(), $"Su kien {mode} #{i}");
+        break;
+}
 
 async Task PublishAsync(string key, string id, string message, bool v2 = false)
 {
