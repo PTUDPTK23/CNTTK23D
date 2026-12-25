@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.Globalization;
+using System.Text;
 using System.Text.Json;
 using EduSubmit.Contracts;
 using RabbitMQ.Client;
@@ -25,7 +26,14 @@ await channel.QueueDeclareAsync(
     autoDelete: false,
     arguments: null);
 
-// Nhận công việc từ RabbitMQ
+// Khai báo exchange sự kiện
+await channel.ExchangeDeclareAsync(
+    exchange: MessagingNames.SubmissionEventsExchange,
+    type: ExchangeType.Topic,
+    durable: true,
+    autoDelete: false);
+
+// Nhận công việc
 var consumer = new AsyncEventingBasicConsumer(channel);
 
 consumer.ReceivedAsync += async (_, eventArgs) =>
@@ -44,16 +52,27 @@ consumer.ReceivedAsync += async (_, eventArgs) =>
         return;
     }
 
-    // Chấm điểm bài nộp
+    // Chấm điểm
     var score = Grade(job.AnswerText);
 
-    // Giả lập thời gian chấm bài 2 giây
     await Task.Delay(TimeSpan.FromSeconds(2));
 
-    Console.WriteLine(
-        $"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] Da cham submission {job.SubmissionId}: score={score}. (Buoc 4: chua phat su kien)");
+    // Tạo sự kiện chấm bài thành công
+    var gradedEvent = new SubmissionGradedEvent(
+        job.SubmissionId,
+        job.AssignmentId,
+        job.StudentId,
+        score,
+        "Graded",
+        DateTimeOffset.UtcNow);
 
-    // Xác nhận đã xử lý công việc
+    // Phát sự kiện trước khi ACK
+    await PublishGradedEventAsync(channel, gradedEvent);
+
+    Console.WriteLine(
+        $"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] Da cham submission {job.SubmissionId}: score={score}. Da phat event submission.graded.");
+
+    // Xác nhận xử lý công việc
     await channel.BasicAckAsync(
         eventArgs.DeliveryTag,
         multiple: false);
@@ -64,13 +83,40 @@ await channel.BasicConsumeAsync(
     autoAck: false,
     consumer: consumer);
 
-Console.WriteLine($"{StudentInfo.Tag} Grading.Worker dang nghe job.");
+Console.WriteLine(
+    $"{StudentInfo.Tag} Grading.Worker dang nghe job va se phat event submission.graded.");
 
-Console.WriteLine($"{StudentInfo.Tag} Nhan Ctrl+C de dung worker.");
+Console.WriteLine(
+    $"{StudentInfo.Tag} Nhan Ctrl+C de dung worker.");
 
 await Task.Delay(Timeout.InfiniteTimeSpan);
 
-// Hàm chấm điểm dựa trên độ dài câu trả lời
+// Hàm phát sự kiện chấm bài
+static async Task PublishGradedEventAsync(
+    IChannel channel,
+    SubmissionGradedEvent gradedEvent)
+{
+    var body = Encoding.UTF8.GetBytes(
+        JsonSerializer.Serialize(gradedEvent));
+
+    var properties = new BasicProperties
+    {
+        ContentType = "application/json",
+        MessageId = gradedEvent.SubmissionId.ToString(
+            CultureInfo.InvariantCulture),
+        Type = nameof(SubmissionGradedEvent),
+        Persistent = true
+    };
+
+    await channel.BasicPublishAsync(
+        exchange: MessagingNames.SubmissionEventsExchange,
+        routingKey: MessagingNames.SubmissionGradedRoutingKey,
+        mandatory: false,
+        basicProperties: properties,
+        body: body);
+}
+
+// Hàm tính điểm
 static int Grade(string answerText)
 {
     var normalized = answerText.Trim();
