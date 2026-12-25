@@ -1,0 +1,22 @@
+C:\Users\Administrator\EventPubSubDemo\src\EventContracts\bin\Debug\net10.0\EventContracts.deps.json
+C:\Users\Administrator\EventPubSubDemo\src\EventContracts\bin\Debug\net10.0\EventContracts.dll
+C:\Users\Administrator\EventPubSubDemo\src\EventContracts\bin\Debug\net10.0\EventContracts.pdb
+C:\Users\Administrator\EventPubSubDemo\src\EventContracts\obj\Debug\net10.0\EventContracts.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Administrator\EventPubSubDemo\src\EventContracts\obj\Debug\net10.0\EventContracts.AssemblyInfoInputs.cache
+C:\Users\Administrator\EventPubSubDemo\src\EventContracts\obj\Debug\net10.0\EventContracts.AssemblyInfo.cs
+C:\Users\Administrator\EventPubSubDemo\src\EventContracts\obj\Debug\net10.0\EventContracts.csproj.CoreCompileInputs.cache
+C:\Users\Administrator\EventPubSubDemo\src\EventContracts\obj\Debug\net10.0\EventContracts.dll
+C:\Users\Administrator\EventPubSubDemo\src\EventContracts\obj\Debug\net10.0\refint\EventContracts.dll
+C:\Users\Administrator\EventPubSubDemo\src\EventContracts\obj\Debug\net10.0\EventContracts.pdb
+C:\Users\Administrator\EventPubSubDemo\src\EventContracts\obj\Debug\net10.0\ref\EventContracts.dll
+C:\Users\Ha Van Dac\Downloads\EventPubSubDemo\EventPubSubDemo\src\EventContracts\bin\Debug\net10.0\EventContracts.deps.json
+C:\Users\Ha Van Dac\Downloads\EventPubSubDemo\EventPubSubDemo\src\EventContracts\bin\Debug\net10.0\EventContracts.dll
+C:\Users\Ha Van Dac\Downloads\EventPubSubDemo\EventPubSubDemo\src\EventContracts\bin\Debug\net10.0\EventContracts.pdb
+C:\Users\Ha Van Dac\Downloads\EventPubSubDemo\EventPubSubDemo\src\EventContracts\obj\Debug\net10.0\EventContracts.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Ha Van Dac\Downloads\EventPubSubDemo\EventPubSubDemo\src\EventContracts\obj\Debug\net10.0\EventContracts.AssemblyInfoInputs.cache
+C:\Users\Ha Van Dac\Downloads\EventPubSubDemo\EventPubSubDemo\src\EventContracts\obj\Debug\net10.0\EventContracts.AssemblyInfo.cs
+C:\Users\Ha Van Dac\Downloads\EventPubSubDemo\EventPubSubDemo\src\EventContracts\obj\Debug\net10.0\EventContracts.csproj.CoreCompileInputs.cache
+C:\Users\Ha Van Dac\Downloads\EventPubSubDemo\EventPubSubDemo\src\EventContracts\obj\Debug\net10.0\EventContracts.dll
+C:\Users\Ha Van Dac\Downloads\EventPubSubDemo\EventPubSubDemo\src\EventContracts\obj\Debug\net10.0\refint\EventContracts.dll
+C:\Users\Ha Van Dac\Downloads\EventPubSubDemo\EventPubSubDemo\src\EventContracts\obj\Debug\net10.0\EventContracts.pdb
+C:\Users\Ha Van Dac\Downloads\EventPubSubDemo\EventPubSubDemo\src\EventContracts\obj\Debug\net10.0\ref\EventContracts.dll
