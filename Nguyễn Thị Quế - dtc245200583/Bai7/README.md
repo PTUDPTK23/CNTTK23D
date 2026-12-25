@@ -63,4 +63,4 @@ E4 thực tế: worker in `(Buoc 4: chua phat su kien)`, queue job về Ready=0 
 
 ## Ảnh bằng chứng
 
-Các PNG trong `anh/` là ảnh đầu ra dạng terminal được dựng từ stdout/stderr và số liệu RabbitMQ Management API thu được khi chạy thật; chúng không phải ảnh chụp màn hình GUI nguyên bản. `E4.png` và `E5.png` ghi kết quả hai giai đoạn worker. `P3.png`, `P4.png`, `P5.png` và `P7.png` bổ sung kết quả các ca cấu hình exchange, publish không binding, queue chưa consume và publisher mode.
+`RabbitMQ-Overview.png`, `RabbitMQ-Exchanges.png`, `RabbitMQ-Bindings.png`, `RabbitMQ-Queues.png` và `RabbitMQ-Connections.png` là ảnh chụp trực tiếp các trang RabbitMQ Management UI đang chạy thật, gồm Overview, exchange/binding, queue và các kết nối có tên MSSV. Các PNG B1–B7, E4/E5 và PT1–PT4 còn lại là bản trình bày stdout/stderr thật theo kiểu terminal. E4/E5 ghi hai giai đoạn worker; P3/P4/P5/P7 ghi các ca exchange mismatch, không binding, queue chưa consume và publisher mode.
