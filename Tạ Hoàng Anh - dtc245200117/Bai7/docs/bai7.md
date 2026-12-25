@@ -106,3 +106,28 @@ Sau P3-4 đã khôi phục ExchangeType.Topic và build lại với 0 cảnh bá
 ![P3 - Connection EventPublisher-dtc245200117 đang running](../anh/P3-connections.png)
 
 Bước 3 đã hoàn thành kiểm thử P3-1 đến P3-5 và có hai ảnh minh chứng. Ảnh bắt buộc B2 và B3 sẽ được chụp ở bước subscriber nhận tin.
+
+### Bước 4 - Publisher phát 5 sự kiện (trang 10-12)
+
+Đã đối chiếu mã và các ca P4-1 đến P4-3 trong hướng dẫn sinh viên. Publisher duyệt RoutingKeys.All và gửi mỗi routing key một DemoEvent lên demo.events. Các trường EventId, EventType, Message, Version và Timestamp được tuần tự hóa JSON rồi chuyển thành UTF-8.
+
+Thuộc tính thông điệp gồm ContentType application/json, MessageId bằng EventId, Type bằng routing key và Persistent true. Publisher dùng mandatory false và kết thúc sau khi phát xong năm sự kiện.
+
+| Ca | Mong đợi trước khi chạy | Kết quả thực tế |
+| --- | --- | --- |
+| P4-1 | Năm dòng Da phat với tiền tố EVT-0117-, rồi dòng Xong | Đủ năm routing key order.created, order.paid, order.shipped, user.registered, user.updated. Năm EventId khác nhau, log có MSSV dtc245200117 |
+| P4-2 | Chưa có subscriber nên tab Queues không có hàng đợi | Trước khi chạy và sau khi phát đều không có hàng đợi. API quản trị xác nhận 0 hàng đợi sau khi phát |
+| P4-3 | Sự kiện không được lưu để subscriber nhận sau | Không có hàng đợi nào được bind nên RabbitMQ bỏ sự kiện; mandatory false nên publisher không nhận lỗi vì không định tuyến được |
+
+Build kiểm tra 0 cảnh báo, 0 lỗi. Lượt chạy trong ảnh lúc 08:52:18 sinh các mã EVT-0117-3bef49, EVT-0117-856211, EVT-0117-da8acd, EVT-0117-cead43 và EVT-0117-5e77d5 tương ứng năm routing key. Trang Queues trong cùng ảnh ghi All queues (0).
+
+Lệnh chạy tại Bai7/PubSubDemo.
+
+```powershell
+$env:RabbitMQ__HostName = 'localhost'
+dotnet run --project src/EventPublisher
+```
+
+Ảnh bổ sung Bước 4 thấy lệnh chạy publisher, năm sự kiện đã phát, hàng đợi trống, MSSV và thanh tác vụ có đồng hồ.
+
+![P4 - Publisher phát 5 sự kiện khi chưa có subscriber, All queues (0)](../anh/P4-publish.png)
