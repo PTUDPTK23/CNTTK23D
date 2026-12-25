@@ -57,6 +57,7 @@ public sealed class NotificationStore
 
 public sealed class RabbitMqGradedEventSubscriber(
     IConfiguration configuration,
+    IHostEnvironment environment,
     NotificationStore store,
     IHubContext<SubmissionHub> hubContext,
     ILogger<RabbitMqGradedEventSubscriber> logger) : BackgroundService
@@ -87,6 +88,19 @@ public sealed class RabbitMqGradedEventSubscriber(
             var gradedEvent = JsonSerializer.Deserialize<SubmissionGradedEvent>(json);
             if (gradedEvent is null)
             {
+                await channel.BasicNackAsync(eventArgs.DeliveryTag, multiple: false, requeue: false,
+                    cancellationToken: stoppingToken);
+                return;
+            }
+            var logPath = Path.Combine(environment.ContentRootPath, "notifications.jsonl");
+            try
+            {
+                await File.AppendAllTextAsync(logPath,
+                    JsonSerializer.Serialize(gradedEvent) + Environment.NewLine, stoppingToken);
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                logger.LogError(exception, "{Tag} Khong ghi duoc nhat ky {LogPath}", StudentInfo.Tag, logPath);
                 await channel.BasicNackAsync(eventArgs.DeliveryTag, multiple: false, requeue: false,
                     cancellationToken: stoppingToken);
                 return;
