@@ -19,6 +19,13 @@ Mỗi ảnh phải thấy: thao tác, kết quả, đường dẫn thư mục c�
 Thang điểm (tối đa 10): Chạy được 4 (chấm theo ảnh, giảng viên chạy thử một số bài để đối chiếu) · Phá thử có ảnh 2 (4 ca × 0,5) · Giải thích 2 · requests.http 1 · Git & PR 1 · bài nâng cao đúng cộng tối đa 0,5.
 
 Ca phá thử không có ảnh, ảnh không đọc được hoặc không khớp bảng: 0 điểm ca đó. Dùng ảnh của bạn khác, ảnh trong slide hoặc tài liệu giảng viên: 0 điểm tiêu chí phá thử. Giảng viên có thể yêu cầu chạy lại hoặc quay video ngắn để đối chiếu. Phúc khảo trong 3 ngày sau khi công bố điểm, bằng bình luận trên PR.
+## 📢 Thông báo – Bài 7: Event-driven và pub/sub
+
+- **Hạn nộp (lớp CNTT K23D):** đến **11h25 ngày 25/12/2026**. **Không nộp đúng hạn: 0 điểm.**
+- Tên PR: `Bai7 - MSSV - Họ tên`; chỉ sửa trong thư mục của mình.
+- Thang 10: Chạy được 4 · Phá thử có ảnh 2 · Giải thích 2 · `requests.http` 1 · Git & PR 1; cộng tối đa 0,5.
+- Tiêu chí đầy đủ: [TieuChiCham_Bai7.md](TieuChiCham_Bai7.md)
+
 ## Hướng dẫn nộp bài (Fork + Pull Request)
 > Sinh viên chỉ có quyền **xem** repo này, **không push trực tiếp** được. Mọi bài nộp đều gửi qua **Pull Request (PR)**; giảng viên kiểm tra rồi mới gộp vào.
 
