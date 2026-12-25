@@ -3,4 +3,6 @@
   <Project Path="src/Submission.Api/Submission.Api.csproj" />
   <Project Path="src/Grading.Worker/Grading.Worker.csproj" />
   <Project Path="src/Notification.Api/Notification.Api.csproj" />
+  <Project Path="src/Submission.RealtimeClient/Submission.RealtimeClient.csproj" />
+  <Project Path="src/Analytics.Worker/Analytics.Worker.csproj" />
 </Solution>
