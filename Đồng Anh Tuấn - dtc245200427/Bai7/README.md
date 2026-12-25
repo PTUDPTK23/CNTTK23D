@@ -1,6 +1,6 @@
 # Bài 7 · Event-driven Pub/Sub
 
-Thực hành slide 21–30 trong thư mục `Bai7`. MSSV dùng cho log, mã sự kiện và tên RabbitMQ là `dtc245200427`.
+Thực hành Pub/Sub slide 21–30 và hệ thống nộp bài event-driven slide 41–53 trong cùng thư mục `Bai7`. MSSV dùng cho log, mã sự kiện và tên RabbitMQ là `dtc245200427`.
 
 ## Bước 0 · RabbitMQ và StudentInfo
 
@@ -90,6 +90,44 @@ Kết quả: Publisher in cùng mã sự kiện hai lần; subscriber xử lý l
 ### PT4b · Thử khi tắt khử trùng
 
 Tạm comment khối `TryAdd` trong `src/EventSubscriber/Program.cs`, khởi động lại subscriber `order.*`, rồi chạy lại `dotnet run --project src/EventPublisher -- dup`. Cùng `EventId` sẽ được xử lý hai lần. ![PT4b: khi tắt TryAdd, cùng EventId được xử lý hai lần](anh/PT4b.png)
+## Hệ thống nộp bài · slides 41–53
+
+### B1 · Contract và MSSV
+
+`src/EduSubmit.Contracts` định nghĩa queue job, topic exchange, routing key `submission.graded`, event chấm điểm và notification DTO. `SubmissionIdBase` lấy bốn số cuối MSSV rồi nhân 100 cộng 1, nên mã đầu tiên của MSSV `dtc245200427` là `42701`. Mốc này đã commit theo slide: `Bai7 - B1: contract su kien + MSSV`.
+
+### B2–B7 · Các service
+
+- `Submission.Api` chạy ở `http://localhost:5200`, POST tạo mã submission từ `42701`, đẩy job vào queue durable `edusubmit.grading.jobs`, trả `202 Processing`. GET trạng thái vẫn là `Processing`; API không biết Notification.Api.
+- `Grading.Worker` đọc job, chờ 2 giây, phát `SubmissionGradedEvent` lên topic exchange `edusubmit.submission.events` với key `submission.graded`, rồi ACK job.
+- `Notification.Api` chạy ở `http://localhost:5300`. BackgroundService giữ queue durable `edusubmit.notifications.submission-graded`, cập nhật store trong bộ nhớ và gửi SignalR tới group `submission:{id}`.
+- `Submission.RealtimeClient` đăng ký callback và kết nối SignalR trước khi POST, sau đó xin vào group của submission vừa nhận và chờ tối đa 15 giây.
+
+Mở bốn terminal riêng trong `D:\CODE\Bai7`:
+
+```powershell
+dotnet run --project src/Submission.Api
+dotnet run --project src/Notification.Api
+dotnet run --project src/Grading.Worker
+dotnet run --project src/Submission.RealtimeClient
+```
+
+### HTTP và RabbitMQ Management
+
+`requests.http` có tám ca: hai health GET, POST tạo bài, GET trạng thái Processing, GET notification Graded, hai ID không tồn tại trả 404 và JSON sai trả 400. Thay `42701` bằng ID vừa tạo nếu cần.
+
+Trong RabbitMQ Management, tab **Connections** phải thấy `Submission.Api-dtc245200427`, `Grading.Worker-dtc245200427`, `Notification.Api-dtc245200427`. Exchange `edusubmit.submission.events` là topic và binding `submission.graded` đi tới queue durable `edusubmit.notifications.submission-graded`.
+
+### Ảnh cần chụp thủ công
+
+- Slide 49: bốn cửa sổ, client nhận SignalR khoảng 2 giây sau khi nộp. Lưu `anh/RT-B4.png`.
+- Slide 50: Connections, exchange binding và queue durable. Lưu `anh/RT-B5.png`.
+- Slide 51: tám ca trong `requests.http`, gồm `200 Graded` từ Notification.Api và lỗi 400/404. Lưu `anh/RT-B6.png`.
+- PT2a: tắt Notification.Api, nộp hai bài, xác nhận queue Ready 2 / Consumers 0. Lưu `anh/PT2a.png`.
+- PT2b: bật lại Notification.Api, thấy hai event được nhận và gửi SignalR. Lưu `anh/PT2b.png`.
+- PT3: chạy worker với `--bad-route`, client timeout và Notification.Api không nhận event. Sau khi chụp, dừng worker rồi chạy lại không có cờ để phục hồi key đúng. Lưu `anh/PT3.png`.
+
+Không có ảnh nào được chụp tự động; các ảnh trên để trống chờ bạn chụp.
 ### Chạy lại
 
 ```powershell
@@ -111,6 +149,7 @@ dotnet run --project src/EventSubscriber -- "#"
 # Terminal 5
 dotnet run --project src/EventPublisher
 ```
+
 
 
 
