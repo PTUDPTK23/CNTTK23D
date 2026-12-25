@@ -1,0 +1,4 @@
+[DTC245200103] Subscriber dang nghe exchange=demo.events, queue=demo.subscriber.order.star, pattern=order.*
+[DTC245200103] Nhan Ctrl+C de dung.
+[DTC245200103] [10:51:17] Nhan: EVT-0103-5437dbb1a [order.paid] v1.0 Thanh toan don hang lan 1
+[DTC245200103] [10:51:17] Nhan: EVT-0103-5437dbb1a [order.paid] v1.0 Thanh toan don hang lan 2 - trung

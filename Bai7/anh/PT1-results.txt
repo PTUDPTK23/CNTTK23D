@@ -1,0 +1,6 @@
+﻿PT1 live RabbitMQ result — 2026-12-25
+Publisher emitted EVT-0103-6373c9d32 with routing key order.created.v2.
+order.*: no delivery.
+order.#: received the event.
+#: received the event.
+user.*: no delivery.
