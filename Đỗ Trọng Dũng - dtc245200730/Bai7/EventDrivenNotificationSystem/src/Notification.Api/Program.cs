@@ -1,10 +1,12 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
 using EduSubmit.Contracts;
+using Microsoft.AspNetCore.SignalR;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddSignalR();
 builder.Services.AddSingleton<NotificationStore>();
 builder.Services.AddHostedService<RabbitMqGradedEventSubscriber>();
 
@@ -23,7 +25,23 @@ app.MapGet("/api/submissions/{submissionId:int}/notifications", (int submissionI
     return message is null ? Results.NotFound() : Results.Ok(message);
 });
 
+app.MapHub<SubmissionHub>("/hubs/submissions");
 app.Run();
+
+public sealed class SubmissionHub : Hub
+{
+    public Task WatchSubmission(int submissionId)
+    {
+        var group = SubmissionGroups.ForSubmission(submissionId);
+        Console.WriteLine($"{StudentInfo.Tag} Ket noi {Context.ConnectionId} theo doi {group}");
+        return Groups.AddToGroupAsync(Context.ConnectionId, group);
+    }
+}
+
+public static class SubmissionGroups
+{
+    public static string ForSubmission(int submissionId) => $"submission:{submissionId}";
+}
 
 public sealed class NotificationStore
 {
@@ -47,6 +65,7 @@ public sealed class NotificationStore
 public sealed class RabbitMqGradedEventSubscriber(
     IConfiguration configuration,
     NotificationStore store,
+    IHubContext<SubmissionHub> hubContext,
     ILogger<RabbitMqGradedEventSubscriber> logger) : BackgroundService
 {
     private readonly string _hostName = configuration["RabbitMq:HostName"] ?? "localhost";
@@ -94,11 +113,13 @@ public sealed class RabbitMqGradedEventSubscriber(
                 return;
             }
 
-            store.Save(gradedEvent);
+            var notification = store.Save(gradedEvent);
+            var group = SubmissionGroups.ForSubmission(gradedEvent.SubmissionId);
+            await hubContext.Clients.Group(group).SendAsync("SubmissionGraded", notification, stoppingToken);
 
             logger.LogInformation(
-                "{Tag} Nhan event submission.graded: submission {SubmissionId} score={Score} -> da luu",
-                StudentInfo.Tag, gradedEvent.SubmissionId, gradedEvent.Score);
+                "{Tag} Nhan event submission.graded: submission {SubmissionId} score={Score} -> da gui SignalR nhom {Group}",
+                StudentInfo.Tag, gradedEvent.SubmissionId, gradedEvent.Score, group);
 
             await channel.BasicAckAsync(eventArgs.DeliveryTag, multiple: false, cancellationToken: stoppingToken);
         };
