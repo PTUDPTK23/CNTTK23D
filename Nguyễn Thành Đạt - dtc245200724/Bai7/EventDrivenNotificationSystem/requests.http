@@ -1,0 +1,54 @@
+@api = http://localhost:5200
+@noti = http://localhost:5300
+@mssv = dtc245200724
+@missingId = 999999
+
+### 1. Submission.Api
+# Mong đợi: 200, service=Submission.Api và student=dtc245200724.
+GET {{api}}/
+
+### 2. Notification.Api
+# Mong đợi: 200, service=Notification.Api và student=dtc245200724.
+GET {{noti}}/
+
+### 3. Nộp bài
+# @name submit
+# Mong đợi: 202 Processing, trả submissionId và Location. Lần đầu với MSSV mặc định là 72401.
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"{{mssv}}","answerText":"Pub/sub giup hai dich vu trao doi su kien ma khong can goi nhau truc tiep."}
+
+### 4. Xem trạng thái bài ở Submission.Api
+# Mong đợi: 200 Processing, dùng mã từ ca 3.
+GET {{api}}{{submit.response.body.$.statusUrl}}
+
+### 5. Xem kết quả từ Notification.Api
+# Mong đợi: 200 Graded, có điểm và studentId. Chạy sau ca 3 khoảng 2–3 giây.
+GET {{noti}}{{submit.response.body.$.statusUrl}}/notifications
+
+### 6. Tra thông báo không tồn tại
+# Mong đợi: 404 Not Found.
+GET {{noti}}/api/submissions/{{missingId}}/notifications
+
+### 7. Tra bài nộp không tồn tại
+# Mong đợi: 404 Not Found.
+GET {{api}}/api/submissions/{{missingId}}
+
+### 8. Gửi JSON hỏng
+# Mong đợi: 400 Bad Request, dữ liệu chưa vào hàng đợi.
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":
+
+### 9. Kiểm tra SignalR negotiate
+# Mong đợi: 200, có connectionId và availableTransports.
+POST {{noti}}/hubs/submissions/negotiate?negotiateVersion=1
+
+### 10. Thiếu nội dung bài
+# Mong đợi: 400 Bad Request, lỗi kiểm tra dữ liệu.
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"{{mssv}}"}
