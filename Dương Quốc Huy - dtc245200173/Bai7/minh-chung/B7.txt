@@ -1,0 +1,11 @@
+DƯƠNG QUỐC HUY - DTC245200173
+Get-Location
+D:\Code_demo\bai1\Dương Quốc Huy - dtc245200173\Bai7
+git rev-parse --short HEAD
+71bbb5c
+
+--- Nhat ky B7 ---
+B7 - Submission.RealtimeClient
+[dtc245200173] Da ket noi SignalR
+[dtc245200173] [09:22:30] Da nop submission 17304, status=Processing
+[dtc245200173] [09:22:32] SignalR: submission 17304 da cham xong, score=8

@@ -1,0 +1,15 @@
+DƯƠNG QUỐC HUY - DTC245200173
+Get-Location
+D:\Code_demo\bai1\Dương Quốc Huy - dtc245200173\Bai7
+git rev-parse --short HEAD
+71bbb5c
+
+--- Nhat ky PT3 ---
+PT3 - Nhat ky lan thu truoc: routing key submission.grade
+--- Worker ---
+[dtc245200173] Grading.Worker dang nghe job.
+[dtc245200173] [08:41:01] Da cham submission 17305: score=8. Da phat submission.grade
+--- Client ---
+[dtc245200173] Da ket noi SignalR
+[dtc245200173] [08:40:59] Da nop submission 17305, status=Processing
+[dtc245200173] Qua thoi gian cho thong bao SubmissionGraded (15 giay).

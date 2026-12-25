@@ -1,0 +1,46 @@
+DƯƠNG QUỐC HUY - DTC245200173
+Get-Location
+D:\Code_demo\bai1\Dương Quốc Huy - dtc245200173\Bai7
+git rev-parse --short HEAD
+71bbb5c
+
+Nhat ky kiem thu B2 va PT4
+
+B2 - Publisher all
+--- Publisher ---
+[dtc245200173] [09:21:57] Da phat EVT-0173-56601f key=order.created
+[dtc245200173] [09:21:57] Da phat EVT-0173-9d11d5 key=order.paid
+[dtc245200173] [09:21:57] Da phat EVT-0173-b217f8 key=order.shipped
+[dtc245200173] [09:21:57] Da phat EVT-0173-c4acd8 key=user.registered
+[dtc245200173] [09:21:57] Da phat EVT-0173-219222 key=user.updated
+--- Subscriber order ---
+[dtc245200173] [09:21:57] Nhan: EVT-0173-56601f [order.created] v1.0
+[dtc245200173] [09:21:57] Nhan: EVT-0173-9d11d5 [order.paid] v1.0
+[dtc245200173] [09:21:58] Nhan: EVT-0173-b217f8 [order.shipped] v1.0
+--- Subscriber user ---
+[dtc245200173] [09:21:57] Nhan: EVT-0173-c4acd8 [user.registered] v1.0
+[dtc245200173] [09:21:57] Nhan: EVT-0173-219222 [user.updated] v1.0
+--- Subscriber hash ---
+[dtc245200173] [09:21:57] Nhan: EVT-0173-56601f [order.created] v1.0
+[dtc245200173] [09:21:57] Nhan: EVT-0173-9d11d5 [order.paid] v1.0
+[dtc245200173] [09:21:58] Nhan: EVT-0173-b217f8 [order.shipped] v1.0
+[dtc245200173] [09:21:58] Nhan: EVT-0173-c4acd8 [user.registered] v1.0
+[dtc245200173] [09:21:59] Nhan: EVT-0173-219222 [user.updated] v1.0
+
+Nhat ky PT4
+
+Lenh: EventPublisher dup; subscriber order.#
+--- Publisher (dedup) ---
+[dtc245200173] [09:20:40] Da phat EVT-0173-701799 key=order.paid
+[dtc245200173] [09:20:40] Da phat EVT-0173-701799 key=order.paid
+--- Subscriber (dedup) ---
+[dtc245200173] Dang nghe order.# | demo.subscriber.order.hash | dedup=True
+[dtc245200173] [09:20:40] Nhan: EVT-0173-701799 [order.paid] v1.0
+[dtc245200173] Bo qua trung lap: EVT-0173-701799
+--- Publisher (allow-duplicates) ---
+[dtc245200173] [09:20:48] Da phat EVT-0173-ef92b5 key=order.paid
+[dtc245200173] [09:20:48] Da phat EVT-0173-ef92b5 key=order.paid
+--- Subscriber (allow-duplicates) ---
+[dtc245200173] Dang nghe order.# | demo.subscriber.order.hash | dedup=False
+[dtc245200173] [09:20:48] Nhan: EVT-0173-ef92b5 [order.paid] v1.0
+[dtc245200173] [09:20:49] Nhan: EVT-0173-ef92b5 [order.paid] v1.0

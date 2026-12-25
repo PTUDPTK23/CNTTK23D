@@ -1,0 +1,16 @@
+DƯƠNG QUỐC HUY - DTC245200173
+Get-Location
+D:\Code_demo\bai1\Dương Quốc Huy - dtc245200173\Bai7
+git rev-parse --short HEAD
+71bbb5c
+
+--- Nhat ky HTTP ---
+1 Submission.Api HTTP 200 {"service":"Submission.Api","student":"dtc245200173","status":"running"}
+2 Notification.Api HTTP 200 {"service":"Notification.Api","student":"dtc245200173","status":"running"}
+3 Nop bai HTTP 202 {"submissionId":17305,"status":"Processing","statusUrl":"/api/submissions/17305"}
+4 Trang thai HTTP 200 {"submissionId":17305,"status":"Processing"}
+5 Ket qua HTTP 200 {"submissionId":17305,"studentId":"dtc245200173","score":8,"status":"Graded","gradedAt":"2026-12-25T02:22:38.9551244+00:00"}
+6 Thong bao khong ton tai HTTP 404 
+7 Bai khong ton tai HTTP 404 
+8 JSON hong HTTP 400 
+9 SignalR negotiate HTTP 200 {"negotiateVersion":1,"connectionId":"wKl7V-XUP7vMlNkquip71Q","connectionToken":"[removed]","availableTransports":[{"transport":"WebSockets","transferFormats":["Text","Binary"]},{"transport":"ServerSentEvents","transferFormats":["Text"]},{"transport":"LongPolling","transferFormats":["Text","Binary"]}]}

@@ -1,0 +1,22 @@
+DƯƠNG QUỐC HUY - DTC245200173
+Get-Location
+D:\Code_demo\bai1\Dương Quốc Huy - dtc245200173\Bai7
+git rev-parse --short HEAD
+71bbb5c
+
+--- Nhat ky PT2 ---
+PT2 - Dung Notification.Api, nop hai bai, bat lai
+POST 202 {"submissionId":17302,"status":"Processing","statusUrl":"/api/submissions/17302"}
+POST 202 {"submissionId":17303,"status":"Processing","statusUrl":"/api/submissions/17303"}
+--- Notification.Api stopped: RabbitMQ queues ---
+Timeout: 60.0 seconds ...
+Listing queues for vhost / ...
+name	messages_ready	messages_unacknowledged	consumers
+edusubmit.notifications.submission-graded	2	0	0
+demo.subscriber.hash	0	0	1
+edusubmit.analytics.submission-events	0	0	1
+demo.subscriber.order.star	0	0	1
+demo.subscriber.user.star	0	0	1
+edusubmit.grading.jobs	0	0	1
+GET notifications {"submissionId":17302,"studentId":"dtc245200173","score":6,"status":"Graded","gradedAt":"2026-12-25T09:21:30.8379742+07:00"}
+GET notifications {"submissionId":17303,"studentId":"dtc245200173","score":6,"status":"Graded","gradedAt":"2026-12-25T09:21:32.9046088+07:00"}
