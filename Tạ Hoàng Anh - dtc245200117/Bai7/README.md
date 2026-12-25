@@ -354,3 +354,24 @@ Nếu xử lý thanh toán hai lần, hệ thống có thể trừ tiền hai l�
 ![PT4a - Có chống trùng](anh/PT4a.png)
 
 ![PT4b - Tạm bỏ chống trùng](anh/PT4b.png)
+
+## Phần 5 - Bài tập
+
+### BT1 - Analytics.Worker
+
+Submission.Api phát thêm submission.received sau khi đẩy job. Analytics.Worker có hàng đợi bền edusubmit.analytics.submission-events, bind submission.received và submission.graded trên exchange edusubmit.submission.events. Worker đếm theo routing key và ACK sau khi in sự kiện. Bộ đếm nằm trong RAM và được đặt lại khi khởi động lại.
+
+Build toàn solution thành công với 0 cảnh báo, 0 lỗi. Đã kiểm tra luồng chạy ở ảnh B7. Để chụp B7, chạy Submission.Api, Grading.Worker và Analytics.Worker, sau đó gửi ca 3 trong requests.http. Khởi động Analytics.Worker trước khi gửi để queue đã được bind. Chụp cửa sổ Analytics.Worker có cả hai sự kiện cùng mã bài và thống kê.
+
+### BT3 - Nhật ký thông báo
+
+Notification.Api ghi mỗi SubmissionGradedEvent thành một dòng JSON trong src/Notification.Api/notifications.jsonl trước khi lưu và gửi SignalR. Nếu ghi tệp gặp IOException hoặc UnauthorizedAccessException, dịch vụ ghi log lỗi và NACK với requeue=false. Tệp nhật ký sinh khi chạy được bỏ qua trong Git.
+
+Nếu requeue=true và lỗi ghi tệp vẫn còn, cùng một tin có thể bị giao lại liên tục, gây vòng lặp. Với requeue=false, tin bị loại hoặc chuyển tới dead-letter exchange nếu đã cấu hình.
+
+### Thảo luận mở rộng
+
+Để Submission.Api trả trạng thái Graded, có thể cho dịch vụ này đăng ký submission.graded và cập nhật kho trạng thái theo SubmissionId. Worker tiếp tục phát sự kiện qua exchange và không cần gọi API.
+Ảnh B7.png cho thấy Analytics.Worker nhận submission.received và submission.graded cho bài 11701, thống kê đã nhận 1 bài và đã chấm 1 bài. Notification.Api cũng ghi nhận bài 11701. Tệp notifications.jsonl tại thư mục Notification.Api có một dòng chứa SubmissionId 11701. Chưa thử nhánh lỗi ghi tệp của BT3.
+
+![B7 - Analytics nhận hai sự kiện và thống kê](anh/B7.png)
