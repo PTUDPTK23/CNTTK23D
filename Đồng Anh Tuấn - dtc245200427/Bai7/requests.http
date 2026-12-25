@@ -1,0 +1,16 @@
+@base = http://localhost:5000
+
+### Kiểm tra RabbitMQ Management
+GET http://localhost:15672
+
+### Bài 7 dùng publisher console. Chạy trong PowerShell:
+# dotnet run --project src/EventPublisher
+
+### Subscriber order.*
+# dotnet run --project src/EventSubscriber -- "order.*"
+
+### Subscriber user.*
+# dotnet run --project src/EventSubscriber -- "user.*"
+
+### Subscriber nhận tất cả routing key
+# dotnet run --project src/EventSubscriber -- "#"
