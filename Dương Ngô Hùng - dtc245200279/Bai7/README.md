@@ -67,6 +67,10 @@ dotnet run --project src/Submission.RealtimeClient
 
 ![B6](anh/B6.png)
 
+**B6b – Ca 4 và ca 5 cạnh nhau** (gửi lại bằng PowerShell). Cùng bài 27901, cùng lúc 10:50:16: `Submission.Api` trả 200 `Processing`, `Notification.Api` trả 200 `Graded`, score 8. Kết quả chấm đi theo sự kiện tới `Notification.Api`, không quay về `Submission.Api`.
+
+![B6b](anh/B6b.png)
+
 ## 3. requests.http
 
 Tệp [requests.http](EventDrivenNotificationSystem/requests.http), 9 ca, đã gửi hết bằng REST Client:
