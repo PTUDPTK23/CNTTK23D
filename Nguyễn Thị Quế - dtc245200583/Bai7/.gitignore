@@ -1,0 +1,6 @@
+**/bin/
+**/obj/
+*.user
+*.suo
+**/notifications.jsonl
+guide_extracted.txt
