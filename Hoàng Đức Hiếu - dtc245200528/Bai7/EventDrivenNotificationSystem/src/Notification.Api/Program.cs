@@ -104,6 +104,17 @@ requeue: false,
                     cancellationToken: stoppingToken);
                 return;
             }
+            try
+            {
+                await File.AppendAllTextAsync("notifications.jsonl",
+                    JsonSerializer.Serialize(gradedEvent) + Environment.NewLine, stoppingToken);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                logger.LogError(ex, "Khong ghi duoc thong bao {Id}", gradedEvent.SubmissionId);
+                await channel.BasicNackAsync(eventArgs.DeliveryTag, false, false, stoppingToken);
+                return;
+            }
             store.Save(gradedEvent);
             var notification = new SubmissionNotification(
                 gradedEvent.SubmissionId,
