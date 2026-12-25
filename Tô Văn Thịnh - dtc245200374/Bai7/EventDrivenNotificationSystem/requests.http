@@ -1,0 +1,45 @@
+@submissionApi = http://localhost:5200
+@notificationApi = http://localhost:5300
+@submissionId = 37401
+
+# Ca 1 - Mong doi: 200, EduSubmit va MSSV cua minh
+GET {{submissionApi}}/
+
+###
+# Ca 2 - Mong doi: 200, Notification.Api va MSSV cua minh
+GET {{notificationApi}}/
+
+###
+# Ca 3 - Mong doi: 202 Accepted, submissionId=37401, status=Processing
+POST {{submissionApi}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 7,
+  "studentId": "dtc245200374",
+  "answerText": "Phan tich he thong event-driven va pubsub RabbitMQ.",
+  "priority": 1
+}
+
+###
+# Ca 4 - Mong doi: 200, status=Processing (Submission.Api giu trang thai luc tiep nhan)
+GET {{submissionApi}}/api/submissions/{{submissionId}}
+
+###
+# Ca 5 - Mong doi: 200, status=Graded, score=8 sau khi Notification.Api nhan event
+GET {{notificationApi}}/api/submissions/{{submissionId}}/notifications
+
+###
+# Ca 6 - Mong doi: 404, notification cua submission khong ton tai
+GET {{notificationApi}}/api/submissions/99999/notifications
+
+###
+# Ca 7 - Mong doi: 404, submission khong ton tai
+GET {{submissionApi}}/api/submissions/99999
+
+###
+# Ca 8 - Mong doi: 400 Bad Request, JSON khong hop le
+POST {{submissionApi}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":7,"studentId":
