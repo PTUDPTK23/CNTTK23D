@@ -1,0 +1,37 @@
+@submissionApi = http://localhost:5200
+@notificationApi = http://localhost:5300
+@submissionId = 41101
+
+### 1. Submission.Api is running
+GET {{submissionApi}}/
+
+### 2. Notification.Api is running and reports the student's ID
+GET {{notificationApi}}/
+
+### 3. Submit a grading job; expected 202 Processing
+POST {{submissionApi}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "DTC245200411",
+  "answerText": "Pub/sub giup worker phat su kien ma khong can biet dich vu nao se nhan."
+}
+
+### 4. Submission.Api remains Processing; expected 200
+GET {{submissionApi}}/api/submissions/{{submissionId}}
+
+### 5. Read the grade delivered to Notification.Api; expected 200 Graded
+GET {{notificationApi}}/api/submissions/{{submissionId}}/notifications
+
+### 6. No notification for an unknown submission; expected 404
+GET {{notificationApi}}/api/submissions/99999/notifications
+
+### 7. Submission.Api does not know an unknown submission; expected 404
+GET {{submissionApi}}/api/submissions/99999
+
+### 8. Invalid JSON; expected 400
+POST {{submissionApi}}/api/submissions
+Content-Type: application/json
+
+{ this is not valid JSON
