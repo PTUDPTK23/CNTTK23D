@@ -16,6 +16,11 @@ await channel.QueueDeclareAsync(queue, durable: false, exclusive: true, autoDele
 await channel.QueueBindAsync(queue, EventNames.Exchange, pattern);
 Console.WriteLine($"{StudentInfo.Tag} Subscriber dang lang nghe: exchange={EventNames.Exchange}, pattern={pattern}");
 Console.WriteLine($"{StudentInfo.Tag} Queue: {queue}");
+if (args.Contains("--setup-only", StringComparer.OrdinalIgnoreCase))
+{
+    Console.WriteLine($"{StudentInfo.Tag} Bước 5: đã bind queue, chưa consume. Nhấn Ctrl+C để dừng.");
+    await Task.Delay(Timeout.InfiniteTimeSpan);
+}
 var processedIds = new ConcurrentDictionary<string, byte>();
 var consumer = new AsyncEventingBasicConsumer(channel);
 consumer.ReceivedAsync += async (_, e) =>

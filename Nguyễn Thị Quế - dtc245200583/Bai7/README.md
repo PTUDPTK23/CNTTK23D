@@ -15,7 +15,10 @@
 - P4-3: Năm sự kiện phát khi chưa có binding nào bị exchange bỏ đi. Exchange không lưu tin; queue mới bind sau đó không thể lấy lại những sự kiện này.
 - P5-3: Binding `order.*` nhận ba sự kiện order; binding `#` nhận cả năm. Một sự kiện được sao chép tới mọi queue phù hợp, không chia vòng như nhiều worker cùng đọc một queue.
 - P3-4: Khai báo lại `demo.events` với `fanout` sau khi nó đã tồn tại kiểu `topic` bị RabbitMQ từ chối vì thuộc tính exchange không tương thích (406 PRECONDITION_FAILED).
-- P3-5: Khi broker dừng, publisher không kết nối được và báo `BrokerUnreachableException`.
+- P3-5: Đã thử với `RabbitMQ__HostName=broker-does-not-exist.invalid` để không dừng RabbitMQ Windows service của máy. Publisher báo `BrokerUnreachableException: None of the specified endpoints were reachable`.
+- Bước 5 của PubSub: chạy subscriber với `--setup-only` để giữ queue/binding mà chưa consume; sau publish, management API xác nhận `order.* Ready=3`, `# Ready=5`, `Consumers=0`. Dừng subscriber làm queue tự xóa.
+- P7-2: publisher `-- v2` gửi thêm trường `Priority=High`; subscriber cũ vẫn nhận event `v2.0` và bỏ qua trường lạ.
+- P7-3: chạy hai subscriber cùng pattern `order.*` trong lúc subscriber đầu còn giữ exclusive queue; RabbitMQ từ chối kết nối thứ hai với mã 405 `RESOURCE_LOCKED`.
 
 ### PT1 – wildcard
 
@@ -47,4 +50,4 @@
 
 ## Ảnh bằng chứng
 
-Các PNG trong `anh/` là ảnh đầu ra dạng terminal được dựng từ stdout/stderr thật của các lệnh và ca chạy. Các ảnh trang quản trị/VS Code sẽ ghi rõ khi môi trường hiện tại không hỗ trợ chụp GUI nguyên bản.
+Các PNG trong `anh/` là ảnh đầu ra dạng terminal được dựng từ stdout/stderr và số liệu RabbitMQ Management API thu được khi chạy thật; chúng không phải ảnh chụp màn hình GUI nguyên bản. `P3.png`, `P4.png`, `P5.png` và `P7.png` bổ sung kết quả các ca cấu hình exchange, publish không binding, queue chưa consume và publisher mode.
