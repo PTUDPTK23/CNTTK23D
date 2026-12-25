@@ -116,7 +116,15 @@ Notification.Api có hub `/hubs/submissions`; client gọi `WatchSubmission(subm
 
 ### E8 – Kiểm tra end-to-end
 
-Chạy các project cần thiết; nộp bài, đăng ký theo dõi và xác nhận client nhận thông báo chấm xong.
+`Submission.RealtimeClient` kết nối hub của Notification.Api, đăng ký xử lý `SubmissionGraded`, nộp bài qua REST, gọi `WatchSubmission` để vào nhóm bài vừa nộp và chờ tối đa 15 giây. Khi nhận đúng mã bài, máy khách in điểm và kết thúc.
+
+Build cả solution thành công với 0 lỗi, 0 cảnh báo. Chạy thật submission `59914` từ trạng thái `Processing` đến dòng `SignalR: submission 59914 da cham xong, score=8` sau khoảng 2 giây. RabbitMQ ghi nhận kết nối `Grading.Worker-dtc245200599` và `Notification.Api-dtc245200599`.
+
+Ảnh máy khách đã chạy cho thấy kết nối SignalR, mã bài `59915`, trạng thái `Processing` và điểm 8 sau khi chấm.
+
+![Bước 8 – Máy khách nhận SignalR](<anh/Bước 8 – Máy khách nhận SignalR.png>)
+
+Hướng dẫn còn yêu cầu ảnh B4 gồm cả bốn cửa sổ và ảnh B5 ở tab Connections của RabbitMQ. Ảnh trên hiện thể hiện riêng cửa sổ máy khách.
 
 ### E9 – Kiểm thử bằng `requests.http`
 
