@@ -78,7 +78,10 @@ Hai kết nối `Grading.Worker-dtc245200697` và `Notification.Api-dtc245200697
 
 ![B5](anh/B5.png)
 
-<!--B6-->
+Ca 5 của `requests.http` trong VS Code: bài 69701 đã `Graded`, 8 điểm:
+
+![B6](anh/B6.png)
+
 | Bước | Kết quả | Ảnh |
 |---|---|---|
 | E1, E2 | Tạo solution, hợp đồng chung và MSSV; build 0 lỗi | [E1](anh/E1.png), [E2](anh/E2.png) |
