@@ -146,3 +146,19 @@ dotnet run --project src/EventPublisher
 Lượt kiểm tra lúc 08:58:52 dùng EVT-0117-2a2bfb cho order.created. Một sự kiện được chép vào mọi queue có binding khớp. Có queue và binding thì thông điệp nằm chờ được dù chưa có consumer.
 
 Đã build với 0 cảnh báo, 0 lỗi. Theo yêu cầu, ảnh bổ sung cho bước này sẽ chụp sau; kết quả trên được ghi từ lần chạy kiểm tra, chưa có ảnh của Bước 5.
+
+### Bước 6 - Subscriber nhận tin và ACK (trang 13-15)
+
+Subscriber dùng AsyncEventingBasicConsumer để đọc JSON thành DemoEvent, in EventId và routing key, xử lý 500 ms rồi BasicAckAsync. Consumer dùng autoAck false. Bản ở bước này chưa có kho chống trùng.
+
+| Ca | Mong đợi | Kết quả chạy thật |
+| --- | --- | --- |
+| P6-1 | order.* nhận 3 sự kiện | Nhận order.created, order.paid, order.shipped |
+| P6-2 | user.* nhận 2 sự kiện | Nhận user.registered, user.updated |
+| P6-3 | # nhận cả 5 | Nhận đủ 5 routing key |
+| P6-4 | Hai queue nhận bản sao có cùng EventId | EVT-0117-503b40 xuất hiện ở order.* và # |
+| P6-5 | demo.events có 3 binding | order.*, user.*, # tới ba queue riêng |
+
+Lượt kiểm tra lúc 08:59:56 nhận lần lượt 3 / 2 / 5 dòng Nhan. Sau khi xử lý xong, cả ba queue có Ready 0, Unacked 0, Consumers 1. Build 0 cảnh báo, 0 lỗi.
+
+Ảnh bắt buộc đang chờ chụp theo yêu cầu thực hiện code trước. B2.png cần publisher và ba subscriber trên cùng màn hình với 3 / 2 / 5 dòng nhận. B3.png cần trang demo.events có bảng Bindings ba dòng và node mang MSSV. Khi chụp B3 phải giữ ba subscriber chạy vì đóng kết nối sẽ xóa queue và binding.
