@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Text.Json;
 using RabbitMQ.Client.Events;
 using EventContracts;
@@ -18,6 +19,7 @@ await channel.QueueBindAsync(queue, EventNames.Exchange, pattern);
 Console.WriteLine($"{StudentInfo.Tag} {EventNames.Exchange} | pattern={pattern}");
 Console.WriteLine($"{StudentInfo.Tag} Queue: {queue}");
 
+var processedIds = new ConcurrentDictionary<string, byte>();
 var consumer = new AsyncEventingBasicConsumer(channel);
 consumer.ReceivedAsync += async (_, delivery) =>
 {
@@ -35,6 +37,14 @@ consumer.ReceivedAsync += async (_, delivery) =>
     {
         Console.Error.WriteLine($"{StudentInfo.Tag} Tin khong hop le");
         await channel.BasicNackAsync(delivery.DeliveryTag, multiple: false, requeue: false);
+        return;
+    }
+
+    // Bản sao đã xử lý vẫn cần ack để không bị giao lại.
+    if (!processedIds.TryAdd(evt.EventId, 0))
+    {
+        Console.WriteLine($"{StudentInfo.Tag} {DateTime.Now:HH:mm:ss} Bo qua trung lap: {evt.EventId}");
+        await channel.BasicAckAsync(delivery.DeliveryTag, multiple: false);
         return;
     }
 
