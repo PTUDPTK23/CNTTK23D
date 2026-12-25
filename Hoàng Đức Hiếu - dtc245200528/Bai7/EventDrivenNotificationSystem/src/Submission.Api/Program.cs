@@ -93,5 +93,14 @@ await using var channel =
             basicProperties: properties,
             body: body,
             cancellationToken: cancellationToken);
+    
+
+        await channel.ExchangeDeclareAsync(MessagingNames.SubmissionEventsExchange, ExchangeType.Topic,
+            durable: true, autoDelete: false, cancellationToken: cancellationToken);
+        var received = new SubmissionReceivedEvent(job.SubmissionId, job.AssignmentId, job.StudentId, job.SubmittedAt);
+        properties.Type = nameof(SubmissionReceivedEvent);
+        await channel.BasicPublishAsync(MessagingNames.SubmissionEventsExchange,
+            MessagingNames.SubmissionReceivedRoutingKey, false, properties,
+            JsonSerializer.SerializeToUtf8Bytes(received), cancellationToken);
     }
 }
