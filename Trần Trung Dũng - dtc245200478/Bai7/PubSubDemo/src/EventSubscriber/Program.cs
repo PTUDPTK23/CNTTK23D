@@ -1,3 +1,5 @@
+using System.Text.Json;
+using RabbitMQ.Client.Events;
 using EventContracts;
 using RabbitMQ.Client;
 
@@ -15,4 +17,32 @@ await channel.QueueDeclareAsync(queue, durable: false, exclusive: true, autoDele
 await channel.QueueBindAsync(queue, EventNames.Exchange, pattern);
 Console.WriteLine($"{StudentInfo.Tag} {EventNames.Exchange} | pattern={pattern}");
 Console.WriteLine($"{StudentInfo.Tag} Queue: {queue}");
-Console.ReadLine();
+
+var consumer = new AsyncEventingBasicConsumer(channel);
+consumer.ReceivedAsync += async (_, delivery) =>
+{
+    DemoEvent? evt;
+    try
+    {
+        evt = JsonSerializer.Deserialize<DemoEvent>(delivery.Body.Span);
+    }
+    catch (JsonException)
+    {
+        evt = null;
+    }
+
+    if (evt is null || string.IsNullOrWhiteSpace(evt.EventId))
+    {
+        Console.Error.WriteLine($"{StudentInfo.Tag} Tin khong hop le");
+        await channel.BasicNackAsync(delivery.DeliveryTag, multiple: false, requeue: false);
+        return;
+    }
+
+    Console.WriteLine($"{StudentInfo.Tag} {DateTime.Now:HH:mm:ss} Nhan: {evt.EventId} [{delivery.RoutingKey}] v{evt.Version}");
+    await Task.Delay(500);
+    await channel.BasicAckAsync(delivery.DeliveryTag, multiple: false);
+};
+
+await channel.BasicConsumeAsync(queue, autoAck: false, consumer: consumer);
+Console.WriteLine($"{StudentInfo.Tag} Dang nghe (Ctrl+C de dung)");
+await Task.Delay(Timeout.InfiniteTimeSpan);
