@@ -66,7 +66,7 @@ Kiểm thử 9 ca REST & SignalR negotiate (đủ mã `200`, `202`, `400`, `404`
 
 | Ca và thao tác | Dự đoán (ghi trước khi chạy) | Kết quả thực tế | Giải thích | Ảnh |
 |---|---|---|---|---|
-| **PT1** – Bật 3 subscriber `order.*`, `order.#`, `#`; phát `EventPublisher -- order.created.v2` | `order.*` không nhận; `order.#` và `#` nhận. | — | — | — |
+| **PT1** – Bật 3 subscriber `order.*`, `order.#`, `#`; phát `EventPublisher -- order.created.v2` | `order.*` không nhận; `order.#` và `#` nhận. | Khớp dự đoán: lúc `10:01:46`, publisher phát `EVT-0604-c967c3` (`order.created.v2`, 164 byte). Cửa sổ `order.*` im lặng; cả `order.#` (`demo.subscriber.order.hash`) và `#` (`demo.subscriber.hash`) đều nhận đủ sự kiện. | Trong topic exchange, `*` chỉ khớp **đúng 1 từ** phân tách bởi dấu `.` nên `order.*` chỉ khớp khóa 2 từ, không khớp `order.created.v2` (3 từ). Còn `#` khớp **0 hoặc nhiều từ**, nên `order.#` và `#` đều khớp. | ![PT1](anh/PT1.png) |
 | **PT2** – Tắt `Notification.Api` sau khi đã bind, nộp 2 bài (`60402`, `60403`), rồi bật lại `Notification.Api` | Worker vẫn chấm. Hai tin chờ ở queue thông báo, bật lại sẽ nhận đủ. | — | — | — |
 | **PT3** – Sửa tạm `Grading.Worker` phát nhầm `routingKey: "submission.grade"` (thiếu chữ `d`), chạy lại worker và máy khách | Worker vẫn báo phát; client chờ 15 giây rồi hết hạn. | — | — | — |
 | **PT4** – Bật `order.*`, phát `EventPublisher -- dup` khi **có** khối `processedIds.TryAdd` (`PT4a`) và khi **comment tạm** khối đó (`PT4b`) | Có kiểm tra thì xử lý một lần; bỏ đi thì xử lý hai lần. | — | — | — |
