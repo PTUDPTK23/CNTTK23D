@@ -1,4 +1,6 @@
-// Bước 4: Grading.Worker như Bài 6 - nhận job, chấm, ack (chưa phát sự kiện).
+// Grading.Worker: nhận JOB như Bài 6, chấm xong thì PHÁT SỰ KIỆN submission.graded.
+// Worker không gọi Notification.Api; ai quan tâm thì tự bind hàng đợi vào exchange.
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using EduSubmit.Contracts;
@@ -24,6 +26,13 @@ await channel.QueueDeclareAsync(
     autoDelete: false,
     arguments: null);
 
+// Exchange sự kiện kiểu topic. Worker không khai báo hàng đợi nào của bên nhận.
+await channel.ExchangeDeclareAsync(
+    exchange: MessagingNames.SubmissionEventsExchange,
+    type: ExchangeType.Topic,
+    durable: true,
+    autoDelete: false);
+
 var consumer = new AsyncEventingBasicConsumer(channel);
 consumer.ReceivedAsync += async (_, eventArgs) =>
 {
@@ -39,8 +48,19 @@ consumer.ReceivedAsync += async (_, eventArgs) =>
     var score = Grade(job.AnswerText);
     await Task.Delay(TimeSpan.FromSeconds(2));          // giả lập chấm 2 giây
 
+    var gradedEvent = new SubmissionGradedEvent(
+        job.SubmissionId,
+        job.AssignmentId,
+        job.StudentId,
+        score,
+        "Graded",
+        DateTimeOffset.UtcNow);
+
+    // Phát sự kiện TRƯỚC, ack job SAU: sập ở giữa thì job được giao lại, không mất kết quả.
+    await PublishGradedEventAsync(channel, gradedEvent);
+
     Console.WriteLine(
-        $"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] Da cham submission {job.SubmissionId}: score={score}. (Buoc 4: chua phat su kien)");
+        $"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] Da cham submission {job.SubmissionId}: score={score}. Da phat event submission.graded.");
 
     await channel.BasicAckAsync(eventArgs.DeliveryTag, multiple: false);
 };
@@ -50,9 +70,29 @@ await channel.BasicConsumeAsync(
     autoAck: false,
     consumer: consumer);
 
-Console.WriteLine($"{StudentInfo.Tag} Grading.Worker dang nghe job.");
+Console.WriteLine($"{StudentInfo.Tag} Grading.Worker dang nghe job va se phat event submission.graded.");
 Console.WriteLine($"{StudentInfo.Tag} Nhan Ctrl+C de dung worker.");
 await Task.Delay(Timeout.InfiniteTimeSpan);
+
+// Phát vào EXCHANGE, không phải vào hàng đợi cụ thể.
+static async Task PublishGradedEventAsync(IChannel channel, SubmissionGradedEvent gradedEvent)
+{
+    var body = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(gradedEvent));
+    var properties = new BasicProperties
+    {
+        ContentType = "application/json",
+        MessageId = gradedEvent.SubmissionId.ToString(CultureInfo.InvariantCulture),
+        Type = nameof(SubmissionGradedEvent),
+        Persistent = true
+    };
+
+    await channel.BasicPublishAsync(
+        exchange: MessagingNames.SubmissionEventsExchange,
+        routingKey: MessagingNames.SubmissionGradedRoutingKey,
+        mandatory: false,
+        basicProperties: properties,
+        body: body);
+}
 
 // Thang điểm theo độ dài câu trả lời.
 static int Grade(string answerText) => answerText.Trim().Length switch
