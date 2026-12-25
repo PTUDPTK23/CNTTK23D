@@ -1,0 +1,69 @@
+@submissionApi = http://localhost:5200
+@notificationApi = http://localhost:5300
+@studentId = dtc245200873
+@submissionId = 87301
+
+### E1 - Submission.Api health
+GET {{submissionApi}}/
+
+### E2 - Notification.Api health
+GET {{notificationApi}}/
+
+### E3 - Nop bai hop le, assignment 7
+POST {{submissionApi}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 7,
+  "studentId": "{{studentId}}",
+  "answerText": "Day la bai lam mau co noi dung du dai de he thong cham diem va tra ket qua qua SignalR."
+}
+
+### E4 - Doc diem submission 87301 sau khi worker cham xong
+GET {{notificationApi}}/api/submissions/{{submissionId}}/notifications
+
+### E5 - Doc diem da cham, phan hoi 200 Graded
+GET {{notificationApi}}/api/submissions/{{submissionId}}/notifications
+
+### E6 - Nop bai assignment khac
+POST {{submissionApi}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 8,
+  "studentId": "{{studentId}}",
+  "answerText": "Bai lam thu nghiem cho assignment 8, du noi dung de worker tinh diem."
+}
+
+### E7 - Xac nhan Notification.Api doc diem (co the 404 truoc khi cham xong)
+GET {{notificationApi}}/api/submissions/{{submissionId}}/notifications
+
+### E8 - Nop them bai thu nghiem
+POST {{submissionApi}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 9,
+  "studentId": "{{studentId}}",
+  "answerText": "Bai lam thu nghiem cuoi cung, gui qua RabbitMQ va cho Notification.Api thong bao."
+}
+
+### PT2-1 - Nop bai thu nhat khi Notification.Api dang tat
+POST {{submissionApi}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 7,
+  "studentId": "{{studentId}}",
+  "answerText": "PT2 bai thu nhat: kiem tra event duoc giu trong hang doi ben."
+}
+
+### PT2-2 - Nop bai thu hai khi Notification.Api dang tat
+POST {{submissionApi}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 7,
+  "studentId": "{{studentId}}",
+  "answerText": "PT2 bai thu hai: kiem tra event tiep theo cung nam cho trong hang doi ben."
+}
