@@ -1,0 +1,53 @@
+## Ignore Visual Studio / .NET temporary files, build results, and local secrets
+
+# dotenv files / secrets
+.env
+.env.*
+*.pfx
+*.key
+*.pem
+appsettings.Local.json
+appsettings.*.Local.json
+
+# User-specific files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.userprefs
+
+# Build results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# Visual Studio / VS Code cache
+.vs/
+.vscode/
+
+# Test results / artifacts
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# Temp & log files
+*.tmp
+*.log
+*.swp
+*~
+.DS_Store
+Thumbs.db
