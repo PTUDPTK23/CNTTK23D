@@ -4,7 +4,7 @@ Sinh viên Tạ Hoàng Anh, MSSV `dtc245200117`.
 
 ## Bước 0 - RabbitMQ và thông tin sinh viên
 
-Theo slide trang 22 và hướng dẫn sinh viên mục 1.3, đặt hostname của RabbitMQ là `rmq-dtc245200117` và MSSV trong cả hai thư viện hợp đồng là `dtc245200117`.
+Theo hướng dẫn sinh viên mục 1.3 (trang 5), đặt hostname của RabbitMQ là `rmq-dtc245200117` và MSSV trong cả hai thư viện hợp đồng là `dtc245200117`.
 
 Đã chuẩn bị hai tệp thông tin sinh viên cho PubSubDemo và EventDrivenNotificationSystem. Chưa tạo project ở bước này. Các giá trị dự kiến là `Last4 = 0117`, `Tag = [dtc245200117]`, tiền tố sự kiện `EVT-0117-` và mã bài nộp đầu tiên `11701` khi triển khai phần EduSubmit.
 
@@ -24,9 +24,15 @@ Kết quả Bước 0 đã quan sát: RabbitMQ 3.13.7 chạy với node `rabbit@
 
 ![B1 - PowerShell khởi động RabbitMQ và trang Overview mang MSSV](anh/B1.png)
 
-## Bước 1 - Event contract và routing key
+## Phần 2 - PubSubDemo
 
-Đối chiếu slide trang 23-24 với hướng dẫn sinh viên Phần 2, Bước 1-2 (trang 7-9). Để biên dịch hợp đồng, đã tạo solution PubSubDemo gồm EventContracts, EventPublisher và EventSubscriber. Hai chương trình tham chiếu EventContracts và dùng RabbitMQ.Client 7.2.2 theo hướng dẫn. Publisher ở bước này là chương trình kiểm tra hợp đồng.
+### Bước 1 - Tạo solution và ba project (trang 7)
+
+Đã tạo solution PubSubDemo gồm EventContracts, EventPublisher và EventSubscriber. Hai chương trình tham chiếu EventContracts và dùng RabbitMQ.Client 7.2.2 theo hướng dẫn. Đã kiểm tra P1-1 build với 0 cảnh báo, 0 lỗi và P1-2 solution có đúng ba project.
+
+### Bước 2 - Hợp đồng sự kiện và MSSV (trang 7-9)
+
+Đã tạo StudentInfo.cs và EventContracts.cs. Publisher dùng chương trình kiểm tra hợp đồng theo trang 8. Phần tạo solution và hợp đồng đã được thực hiện chung trước khi thống nhất dùng thứ tự của hướng dẫn sinh viên.
 
 Tệp dùng chung EventContracts.cs định nghĩa exchange topic dự kiến demo.events, năm routing key order.created, order.paid, order.shipped, user.registered, user.updated và record DemoEvent gồm EventId, EventType, Message, Version, Timestamp.
 
@@ -48,9 +54,9 @@ dotnet run --no-build --project PubSubDemo/src/EventPublisher
 | P2-2 | Có 5 routing key | So routing key: 5 |
 | P2-3 | EventId có 0117, hậu tố thay đổi mỗi lần chạy | EVT-0117-ae8791 và EVT-0117-23a9ce |
 
-Ảnh bổ sung Bước 1 cho thấy các khai báo trong hợp đồng, build thành công, publisher in đúng MSSV, exchange demo.events, 5 routing key và mã sự kiện EVT-0117-b51501.
+Ảnh bổ sung phần hợp đồng sự kiện cho thấy các khai báo trong hợp đồng, build thành công, publisher in đúng MSSV, exchange demo.events, 5 routing key và mã sự kiện EVT-0117-b51501.
 
-![Bước 1 - Event contract, build và kết quả kiểm tra publisher](anh/P1-contract.png)
+![Bước 2 - Event contract, build và kết quả kiểm tra publisher](anh/P1-contract.png)
 
 ### Dự đoán wildcard trước khi chạy PT1
 
@@ -67,3 +73,36 @@ Dấu * khớp đúng một từ. Dấu # khớp không hoặc nhiều từ, cá
 Dự đoán PT1 khi phát order.created.v2 là order.* không nhận, order.# và # nhận vì sau order có hai từ. Đây là dự đoán theo bảng trên, kết quả thực tế và ảnh PT1 sẽ được bổ sung khi thực hiện ca phá thử.
 
 Ảnh B2 được chụp ở bước các subscriber đã nhận tin, thấy publisher và ba subscriber nhận 3 / 2 / 5 sự kiện. Ảnh B3 chụp bảng Bindings có đủ ba dòng. Hai ảnh này thuộc các bước sau.
+
+### Bước 3 - Publisher kết nối RabbitMQ và khai báo exchange (trang 9-10)
+
+Đã cập nhật EventPublisher theo hướng dẫn sinh viên trang 9. Publisher mở connection tên EventPublisher-dtc245200117, khai báo demo.events với type Topic, durable true, autoDelete false và arguments null. Console.ReadLine giữ kết nối mở để quan sát tab Connections.
+
+Khai báo lặp lại cùng tham số được RabbitMQ chấp nhận. Các thành phần sau sẽ khai báo cùng cấu hình khi được triển khai. EventSubscriber hiện giữ chương trình mẫu, sẽ tạo hàng đợi riêng và binding ở Bước 5.
+
+| Kiểm tra đã chạy | Mong đợi | Kết quả thực tế |
+| --- | --- | --- |
+| Build PubSubDemo | Không lỗi | 0 Warning(s), 0 Error(s) |
+| Publisher khai báo exchange | Thành công, log có MSSV | EventPublisher da khai bao exchange demo.events |
+| Publisher khai báo lặp lại | Thành công | Lần chạy tiếp theo không báo lỗi |
+| Liệt kê exchange | demo.events, topic, durable true, auto_delete false | demo.events topic true false |
+
+### Kiểm thử theo hướng dẫn trang 10
+
+| Ca | Mong đợi | Kết quả đã kiểm tra |
+| --- | --- | --- |
+| P3-1 | Publisher khai báo demo.events thành công | Log có MSSV dtc245200117 và demo.events |
+| P3-2 | Exchange kiểu topic, có durable | API quản trị xác nhận type topic, durable true, auto_delete false; ảnh P3-exchange.png thấy demo.events, topic và Features D |
+| P3-3 | Tên connection có MSSV và đang chạy khi publisher chờ Enter | API quản trị và ảnh P3-connections.png đều xác nhận EventPublisher-dtc245200117, state running |
+| P3-4 | Tạm đổi Topic thành Fanout sẽ lỗi | RabbitMQ trả code 406, PRECONDITION_FAILED, received fanout but current is topic |
+| P3-5 | Tắt RabbitMQ rồi chạy publisher sẽ lỗi kết nối | BrokerUnreachableException: None of the specified endpoints were reachable |
+
+Sau P3-4 đã khôi phục ExchangeType.Topic và build lại với 0 cảnh báo, 0 lỗi. Sau P3-5 đã chạy lại container cùng tên edusubmit-rabbitmq, hostname rmq-dtc245200117, có --rm và hai cổng 5672, 15672. Container được chạy nền để tiếp tục kiểm thử. Publisher khai báo lại được exchange và kiểm tra broker trả Ping succeeded.
+
+Ảnh Bước 3 đã chụp toàn màn hình với thao tác, kết quả, MSSV và đồng hồ. Publisher giữ kết nối trong lúc chụp, thể hiện cả lệnh chạy và dòng khai báo exchange thành công.
+
+![P3 - Exchange demo.events kiểu topic, Features D](anh/P3-exchange.png)
+
+![P3 - Connection EventPublisher-dtc245200117 đang running](anh/P3-connections.png)
+
+Bước 3 đã hoàn thành kiểm thử P3-1 đến P3-5 và có hai ảnh minh chứng. Ảnh bắt buộc B2 và B3 sẽ được chụp ở bước subscriber nhận tin.
