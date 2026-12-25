@@ -186,10 +186,17 @@ PT3 chạy worker từ bản sao tạm với khóa sai, mã nguồn chính giữ
 
 ## Bài tập
 
-### BT1 – Analytics.Worker (cộng điểm)
+### BT1 – Analytics.Worker
 
-Thêm subscriber riêng đếm `submission.received` và `submission.graded`, không sửa `Grading.Worker` hoặc `Notification.Api`. Ảnh kết quả dự kiến: `anh/B7.png`.
+Đã thêm dịch vụ `Analytics.Worker` vào solution. Submission.Api phát `submission.received` sau khi gửi job. Worker thống kê dùng queue bền riêng, bind hai khóa `submission.received` và `submission.graded`, tăng bộ đếm theo routing key rồi ACK. Grading.Worker và Notification.Api giữ nguyên.
 
+Chạy RabbitMQ, sau đó chạy `dotnet run --project src/Analytics.Worker`, `dotnet run --project src/Grading.Worker` và `dotnet run --project src/Submission.Api` trong thư mục EventDrivenNotificationSystem. Gửi một bài bằng ca 3 trong requests.http.
+
+Kiểm tra thật với MSSV dtc245200599, submission 59901. Worker nhận cả hai sự kiện, thống kê từ 1 bài nhận, 0 bài chấm thành 1 bài nhận, 1 bài chấm. Build thành công với 0 lỗi và 0 cảnh báo.
+
+Ảnh B7 chụp cửa sổ PowerShell của Analytics.Worker, hiển thị MSSV, hai sự kiện và bộ đếm sau khi chấm.
+
+![B7 – Kết quả Analytics.Worker](anh/B7.png)
 ### BT3 – Ghi nhật ký thông báo
 
 Ghi mỗi sự kiện thông báo vào `notifications.jsonl`; giải thích cách xử lý khi ghi file lỗi và vì sao chọn NACK không requeue.
@@ -214,7 +221,7 @@ Trả lời câu hỏi về nhiều worker cùng đọc một queue, sự khác 
 | `anh/B5.png` | EduSubmit: luồng SignalR end-to-end | Chưa bổ sung |
 | [Bước 9 – B6](anh/Bước%209%20–%20B6%20–%20requests.http%20ca%205%20Graded.png) | Phản hồi ca 5 `200 Graded` | Đã thêm vào README |
 | `anh/Bước 4 – Grading.Worker nhận job và chấm (chưa phát sự kiện).png` | Worker nhận job, chấm xong và ACK | Đã thêm vào README |
-| `anh/B7.png` | BT1 Analytics.Worker (nếu làm bài cộng điểm) | Chưa bổ sung |
+| [anh/B7.png](anh/B7.png) | BT1 Analytics.Worker, ảnh chụp PowerShell | Đã thêm vào README |
 
 Ảnh PT1–PT4 được liệt kê trong bảng phá thử phía trên. Chỉ đổi trạng thái thành hoàn tất sau khi ảnh thật đã được lưu và kết quả khớp với nội dung mô tả.
 
