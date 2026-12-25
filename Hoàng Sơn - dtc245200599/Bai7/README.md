@@ -98,7 +98,9 @@ Worker đọc job từ `edusubmit.grading.jobs`, chấm trong 2 giây rồi ACK;
 
 ### E5 – Worker phát sự kiện `submission.graded`
 
-Sau khi chấm xong, worker publish `SubmissionGradedEvent` lên topic exchange bền `edusubmit.submission.events` với routing key `submission.graded`, rồi mới ACK job. Kết quả chạy thật: submission `59904` được chấm 6 điểm và worker báo đã phát sự kiện; RabbitMQ xác nhận exchange kiểu `topic`, chưa có binding, queue `edusubmit.grading.jobs` có Ready 0 và Unacked 0. Vì chưa có consumer đăng ký nên sự kiện không được giữ lại.
+Sau khi chấm xong, worker publish `SubmissionGradedEvent` lên topic exchange bền `edusubmit.submission.events` với routing key `submission.graded`, rồi mới ACK job. Kết quả chạy thật: submission `59909` được chấm 8 điểm và worker báo đã phát sự kiện `submission.graded`; RabbitMQ xác nhận queue `edusubmit.grading.jobs` đã về Ready 0, Unacked 0 sau khi xử lý. Ảnh minh chứng: [Bước 5 – Grading.Worker phát submission.graded.png](<anh/Bước 5 – Grading.Worker phát submission.graded.png>).
+
+![Bước 5 – Grading.Worker chấm bài và phát submission.graded](<anh/Bước 5 – Grading.Worker phát submission.graded.png>)
 
 ### E6 – `Notification.Api` nhận sự kiện
 
