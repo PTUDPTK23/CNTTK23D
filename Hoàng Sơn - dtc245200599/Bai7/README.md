@@ -124,7 +124,7 @@ Build cả solution thành công với 0 lỗi, 0 cảnh báo. Chạy thật sub
 
 ![Bước 8 – Máy khách nhận SignalR](<anh/Bước 8 – Máy khách nhận SignalR.png>)
 
-Ảnh B4 dưới đây ghép từ bốn ảnh PowerShell của cùng lượt chạy. Submission 59901 được chấm 8 điểm và máy khách nhận SignalR. Ảnh B5 ở tab Connections của RabbitMQ vẫn cần bổ sung.
+Ảnh B4 dưới đây ghép từ bốn ảnh PowerShell của cùng lượt chạy. Submission 59901 được chấm 8 điểm và máy khách nhận SignalR. Ảnh Connections và Queues của RabbitMQ được bổ sung ở mục CD1, CD2.
 
 ![B4 – Bốn cửa sổ PowerShell](anh/B4.png)
 
@@ -148,6 +148,19 @@ Kết quả chạy thật với MSSV `dtc245200599` và submission `59901`.
 | 6 | 404 | Chưa có thông báo |
 | 7 | 404 | Mã bài không tồn tại |
 | 8 | 400 | JSON không hợp lệ |
+
+
+## Chạy được CD1 và CD2
+
+CD1 ghép từ bốn ảnh PowerShell của Submission.Api, Notification.Api, Grading.Worker và máy khách SignalR. Máy khách nhận kết quả chấm 8 điểm.
+
+![CD1 – Bốn cửa sổ PowerShell](anh/CD1.png)
+
+CD2 chụp trang Queues của RabbitMQ khi Notification.Api tạm dừng. Hàng đợi thông báo có Ready 2, Unacked 0. Ảnh Connections cho thấy kết nối của Notification.Api và Grading.Worker mang MSSV.
+
+![CD2 – RabbitMQ Queues](anh/CD2.png)
+
+![RabbitMQ Connections](anh/CD2-connections.png)
 
 ## Phá thử PT1–PT4
 
