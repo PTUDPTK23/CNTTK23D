@@ -9,9 +9,13 @@ public static class MessagingNames
     // Bài 7: exchange SỰ KIỆN (một sự kiện -> mọi hàng đợi đã bind)
     public const string SubmissionEventsExchange = "edusubmit.submission.events";
     public const string SubmissionGradedRoutingKey = "submission.graded";
+    public const string SubmissionReceivedRoutingKey = "submission.received";   // BT1
 
     // Hàng đợi RIÊNG của dịch vụ thông báo (dịch vụ khác tạo hàng đợi khác)
     public const string NotificationQueue = "edusubmit.notifications.submission-graded";
+
+    // BT1: hàng đợi RIÊNG của dịch vụ thống kê
+    public const string AnalyticsQueue = "edusubmit.analytics.submission-events";
 }
 
 public sealed record SubmitAssignmentRequest(
@@ -34,6 +38,13 @@ public sealed record SubmissionGradedEvent(
     int Score,
     string Status,
     DateTimeOffset GradedAt);
+
+// BT1: phát ngay khi API nhận bài
+public sealed record SubmissionReceivedEvent(
+    int SubmissionId,
+    int AssignmentId,
+    string StudentId,
+    DateTimeOffset ReceivedAt);
 
 public sealed record SubmissionAcceptedResponse(
     int SubmissionId,

@@ -1,5 +1,5 @@
 // ===== Bài 7 – PI 7.3: Submission.Api (như Bài 6.3, đổi cổng 5200 và mã bài nộp theo MSSV) =====
-// API chỉ biết HÀNG ĐỢI CÔNG VIỆC, KHÔNG biết Notification.Api tồn tại.
+// API chỉ biết HÀNG ĐỢI CÔNG VIỆC và EXCHANGE sự kiện, KHÔNG biết Notification.Api hay Analytics.Worker tồn tại.
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Text;
@@ -118,6 +118,42 @@ public sealed class RabbitMqPublisher(IConfiguration configuration)
             mandatory: false,
             basicProperties: properties,
             body: body,
+            cancellationToken: cancellationToken);
+
+        // BT1: job đã vào hàng đợi rồi mới báo "đã nhận bài"
+        await PublishReceivedEventAsync(channel, job, cancellationToken);
+    }
+
+    private static async Task PublishReceivedEventAsync(
+        IChannel channel,
+        GradingJobMessage job,
+        CancellationToken cancellationToken)
+    {
+        await channel.ExchangeDeclareAsync(
+            exchange: MessagingNames.SubmissionEventsExchange,
+            type: ExchangeType.Topic,
+            durable: true,
+            autoDelete: false,
+            cancellationToken: cancellationToken);
+
+        var receivedEvent = new SubmissionReceivedEvent(
+            job.SubmissionId,
+            job.AssignmentId,
+            job.StudentId,
+            job.SubmittedAt);
+
+        await channel.BasicPublishAsync(
+            exchange: MessagingNames.SubmissionEventsExchange,
+            routingKey: MessagingNames.SubmissionReceivedRoutingKey,
+            mandatory: false,
+            basicProperties: new BasicProperties
+            {
+                ContentType = "application/json",
+                MessageId = job.SubmissionId.ToString(CultureInfo.InvariantCulture),
+                Type = nameof(SubmissionReceivedEvent),
+                Persistent = true
+            },
+            body: Encoding.UTF8.GetBytes(JsonSerializer.Serialize(receivedEvent)),
             cancellationToken: cancellationToken);
     }
 }
