@@ -1,7 +1,7 @@
 ﻿# Bai 7 - PI 7.3. Chay Submission.Api (5200), Notification.Api (5300), Grading.Worker truoc.
 @api = http://localhost:5200
 @noti = http://localhost:5300
-@id = 45801
+@id = 45802
 
 ### 1. Mong doi: 200 - Submission.Api chay
 GET {{api}}/
