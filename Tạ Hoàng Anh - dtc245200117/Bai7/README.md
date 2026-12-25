@@ -70,9 +70,9 @@ Dấu * khớp đúng một từ. Dấu # khớp không hoặc nhiều từ, cá
 | order | Không nhận | Nhận | Nhận | Không nhận |
 | user.registered | Không nhận | Không nhận | Nhận | Không nhận |
 
-Dự đoán PT1 khi phát order.created.v2 là order.* không nhận, order.# và # nhận vì sau order có hai từ. Đây là dự đoán theo bảng trên, kết quả thực tế và ảnh PT1 sẽ được bổ sung khi thực hiện ca phá thử.
+Dự đoán PT1 khi phát order.created.v2 là order.* không nhận, còn order.# và # nhận vì sau order có hai từ. Ảnh PT1 ghi nhận publisher phát sự kiện và subscriber order.# nhận tin. Subscriber order.* đã được dừng trước lượt phát, nên ảnh không trực tiếp xác nhận kết quả của mẫu này; kết luận order.* không khớp là theo quy tắc wildcard.
 
-Ảnh B2 được chụp ở bước các subscriber đã nhận tin, thấy publisher và ba subscriber nhận 3 / 2 / 5 sự kiện. Ảnh B3 chụp bảng Bindings có đủ ba dòng. Hai ảnh này thuộc các bước sau.
+Ảnh B2 cho thấy publisher và ba subscriber nhận lần lượt 3 / 2 / 5 sự kiện. Ảnh B3 cho thấy exchange demo.events có đủ ba binding.
 
 ### Bước 3 - Publisher kết nối RabbitMQ và khai báo exchange (trang 9-10)
 
@@ -103,7 +103,7 @@ Sau P3-4 đã khôi phục ExchangeType.Topic và build lại với 0 cảnh bá
 
 
 
-Bước 3 đã hoàn thành kiểm thử P3-1 đến P3-5 và có hai ảnh minh chứng. Ảnh bắt buộc B2 và B3 sẽ được chụp ở bước subscriber nhận tin.
+Bước 3 đã hoàn thành kiểm thử P3-1 đến P3-5 và có hai ảnh minh chứng. Ảnh B2 và B3 được chụp sau khi hoàn thành các subscriber ở Bước 6.
 
 ### Bước 4 - Publisher phát 5 sự kiện (trang 10-12)
 
@@ -182,7 +182,7 @@ Publisher hỗ trợ all, dup, v2 và routing key tùy chọn kèm số lượng
 | P7-2 | v2 vẫn được subscriber dùng DemoEvent đọc thành công | Ảnh P7-v2.png: nhận EVT-0117-96967d lúc 09:19:01 với v2.0 và thông báo co Priority, không báo lỗi |
 | P7-3 | Subscriber order.* thứ hai không dùng được queue exclusive của kết nối đầu | Ảnh P7-exclusive.png: subscriber thứ hai báo code 405 RESOURCE_LOCKED cho demo.subscriber.order.star trong khi subscriber thứ nhất còn chạy |
 
-Đã kiểm tra thêm order.created 3 tạo đủ ba EventId và ba dòng nhận. Chế độ mặc định phát đủ năm routing key như Bước 4. Phát order.created.v2 không xuất hiện trong log order.*, phù hợp dự đoán wildcard; phép so sánh với order.# và # sẽ được làm đầy đủ trong PT1. Sau khi xử lý, queue của order.* có Ready 0 và Unacked 0. Build 0 cảnh báo, 0 lỗi.
+Đã kiểm tra thêm order.created 3 tạo đủ ba EventId và ba dòng nhận. Chế độ mặc định phát đủ năm routing key như Bước 4. Trong PT1, publisher phát order.created.v2 và subscriber order.# nhận tin. Subscriber order.* được dừng trước lúc phát, nên ảnh không ghi nhận trực tiếp kết quả của nó. Theo quy tắc topic, order.* không khớp hai từ sau order, còn order.# khớp. Sau khi xử lý, queue của order.* có Ready 0 và Unacked 0. Build 0 cảnh báo, 0 lỗi.
 
 Ảnh P7-1 cho thấy thao tác phát dup, hai lần gửi cùng EventId và kết quả bỏ trùng. Hai cửa sổ phía trên có đường dẫn chứa MSSV và lệnh git rev-parse --short HEAD trả 0566b7a; ảnh có đồng hồ máy.
 
@@ -203,7 +203,7 @@ dotnet run --project src/EventPublisher -- order.created 3
 dotnet run --project src/EventPublisher -- order.created.v2
 ```
 
-Phần code của PubSubDemo đã hoàn thành đến Bước 7. Đã có đủ hai ảnh bắt buộc của Bước 6 là B2.png và B3.png. Đã có đủ ba ảnh kiểm thử Bước 7: P7-duplicate.png (chống trùng), P7-v2.png (phiên bản 2.0), P7-exclusive.png (queue exclusive). Chưa thực hiện các ca phá thử của Phần 4.
+PubSubDemo đã hoàn thành đến Bước 7. Hai ảnh B2.png và B3.png ghi lại kết quả các subscriber và binding. Ba ảnh P7-duplicate.png, P7-v2.png và P7-exclusive.png ghi lại chống trùng, tương thích phiên bản 2.0 và queue exclusive. Phần 4 PT1–PT4 đã chạy và có ảnh minh chứng bên dưới.
 
 ## Phần 3 - EduSubmit 7.3
 
@@ -218,7 +218,7 @@ Hai project web được cấu hình launchSettings.json với profile http, kh�
 | E1-1 | dotnet build không lỗi | Build succeeded, 0 Warning(s), 0 Error(s) |
 | E1-2 | Solution có đúng 5 project | dotnet sln list liệt kê đủ năm project, tệp slnx có 5 Project |
 
-Bước này mới tạo khung chương trình theo hướng dẫn; các chức năng REST, chấm bài, nhận sự kiện và SignalR sẽ được viết ở các bước sau. Hướng dẫn không yêu cầu ảnh B riêng tại E1; ảnh B4-B6 sẽ chụp khi triển khai tới các bước chạy tương ứng.
+Bước này tạo khung chương trình theo hướng dẫn; các chức năng REST, chấm bài, nhận sự kiện và SignalR được triển khai ở các bước sau. Hướng dẫn không yêu cầu ảnh B riêng tại E1; ảnh B4-B6 ở phần dưới ghi lại các bước chạy tương ứng.
 
 
 Ảnh bổ sung E1-build.png chụp lúc 09:26 cho thấy lệnh dotnet sln list liệt kê đủ năm project và dotnet build --no-restore --nologo kết thúc Build succeeded in 1.4s. Ảnh có đường dẫn chứa MSSV, mã commit b2261f1 và đồng hồ máy. Ảnh được chụp sau khi hoàn thành E2, xác nhận cấu trúc solution của E1 vẫn đủ năm project và build thành công.
@@ -252,8 +252,9 @@ API nhận bài tại POST /api/submissions, tạo mã từ 11701, lưu trạng 
 | E3-3 | GET /api/submissions/11701 trả 200 Processing |
 | E3-4 | GET mã 99999 trả 404 |
 | E3-5 | POST JSON hỏng trả 400 |
+| E3-6 | RabbitMQ có Ready 1, Unacked 0, Consumers 0 trước khi chạy worker |
 
-Build 0 cảnh báo, 0 lỗi. API đã gửi một job vào RabbitMQ khi kiểm tra. E3-6 cần quan sát Ready 1, Consumers 0 trước khi chạy worker.
+Build 0 cảnh báo, 0 lỗi. API đã gửi một job vào RabbitMQ khi kiểm tra. Ảnh E3-submission.png ghi lại queue có Ready 1, Unacked 0 và Consumers 0 trước khi chạy worker.
 
 ### Bước 4 - Worker chấm bài (trang 26-27)
 
@@ -265,13 +266,13 @@ Grading.Worker nhận job từ edusubmit.grading.jobs, giả lập chấm 2 giâ
 | E4-2 | rabbitmqctl báo Ready 0, Unacked 0, Consumers 1 khi worker chạy |
 | E4-3 | Trạng thái API giữ Processing theo thiết kế, chưa có đường trả kết quả từ worker |
 
-Build 0 cảnh báo, 0 lỗi. E4-3 đã kiểm tra Processing trước khi worker chạy; cần chạy lại API và worker cùng lúc để quan sát trạng thái sau khi chấm.
+Build 0 cảnh báo, 0 lỗi. Ở bước này worker chưa phát kết quả về API nên trạng thái vẫn là Processing sau khi job được chấm. Luồng cập nhật Graded được thêm ở Bước 5–6 qua sự kiện submission.graded và Notification.Api.
 
 ### Bước 5 - Worker phát sự kiện submission.graded (trang 27-29)
 
 Worker khai báo exchange topic edusubmit.submission.events, durable true. Sau khi chấm, worker tạo SubmissionGradedEvent và phát với routing key submission.graded trước khi ACK job. Worker không gọi Notification.Api. Nếu worker dừng giữa lúc phát và ACK, sự kiện có thể được phát lại.
 
-Build thành công với 0 cảnh báo, 0 lỗi. Chưa xác nhận bằng lần chạy thực tế sau thay đổi E5. Khi chụp, gửi ca 3 trong requests.http với API và worker đang chạy, quan sát dòng Da phat event submission.graded, exchange topic và Bindings trống trước khi triển khai Notification.Api.
+Build thành công với 0 cảnh báo, 0 lỗi. Kết quả chạy E5 có trong E5-publish.png: worker chấm bài 11702 được 6 điểm và phát submission.graded. E5-bindings.png xác nhận exchange edusubmit.submission.events là topic và chưa có binding ở bước này.
 
 Ảnh E3-submission.png cho thấy API chạy cổng 5200, POST trả 202 với mã 11701 và Processing. Queue có Ready 1, Unacked 0, Consumers 0. Ảnh có đường dẫn MSSV, commit 04d2dac và đồng hồ máy.
 
@@ -291,7 +292,7 @@ Notification.Api chạy dịch vụ nền đăng ký queue edusubmit.notificatio
 
 Hub /hubs/submissions cho phép máy khách gọi WatchSubmission để vào nhóm submission:{id}. Dịch vụ nền gửi SubmissionGraded tới nhóm tương ứng sau khi lưu sự kiện. requests.http thêm ca 9 kiểm tra negotiate.
 
-Build E6 và E7 thành công với 0 cảnh báo, 0 lỗi khi dùng thư mục đầu ra riêng vì API và worker đang chạy giữ các DLL trong thư mục bin. Ảnh E6-notification.png cho thấy GET trả Graded, score 6 cho bài 11701, Notification.Api ghi nhận sự kiện và log gửi SignalR tới nhóm submission:11701. Ca negotiate ở ảnh E7-signalr.png trả connectionId và availableTransports. Chưa kiểm tra máy khách SignalR nhận thông báo trực tiếp.
+Build E6 và E7 thành công với 0 cảnh báo, 0 lỗi khi dùng thư mục đầu ra riêng vì API và worker đang chạy giữ các DLL trong thư mục bin. E6-notification.png cho thấy GET trả Graded, score 6 cho bài 11701 và Notification.Api gửi SignalR tới nhóm submission:11701. E7-signalr.png ghi lại negotiate thành công. Client SignalR đã được kiểm tra trực tiếp ở B4 và CD1.
 
 
 
@@ -303,11 +304,13 @@ Submission.RealtimeClient kết nối hub /hubs/submissions, đăng ký nhận S
 
 requests.http có tám ca theo hướng dẫn và một ca kiểm tra SignalR negotiate bổ sung. Ca 3 trả 202 Processing, ca 4 đọc trạng thái Processing, ca 5 đọc kết quả Graded sau khi worker và Notification.Api xử lý. Ca 6–7 trả 404, ca 8 gửi JSON hỏng để kiểm tra 400. Nếu mã bài khác 11701, cập nhật @id theo kết quả ca 3.
 
-Build solution thành công với 0 cảnh báo, 0 lỗi sau E8. Cần chạy đủ API, worker, notification và client để ghi nhận kết quả SignalR trực tiếp và các ảnh B4–B6. Chưa thực hiện Phần 4.
+Build solution thành công với 0 cảnh báo, 0 lỗi sau E8. B4–B6 ghi lại client SignalR, kết nối RabbitMQ và kết quả requests.http. Phần 4 PT1–PT4 cũng đã hoàn thành và có ảnh minh chứng.
 
-Ảnh B4.png ghi lại bốn cửa sổ chạy Submission.Api, Notification.Api, Grading.Worker và Submission.RealtimeClient. Client nhận SignalR cho submission 11701 với score=8; worker và Notification.Api ghi log cùng mã bài.
+Ảnh B4.png ghi lại bốn cửa sổ Submission.Api, Notification.Api, Grading.Worker và Submission.RealtimeClient. Client nhận SignalR cho submission 11701 với score=8; worker và Notification.Api ghi log cùng mã bài. Ảnh CD1.png là lần chạy toàn luồng khác: nộp bài 11701 lúc 11:11:57, worker chấm và client nhận score=8 lúc 11:11:59.
 
 ![B4 - Client nhận kết quả qua SignalR](anh/B4.png)
+
+![CD1 - Chạy toàn luồng EduSubmit, client nhận điểm qua SignalR](anh/CD1.png)
 
 Ảnh B5.png tại RabbitMQ Connections hiển thị Notification.Api-dtc245200117 và Grading.Worker-dtc245200117, cả hai ở trạng thái running.
 
@@ -321,7 +324,7 @@ Build solution thành công với 0 cảnh báo, 0 lỗi sau E8. Cần chạy đ
 
 ### PT1 - Wildcard với routing key có ba từ
 
-Dự đoán trước khi chạy đã ghi ở bảng wildcard đầu README. Khi phát order.created.v2, ảnh PT1.png cho thấy publisher phát một tin và subscriber order.# nhận tin đó. Subscriber order.* không có dòng Nhan mới. Dấu * khớp đúng một từ, còn # khớp từ không đến nhiều từ. Sau order có hai từ created và v2 nên chỉ order.# nhận trong hai mẫu này.
+Dự đoán trước khi chạy đã ghi ở bảng wildcard đầu README. Khi phát order.created.v2, ảnh PT1.png cho thấy publisher phát một tin và subscriber order.# nhận tin đó. Subscriber order.* đã được dừng trước khi phát, nên ảnh không chứng minh nó bỏ qua tin trong cùng lượt. Dấu * khớp đúng một từ, còn # khớp không hoặc nhiều từ. Sau order có hai từ created và v2, vì vậy theo quy tắc chỉ order.# khớp trong hai mẫu này.
 
 ![PT1 - So sánh order.* và order.#](anh/PT1.png)
 
@@ -345,7 +348,7 @@ Kết quả PT3: Worker chấm submission 11704, score=8 và báo đã phát s�
 
 ### PT4 - Cùng EventId được phát hai lần
 
-Dự đoán trước khi chạy: khi có khối processedIds, subscriber in Nhan một lần và Bo qua trung lap một lần cho cùng EventId. Khi tạm comment khối chống trùng rồi chạy lại subscriber, cùng EventId sẽ được in Nhan hai lần. Sau khi chụp phải khôi phục khối chống trùng.
+Dự đoán trước khi chạy: khi có khối processedIds, subscriber in Nhan một lần và Bo qua trung lap một lần cho cùng EventId. Khi tạm comment khối chống trùng rồi chạy lại subscriber, cùng EventId sẽ được in Nhan hai lần. Sau khi chụp, khối chống trùng đã được khôi phục.
 
 Kết quả PT4a: với chống trùng, EVT-0117-9f8fca có một dòng Nhan và một dòng Bo qua trung lap. PT4b: khi comment khối chống trùng, EVT-0117-a81cd3 có hai dòng Nhan, gồm lần 2 - TRUNG. Đã bỏ comment và khôi phục code.
 
@@ -363,7 +366,7 @@ Yêu cầu đề nghị một bên thực hiện công việc, còn sự kiện 
 
 ### 2. Vì sao mỗi subscriber có một hàng đợi riêng?
 
-Các hàng đợi riêng được bind vào cùng exchange để mỗi subscriber nhận bản sao của sự kiện khớp routing key. Nếu nhiều worker dùng chung một hàng đợi như Bài 6, mỗi job thường được giao cho một worker để chia tải. Ở B2, publisher phát 5 sự kiện, `order.*` nhận 3, `user.*` nhận 2 và `#` nhận 5. Ở PT1, `order.created.v2` có ba từ nên `order.*` không nhận, còn `order.#` nhận. Mỗi hàng đợi giữ phần tin phù hợp với binding của mình.
+Các hàng đợi riêng được bind vào cùng exchange để mỗi subscriber nhận bản sao của sự kiện khớp routing key. Nếu nhiều worker dùng chung một hàng đợi như Bài 6, mỗi job thường được giao cho một worker để chia tải. Ở B2, publisher phát 5 sự kiện, `order.*` nhận 3, `user.*` nhận 2 và `#` nhận 5. Theo quy tắc topic, `order.created.v2` có ba từ nên `order.*` không khớp, còn `order.#` khớp; ảnh PT1 ghi nhận `order.#` nhận tin, nhưng subscriber `order.*` đã dừng trước lúc phát. Mỗi hàng đợi giữ phần tin phù hợp với binding của mình.
 
 ### 3. Vì sao worker phát trước, ACK sau? Subscriber làm gì khi tin có thể được giao ít nhất một lần?
 
@@ -375,7 +378,7 @@ Worker phát sự kiện kết quả trước khi ACK job để nếu tiến tr�
 
 Submission.Api phát thêm submission.received sau khi đẩy job. Analytics.Worker có hàng đợi bền edusubmit.analytics.submission-events, bind submission.received và submission.graded trên exchange edusubmit.submission.events. Worker đếm theo routing key và ACK sau khi in sự kiện. Bộ đếm nằm trong RAM và được đặt lại khi khởi động lại.
 
-Build toàn solution thành công với 0 cảnh báo, 0 lỗi. Đã kiểm tra luồng chạy ở ảnh B7. Để chụp B7, chạy Submission.Api, Grading.Worker và Analytics.Worker, sau đó gửi ca 3 trong requests.http. Khởi động Analytics.Worker trước khi gửi để queue đã được bind. Chụp cửa sổ Analytics.Worker có cả hai sự kiện cùng mã bài và thống kê.
+Build toàn solution thành công với 0 cảnh báo, 0 lỗi. Ảnh B7 ghi lại Analytics.Worker nhận submission.received và submission.graded cho cùng bài 11701, với thống kê đã nhận 1 bài và đã chấm 1 bài.
 
 ### BT3 - Nhật ký thông báo
 
