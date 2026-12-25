@@ -131,3 +131,18 @@ dotnet run --project src/EventPublisher
 Ảnh bổ sung Bước 4 thấy lệnh chạy publisher, năm sự kiện đã phát, hàng đợi trống, MSSV và thanh tác vụ có đồng hồ.
 
 ![P4 - Publisher phát 5 sự kiện khi chưa có subscriber, All queues (0)](anh/P4-publish.png)
+
+### Bước 5 - Subscriber tạo hàng đợi riêng và binding (trang 12-13)
+
+Đã đối chiếu hướng dẫn sinh viên. Subscriber khai báo topic exchange demo.events, tạo queue theo mẫu, durable false, exclusive true và autoDelete true. Chương trình giữ kết nối chờ Enter để quan sát queue; chưa đăng ký consumer ở bước này.
+
+| Ca | Mong đợi | Kết quả chạy thật |
+| --- | --- | --- |
+| P5-1 | Hai subscriber in hai tên queue | demo.subscriber.order.star và demo.subscriber.hash |
+| P5-2 | Exchange có hai binding | order.* tới order.star và # tới hash |
+| P5-3 | Phát 5 sự kiện, Consumers 0 | order.star Ready 3, hash Ready 5, cả hai Consumers 0 |
+| P5-4 | Enter để đóng hai subscriber | Hai queue tự xóa, broker còn 0 queue |
+
+Lượt kiểm tra lúc 08:58:52 dùng EVT-0117-2a2bfb cho order.created. Một sự kiện được chép vào mọi queue có binding khớp. Có queue và binding thì thông điệp nằm chờ được dù chưa có consumer.
+
+Đã build với 0 cảnh báo, 0 lỗi. Theo yêu cầu, ảnh bổ sung cho bước này sẽ chụp sau; kết quả trên được ghi từ lần chạy kiểm tra, chưa có ảnh của Bước 5.
