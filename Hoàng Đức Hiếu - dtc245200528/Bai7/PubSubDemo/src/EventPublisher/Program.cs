@@ -1,5 +1,13 @@
+using System.Text.Json;
 using EventContracts;
-string NextId() => $"EVT-{StudentInfo.Last4}-{Guid.NewGuid().ToString("N")[..6]}";
-Console.WriteLine($"{StudentInfo.Tag} Exchange: {EventNames.Exchange}");
-Console.WriteLine($"{StudentInfo.Tag} {string.Join(", ", RoutingKeys.All)}");
-Console.WriteLine($"{StudentInfo.Tag} {NextId()}");
+using RabbitMQ.Client;
+
+var factory = new ConnectionFactory
+{
+    HostName = Environment.GetEnvironmentVariable("RabbitMQ__HostName") ?? "localhost",
+    ClientProvidedName = $"EventPublisher-{StudentInfo.Mssv}"
+};
+await using var connection = await factory.CreateConnectionAsync();
+await using var channel = await connection.CreateChannelAsync();
+await channel.ExchangeDeclareAsync(EventNames.Exchange, ExchangeType.Topic, durable: true, autoDelete: false);
+Console.WriteLine($"{StudentInfo.Tag} Exchange {EventNames.Exchange} ready");
