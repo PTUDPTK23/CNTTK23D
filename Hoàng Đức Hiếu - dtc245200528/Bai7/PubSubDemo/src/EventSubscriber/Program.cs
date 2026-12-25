@@ -16,4 +16,20 @@ await channel.ExchangeDeclareAsync(EventNames.Exchange, ExchangeType.Topic, dura
 var queue = (await channel.QueueDeclareAsync("", durable: false, exclusive: true, autoDelete: true)).QueueName;
 await channel.QueueBindAsync(queue, EventNames.Exchange, pattern);
 Console.WriteLine($"{StudentInfo.Tag} {queue} bind {pattern}");
+
+var consumer = new AsyncEventingBasicConsumer(channel);
+consumer.ReceivedAsync += async (_, delivery) =>
+{
+    DemoEvent? evt;
+    try { evt = JsonSerializer.Deserialize<DemoEvent>(delivery.Body.Span); }
+    catch (JsonException) { evt = null; }
+    if (evt is null || string.IsNullOrEmpty(evt.EventId))
+    {
+        await channel.BasicNackAsync(delivery.DeliveryTag, false, false);
+        return;
+    }
+    Console.WriteLine($"{StudentInfo.Tag} Nhan {evt.EventId} [{delivery.RoutingKey}] v{evt.Version} - {evt.Message}");
+    await channel.BasicAckAsync(delivery.DeliveryTag, false);
+};
+await channel.BasicConsumeAsync(queue, false, consumer);
 await Task.Delay(Timeout.Infinite);
