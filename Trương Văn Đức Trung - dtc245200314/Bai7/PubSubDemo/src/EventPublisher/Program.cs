@@ -58,7 +58,12 @@ try
     }
     return 0;
 }
-catch (RabbitMQClientException ex)
+catch (OperationInterruptedException ex)
+{
+    Log($"RabbitMQ {ex.ShutdownReason?.ReplyCode}: {ex.ShutdownReason?.ReplyText}");
+    return 1;
+}
+catch (Exception ex) when (ex is RabbitMQClientException or IOException)
 {
     Log($"{ex.GetType().Name}: {ex.Message}");
     return 1;
