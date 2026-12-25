@@ -51,6 +51,9 @@ public sealed class RabbitMqPublisher(IConfiguration config)
         await channel.QueueDeclareAsync(MessagingNames.GradingQueue,
             durable: true, exclusive: false, autoDelete: false, cancellationToken: ct);
 
+        await channel.ExchangeDeclareAsync(MessagingNames.SubmissionEventsExchange,
+            ExchangeType.Topic, durable: true, autoDelete: false, cancellationToken: ct);
+
         var properties = new BasicProperties
         {
             ContentType = "application/json", Persistent = true,
@@ -59,5 +62,23 @@ public sealed class RabbitMqPublisher(IConfiguration config)
         await channel.BasicPublishAsync("", MessagingNames.GradingQueue, mandatory: true,
             basicProperties: properties, body: JsonSerializer.SerializeToUtf8Bytes(job), cancellationToken: ct);
         StudentInfo.Log($"Job {job.SubmissionId} -> {MessagingNames.GradingQueue}");
+
+        // Job đã vào hàng đợi. Sự kiện thống kê không quyết định việc tiếp nhận bài.
+        var received = new SubmissionReceivedEvent(job.SubmissionId,
+            job.AssignmentId, job.StudentId, job.SubmittedAt);
+        properties.Type = MessagingNames.SubmissionReceivedRoutingKey;
+        properties.MessageId = $"received-{properties.MessageId}";
+        try
+        {
+            await channel.BasicPublishAsync(MessagingNames.SubmissionEventsExchange,
+                MessagingNames.SubmissionReceivedRoutingKey, mandatory: false,
+                basicProperties: properties, body: JsonSerializer.SerializeToUtf8Bytes(received),
+                cancellationToken: ct);
+            StudentInfo.Log($"Da phat {properties.Type}: {job.SubmissionId}");
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested)
+        {
+            StudentInfo.Log($"Job {job.SubmissionId} da gui, loi phat su kien: {ex.Message}");
+        }
     }
 }
