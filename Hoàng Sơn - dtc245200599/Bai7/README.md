@@ -104,7 +104,9 @@ Sau khi chấm xong, worker publish `SubmissionGradedEvent` lên topic exchange 
 
 ### E6 – `Notification.Api` nhận sự kiện
 
-Tạo queue thông báo bền vững, bind `submission.graded`, lưu kết quả và kiểm tra API trả `404` trước khi có dữ liệu, `200` sau khi nhận event.
+`Notification.Api` chạy `BackgroundService` để khai báo queue bền `edusubmit.notifications.submission-graded`, bind routing key `submission.graded`, lưu event vào `NotificationStore`, rồi ACK. GET `/api/submissions/{id}/notifications` trả `404` khi chưa có event và `200` kèm điểm sau khi nhận được. Test thật: submission `59910`, score `8`; GET trả `Graded`, queue notification Ready 0 / Unacked 0. Ảnh cần lưu tại `anh/Bước 6 – Notification.Api nhận sự kiện submission.graded.png`.
+
+![Bước 6 – Notification.Api nhận và lưu submission.graded](<anh/Bước 6 – Notification.Api nhận sự kiện submission.graded.png>)
 
 ### E7 – SignalR hub và nhóm theo submission
 
