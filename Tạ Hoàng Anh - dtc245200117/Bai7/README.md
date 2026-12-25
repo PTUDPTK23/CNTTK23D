@@ -276,3 +276,9 @@ Grading.Worker nhận job từ edusubmit.grading.jobs, giả lập chấm 2 giâ
 | E4-3 | Trạng thái API giữ Processing theo thiết kế, chưa có đường trả kết quả từ worker |
 
 Build 0 cảnh báo, 0 lỗi. E4-3 đã kiểm tra Processing trước khi worker chạy; cần chạy lại API và worker cùng lúc để quan sát trạng thái sau khi chấm.
+
+### Bước 5 - Worker phát sự kiện submission.graded (trang 27-29)
+
+Worker khai báo exchange topic edusubmit.submission.events, durable true. Sau khi chấm, worker tạo SubmissionGradedEvent và phát với routing key submission.graded trước khi ACK job. Worker không gọi Notification.Api. Nếu worker dừng giữa lúc phát và ACK, sự kiện có thể được phát lại.
+
+Build thành công với 0 cảnh báo, 0 lỗi. Chưa xác nhận bằng lần chạy thực tế sau thay đổi E5. Khi chụp, gửi ca 3 trong requests.http với API và worker đang chạy, quan sát dòng Da phat event submission.graded, exchange topic và Bindings trống trước khi triển khai Notification.Api.
