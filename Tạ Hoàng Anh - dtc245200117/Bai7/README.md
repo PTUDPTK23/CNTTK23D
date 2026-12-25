@@ -229,6 +229,10 @@ Hai project web được cấu hình launchSettings.json với profile http, kh�
 Bước này mới tạo khung chương trình theo hướng dẫn; các chức năng REST, chấm bài, nhận sự kiện và SignalR sẽ được viết ở các bước sau. Hướng dẫn không yêu cầu ảnh B riêng tại E1; ảnh B4-B6 sẽ chụp khi triển khai tới các bước chạy tương ứng.
 
 
+Ảnh bổ sung E1-build.png chụp lúc 09:26 cho thấy lệnh dotnet sln list liệt kê đủ năm project và dotnet build --no-restore --nologo kết thúc Build succeeded in 1.4s. Ảnh có đường dẫn chứa MSSV, mã commit b2261f1 và đồng hồ máy. Ảnh được chụp sau khi hoàn thành E2, xác nhận cấu trúc solution của E1 vẫn đủ năm project và build thành công.
+
+![E1 - Solution có đủ năm project và build thành công](anh/E1-build.png)
+
 ### Bước 2 - Hợp đồng chung và MSSV (trang 20-22)
 
 StudentInfo.cs dùng MSSV dtc245200117 và SubmissionIdBase = int.Parse(Mssv[^4..]) * 100. Với bốn số cuối 0117, giá trị cơ sở là 11700; bài đầu tiên sẽ có mã 11701 khi API tăng bộ đếm ở Bước 3. Tag là [dtc245200117].
@@ -242,3 +246,7 @@ GradingJobMessage là công việc cần một worker xử lý. SubmissionGraded
 | E2-1 | Build solution sau khi thêm hợp đồng không lỗi | Build succeeded, 0 Warning(s), 0 Error(s) |
 
 Đã đồng bộ README.md và docs/bai7.md. Bước 1-2 không có ảnh B bắt buộc riêng trong hướng dẫn. Chưa triển khai Bước 3, chưa có endpoint nộp bài hoặc luồng chấm bài chạy thực tế.
+
+Ảnh E2-contract.png cho thấy MSSV, công thức SubmissionIdBase, các khai báo trong Messages.cs và Build succeeded. Mã commit trong ảnh là b2261f1.
+
+![E2 - Hợp đồng chung và MSSV](anh/E2-contract.png)
