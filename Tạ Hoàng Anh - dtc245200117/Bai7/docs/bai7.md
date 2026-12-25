@@ -162,3 +162,31 @@ Subscriber dùng AsyncEventingBasicConsumer để đọc JSON thành DemoEvent, 
 Lượt kiểm tra lúc 08:59:56 nhận lần lượt 3 / 2 / 5 dòng Nhan. Sau khi xử lý xong, cả ba queue có Ready 0, Unacked 0, Consumers 1. Build 0 cảnh báo, 0 lỗi.
 
 Ảnh bắt buộc đang chờ chụp theo yêu cầu thực hiện code trước. B2.png cần publisher và ba subscriber trên cùng màn hình với 3 / 2 / 5 dòng nhận. B3.png cần trang demo.events có bảng Bindings ba dòng và node mang MSSV. Khi chụp B3 phải giữ ba subscriber chạy vì đóng kết nối sẽ xóa queue và binding.
+
+### Bước 7 - Chống trùng và các chế độ phát (trang 15-18)
+
+Đã đối chiếu hướng dẫn sinh viên đến hết Phần 2. Subscriber lưu EventId đã xử lý trong ConcurrentDictionary. Khi TryAdd trả false, chương trình in Bo qua trung lap và vẫn ACK. Kho này nằm trong RAM, mất khi tiến trình khởi động lại.
+
+Publisher hỗ trợ all, dup, v2 và routing key tùy chọn kèm số lượng. V2 dùng đối tượng JSON có thêm Priority, giữ nguyên record DemoEvent của subscriber để kiểm tra tương thích khi thêm trường.
+
+| Ca | Mong đợi | Kết quả chạy thật |
+| --- | --- | --- |
+| P7-1 | dup gửi hai lần cùng EventId, nhận một lần rồi bỏ trùng | EVT-0117-424533 có một dòng Nhan lúc 09:01:19 và một dòng Bo qua trung lap lúc 09:01:20 |
+| P7-2 | v2 vẫn được subscriber dùng DemoEvent đọc thành công | Nhận EVT-0117-0364af với v2.0 và thông báo có Priority |
+| P7-3 | Subscriber order.* thứ hai không dùng được queue exclusive của kết nối đầu | Code 405 RESOURCE_LOCKED cho demo.subscriber.order.star |
+
+Đã kiểm tra thêm order.created 3 tạo đủ ba EventId và ba dòng nhận. Chế độ mặc định phát đủ năm routing key như Bước 4. Phát order.created.v2 không xuất hiện trong log order.*, phù hợp dự đoán wildcard; phép so sánh với order.# và # sẽ được làm đầy đủ trong PT1. Sau khi xử lý, queue của order.* có Ready 0 và Unacked 0. Build 0 cảnh báo, 0 lỗi.
+
+Các lệnh chạy publisher trong PubSubDemo.
+
+```powershell
+dotnet run --project src/EventPublisher
+dotnet run --project src/EventPublisher -- dup
+dotnet run --project src/EventPublisher -- v2
+dotnet run --project src/EventPublisher -- order.created 3
+dotnet run --project src/EventPublisher -- order.created.v2
+```
+
+Phần code của PubSubDemo đã hoàn thành đến Bước 7. Ảnh bắt buộc B2.png, B3.png và ảnh kiểm thử bổ sung đang chờ chụp theo yêu cầu của người làm bài. Các kết quả trên được lấy từ log và truy vấn broker của lần chạy kiểm tra, chưa phải ảnh chụp nộp bài. Chưa thực hiện các ca phá thử của Phần 4.
+
+Phần 3 EventDrivenNotificationSystem giữ nguyên tệp StudentInfo.cs đã chuẩn bị ở Bước 0.
