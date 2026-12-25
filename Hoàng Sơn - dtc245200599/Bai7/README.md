@@ -203,7 +203,23 @@ Ghi mỗi sự kiện thông báo vào `notifications.jsonl`; giải thích các
 
 ### Câu hỏi giải thích
 
-Trả lời câu hỏi về nhiều worker cùng đọc một queue, sự khác nhau giữa competing consumers và Pub/Sub, cùng vai trò của queue riêng cho từng subscriber.
+#### 1. Sự kiện khác yêu cầu thế nào? Vì sao Grading.Worker không gọi Notification.Api bằng HTTP?
+
+Yêu cầu giao cho bên nhận một việc cần làm. Sự kiện báo một việc đã xảy ra. Với bài 59901, luồng chạy là Submission.Api gửi job vào `edusubmit.grading.jobs`, Grading.Worker chấm và phát `submission.graded` lên `edusubmit.submission.events`, Notification.Api nhận rồi gửi SignalR tới nhóm `submission:59901`. Máy khách nhận điểm 8 sau khoảng 2 giây. Worker không cần biết địa chỉ HTTP của Notification.Api nên hai dịch vụ có thể thay đổi độc lập.
+
+#### 2. Vì sao mỗi subscriber có một hàng đợi riêng?
+
+Nhiều worker cùng đọc một queue theo mô hình competing consumers sẽ chia nhau các job. Một job được một worker xử lý trong một lần giao. Pub/sub cần mỗi bên quan tâm nhận một bản sao, nên mỗi subscriber bind queue riêng vào exchange. Trong [PT1](anh/PT1.png), khóa `order.created.v2` khớp `order.#` nhưng không khớp `order.*`. Hai mẫu được bind vào hai queue riêng nên chỉ bên khớp nhận tin.
+
+#### 3. Vì sao worker phát trước rồi ACK? Subscriber làm gì khi nhận trùng?
+
+Nếu ACK job trước rồi worker dừng trước khi phát, kết quả có thể mất. Phát trước rồi ACK giúp job được giao lại nếu worker dừng trước ACK, nhưng cũng có thể tạo sự kiện trùng. Trong [PT4a](anh/PT4a.png), cùng EventId được bỏ qua lần hai và vẫn ACK. Trong [PT4b](anh/PT4b.png), tắt chống trùng khiến cùng EventId được xử lý hai lần. Subscriber cần lưu dấu EventId đã xử lý và xử lý nghiệp vụ theo cách idempotent.
+
+### Trả lời ba câu hỏi đầu giờ
+
+- **Sinh viên thấy điểm ngay?** Bài 59901 đi từ Grading.Worker qua `submission.graded`, Notification.Api và SignalR tới máy khách. Điểm nhận được là 8, thời gian xử lý khoảng 2 giây trong lượt thử.
+- **Thêm ba dịch vụ phải sửa worker mấy chỗ?** Với mỗi dịch vụ đăng ký queue riêng vào exchange hiện có, Grading.Worker không cần sửa. BT1 thêm Analytics.Worker nhận sự kiện mà giữ nguyên Grading.Worker.
+- **Notification.Api tắt 10 phút thì sao?** Nếu queue bền đã được bind và sự kiện được lưu bền, tin tiếp tục chờ trong queue. [PT2](anh/PT2a.png) ghi nhận Ready 2, Consumers 0 khi tắt API. Bật lại, API nhận hai sự kiện. Queue tạm bị xóa khi mất chủ có thể làm mất tin chưa nhận.
 
 ## Ảnh minh chứng
 
