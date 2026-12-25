@@ -19,7 +19,7 @@
 | EduSubmit E1–E9 | Đã build 5 project + Analytics, chạy API/job, tách thử E4 không phát và E5 không binding, chạy Notification, SignalR, client và ca HTTP 1–9. |
 | PT1–PT4 | Đã chạy đủ wildcard, queue bền khi Notification.Api tắt, routing key sai, idempotency bật/tắt. |
 | BT1, BT3 | Đã thêm Analytics.Worker và journal JSONL; đã xác nhận số đếm và dòng JSONL được ghi. |
-| Ảnh B1–B7/PT | Đã có PNG kết quả dạng terminal từ output và số liệu broker. Chưa có ảnh chụp trực tiếp cửa sổ VS Code/Management UI. |
+| Ảnh B1–B7/PT | Đã có tệp ảnh cho B1–B7 và PT1–PT4; tiêu đề/mã bước trên các ảnh output đã được cắt bỏ, phần kết quả được giữ lại. Các ảnh `RabbitMQ-*.png` là ảnh chụp trực tiếp Management UI. Ảnh output vẫn không phải ảnh chụp VS Code nguyên trạng. |
 
 E4 thực tế: worker in `(Buoc 4: chua phat su kien)`, queue job về Ready=0 và trạng thái API còn `Processing`. E5 thực tế: worker phát `submission.graded`, nhưng exchange không có binding; Management API chỉ còn queue `edusubmit.grading.jobs`, nên sự kiện không được giữ lại.
 
@@ -63,4 +63,4 @@ E4 thực tế: worker in `(Buoc 4: chua phat su kien)`, queue job về Ready=0 
 
 ## Ảnh bằng chứng
 
-`RabbitMQ-Overview.png`, `RabbitMQ-Exchanges.png`, `RabbitMQ-Bindings.png`, `RabbitMQ-Queues.png` và `RabbitMQ-Connections.png` là ảnh chụp trực tiếp các trang RabbitMQ Management UI đang chạy thật, gồm Overview, exchange/binding, queue và các kết nối có tên MSSV. Các PNG B1–B7, E4/E5 và PT1–PT4 còn lại là bản trình bày stdout/stderr thật theo kiểu terminal. E4/E5 ghi hai giai đoạn worker; P3/P4/P5/P7 ghi các ca exchange mismatch, không binding, queue chưa consume và publisher mode.
+`RabbitMQ-Overview.png`, `RabbitMQ-Exchanges.png`, `RabbitMQ-Bindings.png`, `RabbitMQ-Queues.png` và `RabbitMQ-Connections.png` là ảnh chụp trực tiếp các trang RabbitMQ Management UI đang chạy thật, gồm Overview, exchange/binding, queue và các kết nối có tên MSSV. Các PNG B1–B7, E4/E5 và PT1–PT4 là ảnh trình bày stdout/stderr thật theo kiểu terminal; tiêu đề/mã bước đã được cắt khỏi ảnh, nhưng đây vẫn không phải ảnh chụp VS Code nguyên trạng. B1 có sai khác môi trường đã ghi ở trên: máy dùng RabbitMQ Windows service, Docker không chạy được và hostname node là `rabbit@Admin-PC`, không thể hiện `rabbit@rmq-dtc245200583`.
