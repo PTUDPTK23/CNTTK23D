@@ -37,6 +37,7 @@ consumer.ReceivedAsync += async (_, e) => {
     Console.WriteLine($"{StudentInfo.Tag} Nhan: {evt.EventId} [{e.RoutingKey}] v{evt.Version} - {evt.Message}");
     await Task.Delay(500);
     await channel.BasicAckAsync(e.DeliveryTag, false);
+    Console.WriteLine($"{StudentInfo.Tag} ACK: {evt.EventId}");
 };
 await channel.BasicConsumeAsync(queue, false, consumer);
 Console.WriteLine($"{StudentInfo.Tag} Nhan Ctrl+C de dung.");

@@ -70,9 +70,11 @@ Subscriber khai báo queue riêng và bind order.*. Chế độ --bind-only gi�
 
 ![Phần 2, Bước 5](<anh/Bước 5 – Subscriber tạo hàng đợi và bind.png>)
 
-### P6 – Kiểm tra wildcard và fan-out
+### P6 – Subscriber nhận tin và ACK
 
-Thử các routing key và pattern theo hướng dẫn. Ghi rõ dự đoán, kết quả thực tế và giải thích `*` khớp một từ, `#` khớp không hoặc nhiều từ.
+Subscriber nhận ba sự kiện order.created, order.paid, order.shipped phù hợp order.* và ACK sau khi xử lý.
+
+![Phần 2, Bước 6](<anh/Bước 6 – Subscriber nhận tin và ACK.png>)
 
 ### P7 – Chống trùng, phiên bản sự kiện và queue
 
