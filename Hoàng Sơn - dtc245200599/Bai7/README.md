@@ -124,7 +124,9 @@ Build cả solution thành công với 0 lỗi, 0 cảnh báo. Chạy thật sub
 
 ![Bước 8 – Máy khách nhận SignalR](<anh/Bước 8 – Máy khách nhận SignalR.png>)
 
-Hướng dẫn còn yêu cầu ảnh B4 gồm cả bốn cửa sổ và ảnh B5 ở tab Connections của RabbitMQ. Ảnh trên hiện thể hiện riêng cửa sổ máy khách.
+Ảnh B4 dưới đây ghép từ bốn ảnh PowerShell của cùng lượt chạy. Submission 59901 được chấm 8 điểm và máy khách nhận SignalR. Ảnh B5 ở tab Connections của RabbitMQ vẫn cần bổ sung.
+
+![B4 – Bốn cửa sổ PowerShell](anh/B4.png)
 
 ### E9 – Kiểm thử bằng `requests.http`
 
@@ -184,7 +186,7 @@ Trả lời câu hỏi về nhiều worker cùng đọc một queue, sự khác 
 | `anh/Bước 3 – RabbitMQ nhận kết nối Publisher.png` | Phần 2, Bước 3: RabbitMQ nhận kết nối từ EventPublisher | Đã thêm vào README |
 | `anh/B2.png` | PubSubDemo: kiểm tra subscriber/routing | Chưa bổ sung |
 | `anh/B3.png` | PubSubDemo: chống trùng hoặc phiên bản event | Chưa bổ sung |
-| `anh/B4.png` | EduSubmit: worker và notification subscriber | Chưa bổ sung |
+| [anh/B4.png](anh/B4.png) | Bốn cửa sổ PowerShell, ảnh ghép | Đã thêm vào README |
 | `anh/B5.png` | EduSubmit: luồng SignalR end-to-end | Chưa bổ sung |
 | [Bước 9 – B6](anh/Bước%209%20–%20B6%20–%20requests.http%20ca%205%20Graded.png) | Phản hồi ca 5 `200 Graded` | Đã thêm vào README |
 | `anh/Bước 4 – Grading.Worker nhận job và chấm (chưa phát sự kiện).png` | Worker nhận job, chấm xong và ACK | Đã thêm vào README |
