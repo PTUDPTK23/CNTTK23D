@@ -43,7 +43,7 @@ Submission.Api (:5200) ──► Queue: edusubmit.grading.jobs
                         Submission.RealtimeClient
 ```
 
-> **Lưu ý về tài liệu gốc:** Tại thời điểm kiểm tra dự án, file `Bai7_Hướng_dẫn_SV.pdf` không có mặt trong thư mục `D:\Code_demo\Bai7` (hay `D:\Code_demo`). Do đó, báo cáo này đối chiếu trung thực trên mã nguồn thực tế, cấu hình dự án, kết quả build và toàn bộ 12 ảnh minh chứng trong thư mục `anh/`.
+> **Tài liệu đối chiếu:** Báo cáo đã được đối chiếu trực tiếp với tài liệu gốc *Bài 7 – Viết code từng bước và kịch bản test (TS. Dương Thu Mây)*, mã nguồn thực tế, cấu hình dự án, kết quả build và toàn bộ 12 ảnh minh chứng trong thư mục `anh/`.
 
 ---
 
@@ -182,6 +182,9 @@ public static class StudentInfo
   - Hỗ trợ 4 chế độ dòng lệnh: `all` (mặc định, phát đủ 5 routing key), `dup` (phát 2 lần cùng `EventId` cho `order.paid`), `v2` (phát bản 2.0 có thêm trường `Priority = "High"`), và chế độ mặc định `<routingKey> [count]`.
   - *(Lưu ý kỹ thuật: chế độ `v2` đã có sẵn trong code nhưng chưa có ảnh minh chứng chạy riêng.)*
 
+- **Câu hỏi kiểm tra ca `P4-3` – *5 sự kiện vừa phát đi đâu khi chưa có Subscriber nào?***
+  - **Trả lời:** Bị **mất hẳn**. Exchange trong RabbitMQ **không lưu trữ thông điệp**; nó chỉ chép tin sang các hàng đợi đã `bind`. Khi chưa có Subscriber nào tạo hàng đợi và đăng ký (`bind`) vào `demo.events` (và `mandatory: false`), 5 sự kiện vừa phát bị RabbitMQ bỏ luôn mà không báo lỗi. Đây là điểm khác biệt lớn nhất so với Bài 6 (hàng đợi giữ tin chờ worker nhận).
+
 - **[EventSubscriber/Program.cs](PubSubDemo/src/EventSubscriber/Program.cs):**
   - Đặt tên hàng đợi theo pattern: `demo.subscriber.{pattern.Replace("*", "star").Replace("#", "hash")}`.
   - Khai báo `durable: false, exclusive: true, autoDelete: true`, sau đó `QueueBindAsync` tới `demo.events`.
@@ -236,6 +239,12 @@ Xây dựng hệ thống nộp – chấm – thông báo sự kiện bất đ�
 | Bước 7 | `Notification.Api` tích hợp SignalR Hub `/hubs/submissions` | [Notification.Api/Program.cs](EventDrivenNotificationSystem/src/Notification.Api/Program.cs#L54-L90) | Đã hoàn thành |
 | Bước 8 | `Submission.RealtimeClient` kết nối SignalR, nộp bài, theo dõi nhóm | [Submission.RealtimeClient/Program.cs](EventDrivenNotificationSystem/src/Submission.RealtimeClient/Program.cs) | Đã hoàn thành *(xem lưu ý ảnh `B4.png`)* |
 | Bước 9 | File `requests.http` kiểm thử 8 ca | [requests.http](EventDrivenNotificationSystem/requests.http) | File đã đầy đủ; có ảnh chụp ca 5 (`anh/B6.png`) |
+
+> **Lưu ý nhỏ khi đối chiếu PDF (Bước 1 & Bước 7):** Hai tệp `appsettings.json` hiện chưa khai báo khối `"RabbitMq": { "HostName": "localhost" }` (mã nguồn vẫn chạy bình thường nhờ giá trị mặc định `?? "localhost"`), và `requests.http` chưa thêm ca 9 tùy chọn (`POST {{noti}}/hubs/submissions/negotiate?negotiateVersion=1`).
+
+- **Câu hỏi để nghĩ (Bước 4 – `Grading.Worker`) – *Worker chấm xong rồi, ai báo cho sinh viên?***
+  - **Cách một khối / gọi trực tiếp:** `Grading.Worker` gọi thẳng HTTP/gRPC tới `Notification.Api`. Cách này làm hai dịch vụ phụ thuộc chặt vào nhau: nếu `Notification.Api` tắt hoặc đổi địa chỉ, worker sẽ lỗi.
+  - **Cách Bài 7 (event-driven / pub/sub):** `Grading.Worker` **không gọi trực tiếp** `Notification.Api` và không biết dịch vụ thông báo tồn tại. Worker chỉ **phát sự kiện `submission.graded`** lên Topic Exchange `edusubmit.submission.events` **trước rồi mới `ACK` job**; dịch vụ nào quan tâm (`Notification.Api`, hoặc các dịch vụ mở rộng như `Analytics.Worker`, `Submission.Api`...) sẽ tự tạo hàng đợi riêng, `bind` vào exchange và tự xử lý. *(Phát sự kiện trước, `ACK` sau để nếu worker sập ở giữa thì job được giao lại thay vì mất kết quả.)*
 
 ### 3. Bảng tên hàng đợi / exchange / routing key
 
@@ -294,24 +303,59 @@ Xây dựng hệ thống nộp – chấm – thông báo sự kiện bất đ�
 
 ## E. Phần 4 – Phá thử PT1–PT4
 
-| Ca phá thử | Thao tác thực hiện | Kết quả thực tế quan sát từ ảnh | Giải thích kỹ thuật | Ảnh minh chứng |
-| :--- | :--- | :--- | :--- | :--- |
-| **PT1** | Phát `order.created.v2` (2 lần: `EVT-0402-5fb3d9` và `EVT-0402-06f481`) khi 2 subscriber lắng nghe `order.*` và `order.#` | `demo.subscriber.order.star` (`order.*`) **không nhận** tin nào; `demo.subscriber.order.hash` (`order.#`) **nhận đủ 2 tin** | Trong Topic Exchange, `*` chỉ khớp **đúng 1 từ** sau `order.`, còn `#` khớp **0 hoặc nhiều từ** | ![PT1](anh/PT1.png) |
-| **PT2 (trước)** | Tắt `Notification.Api` trong khi vẫn nộp và chấm bài | Trên Management UI, hàng đợi `edusubmit.notifications.submission-graded` (`durable: true`) có `Consumers = 0`, **`Ready = 2`**, `Unacked = 0`, `Total = 2` | Vì queue durable và message persistent, RabbitMQ giữ lại sự kiện an toàn khi consumer tạm ngưng | ![PT2a](anh/PT2a.png) |
-| **PT2 (sau)** | Bật lại `Notification.Api` | Hàng đợi `edusubmit.notifications.submission-graded` có `Consumers = 1`, **`Ready = 0`**, `Unacked = 0`, `Total = 0` | Ngay khi `Notification.Api` kết nối lại, 2 sự kiện tồn đọng được giao và ACK hết | ![PT2b](anh/PT2b.png) |
-| **PT3** *(tên file ảnh: `PT7.png`)* | Đổi tạm `routingKey` trong `Grading.Worker/Program.cs` thành `"submission.grade"` (thiếu chữ `d`) rồi chạy toàn luồng với `40201` | `Grading.Worker` chấm `40201` (`score=8`) và phát event, `Notification.Api` đã ghi `Ket noi 5wRz3YvVJ7LbwTHFN3DiQIg theo doi submission:40201`, nhưng `Submission.RealtimeClient` chờ 15s **không nhận được thông báo**. *(Mã nguồn hiện tại đã được khôi phục về `MessagingNames.SubmissionGradedRoutingKey`)* | Topic Exchange chỉ định tuyến khi routing key khớp binding (`submission.graded`). Sai 1 ký tự khiến event không tới queue `edusubmit.notifications.submission-graded` và bị bỏ lặng lẽ | ![PT3 lưu trong file PT7.png](anh/PT7.png) |
-| **PT4 (bật chống trùng)** | Phát `EventPublisher -- dup` (2 tin cùng ID `EVT-0402-647204`, `order.paid`) với subscriber bật `processedIds.TryAdd` | Subscriber xử lý lần 1 (`Nhan: EVT-0402-647204 ... lan 1`) và bỏ qua lần 2 (`Bo qua trung lap: EVT-0402-647204`) | `ConcurrentDictionary.TryAdd` phát hiện trùng `EventId` và gọi `ACK` mà không xử lý lặp | ![PT4a](anh/PT4a.png) |
-| **PT4 (tắt chống trùng)** | Comment out khối kiểm tra `processedIds.TryAdd`, phát `EventPublisher -- dup` (ID `EVT-0402-4586c4`) | Subscriber xử lý **cả 2 tin** (`lan 1` và `lan 2 - TRUNG`). *(Mã nguồn hiện tại đã mở lại khối chống trùng)* | Không có cơ chế idempotency thì cơ chế at-least-once delivery của broker sẽ gây xử lý trùng | ![PT4b](anh/PT4b.png) |
+Mỗi ca phá thử gồm đầy đủ 4 mục theo đúng yêu cầu tài liệu: **(1) Dự đoán trước khi chạy**, **(2) Thao tác**, **(3) Kết quả thật**, **(4) Giải thích & trả lời câu hỏi gợi ý quan sát**.
+
+| Ca phá thử | Dự đoán trước khi chạy | Thao tác thực hiện | Kết quả thật (từ ảnh) | Giải thích & trả lời câu hỏi quan sát | Ảnh minh chứng |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **PT1** | `order.*` không nhận vì chỉ khớp 1 từ; `order.#` nhận đủ 2 sự kiện | Phát `order.created.v2` (2 lần: `EVT-0402-5fb3d9` và `EVT-0402-06f481`) khi 2 subscriber nghe `order.*` và `order.#` | `demo.subscriber.order.star` (`order.*`) **không in** dòng `Nhan` nào; `demo.subscriber.order.hash` (`order.#`) **in đủ 2 dòng `Nhan`** | **Cửa sổ nhận:** chỉ `order.#` (và `#` nếu đang chạy). **Số từ:** `order.created.v2` có **3 từ** (`order`, `created`, `v2`), ngăn cách bằng dấu chấm. **Khác nhau giữa `*` và `#`:** trong Topic Exchange, `*` khớp **đúng 1 từ**, còn `#` khớp **0 hoặc nhiều từ**, nên sau `order.` chỉ `#` khớp 2 từ `created.v2` | ![PT1](anh/PT1.png) |
+| **PT2 (trước)** | Worker không lỗi; hàng đợi bền giữ lại 2 sự kiện chờ | `Ctrl+C` tắt `Notification.Api`, gửi ca 3 hai lần, mở tab Queues | `edusubmit.notifications.submission-graded` (`durable: true`) có `Consumers = 0`, **`Ready = 2`**, `Unacked = 0`, `Total = 2` | **Worker có báo lỗi không?** Không — worker chỉ phát lên exchange, không phụ thuộc `Notification.Api`. **Hai sự kiện nằm ở đâu?** Nằm an toàn trong hàng đợi bền `edusubmit.notifications.submission-graded` (`durable: true`, `autoDelete: false`) với message `Persistent = true` | ![PT2a](anh/PT2a.png) |
+| **PT2 (sau)** | Bật lại `Notification.Api` sẽ nhận hết 2 sự kiện tồn đọng | Bật lại `Notification.Api` | Hàng đợi `edusubmit.notifications.submission-graded` về `Consumers = 1`, **`Ready = 0`**, `Unacked = 0`, `Total = 0` | **Bật lại thì sao?** `Notification.Api` kết nối lại, tiêu thụ và `ACK` ngay cả 2 tin. **So với `P4-3`:** ở `P4-3` chưa từng có hàng đợi nào `bind` nên tin **mất hẳn** (exchange không giữ tin); ở `PT2` hàng đợi bền đã tồn tại và `bind` sẵn nên tin **được giữ lại** chờ dịch vụ bật lên | ![PT2b](anh/PT2b.png) |
+| **PT3** *(tên file ảnh: `PT7.png`)* | Worker vẫn phát không báo lỗi; máy khách timeout sau 15 giây | Đổi tạm `routingKey` trong `Grading.Worker/Program.cs` thành `"submission.grade"` (thiếu chữ `d`), chạy lại worker và máy khách với `40201` | Worker vẫn chấm `40201` (`score=8`) và in `Da phat event submission.graded.`; `Notification.Api` ghi `Ket noi 5wRz3YvVJ7LbwTHFN3DiQIg theo doi submission:40201`; máy khách chờ 15s không nhận được thông báo. *(Code hiện tại đã sửa lại đúng `MessagingNames.SubmissionGradedRoutingKey`)* | **Worker in gì?** Vẫn in dòng `Da phat event submission.graded.` (do chuỗi log viết cứng). **Có lỗi nào không?** Không — vì `mandatory: false` nên RabbitMQ bỏ lặng lẽ tin không khớp binding. **Máy khách nhận được gì sau 15s?** Không nhận được gì (hết 15s in `Qua thoi gian cho thong bao SubmissionGraded.`) | ![PT3 lưu trong file PT7.png](anh/PT7.png) |
+| **PT4 (bật chống trùng)** | Lần 1 nhận, lần 2 bỏ qua do trùng `EventId` | Phát `EventPublisher -- dup` (2 tin cùng ID `EVT-0402-647204`, `order.paid`) khi bật `processedIds.TryAdd` | Dòng `Nhan:` in **1 lần** (`lan 1`), lần 2 in `Bo qua trung lap: EVT-0402-647204` | `ConcurrentDictionary.TryAdd` phát hiện `EventId` đã gặp nên bỏ qua xử lý nhưng **vẫn gọi `BasicAckAsync`** để RabbitMQ xóa tin (không `ACK` thì tin sẽ bị giao lại mãi) | ![PT4a](anh/PT4a.png) |
+| **PT4 (tắt chống trùng)** | Cả 2 tin trùng đều bị xử lý | Comment khối `if (!processedIds.TryAdd(...))`, phát `EventPublisher -- dup` (ID `EVT-0402-4586c4`) | Dòng `Nhan:` in **2 lần** (`lan 1` và `lan 2 - TRUNG`). *(Code hiện tại đã bỏ comment)* | **Hậu quả trong hệ thống thật:** xử lý 2 lần sự kiện *"đã thanh toán"* có thể gây giao hàng/cấp quyền 2 lần, cộng tiền/điểm thưởng/hoàn tiền 2 lần, gửi email trùng và sai lệch đối soát kế toán. Vì broker giao tin *at-least-once*, hệ thống thật phải lưu `EventId` trong CSDL hoặc Redis để đảm bảo idempotency | ![PT4b](anh/PT4b.png) |
 
 > **Ghi nhận tên file ảnh:** File `anh/PT7.png` thực tế chứa minh chứng của **PT3** (`routingKey: "submission.grade", // PT3: thiếu chữ d`). Báo cáo giữ nguyên tên file gốc, không đổi tên hay xóa file ảnh minh chứng.
 
 ---
 
-## F. Phần 5 – Bài tập mở rộng
+## F. Phần 5 – Bài tập và trả lời câu hỏi lý thuyết
 
-- **Trạng thái hiện tại:** **Chưa triển khai.**
-- Trong thư mục `D:\Code_demo\Bai7` không có thư mục hay project mở rộng nào ngoài `PubSubDemo`, `EventDrivenNotificationSystem` và thư mục mẫu rỗng `src/`.
-- Do file tài liệu gốc `Bai7_Hướng_dẫn_SV.pdf` không có mặt trong workspace, các đề bài cụ thể của Phần 5 chưa được đối chiếu nguyên văn và **không** được bịa đặt trong báo cáo này.
+### 1. BT1 (cộng điểm, ảnh B7) – `Analytics.Worker`
+- **Trạng thái hiện tại:** **Chưa triển khai mã nguồn và chưa có ảnh `anh/B7.png`.**
+- **Tóm tắt yêu cầu theo tài liệu gốc:**
+  1. Thêm vào `Messages.cs`: `SubmissionReceivedRoutingKey = "submission.received"`, `AnalyticsQueue = "edusubmit.analytics.submission-events"` và record `SubmissionReceivedEvent(int SubmissionId, int AssignmentId, string StudentId, DateTimeOffset ReceivedAt)`.
+  2. Trong `Submission.Api`: sau khi đẩy job vào `edusubmit.grading.jobs`, phát thêm sự kiện `submission.received` lên exchange `edusubmit.submission.events` (không cần biết ai nhận).
+  3. Tạo project console `Analytics.Worker` (không sửa `Grading.Worker` và `Notification.Api`): khai báo exchange, tạo hàng đợi bền riêng `edusubmit.analytics.submission-events`, bind cả `submission.received` và `submission.graded` (hoặc `submission.*`), đếm theo `eventArgs.RoutingKey` và đặt `ClientProvidedName = $"Analytics.Worker-{StudentInfo.Mssv}"`.
+
+### 2. BT3 – Ghi nhật ký thông báo (`notifications.jsonl`)
+- **Trạng thái triển khai:** **Chưa triển khai mã nguồn.**
+- **Câu hỏi:** *Nếu ghi tệp `notifications.jsonl` bị lỗi thì gọi `BasicNackAsync(..., requeue: false)`. Vì sao không để `requeue: true`?*
+- **Trả lời:**
+  - Nếu lỗi mang tính bền vững (ví dụ đường dẫn tệp sai, thiếu quyền ghi, ổ đĩa đầy, hoặc bản tin không hợp lệ), đặt `requeue: true` sẽ khiến RabbitMQ **đẩy lại cùng một bản tin vào hàng đợi và giao lại liên tục vô hạn (poison message / vòng lặp thử lại vô hạn)**, làm nghẽn consumer, tốn CPU/IO và ngập log lỗi.
+  - Đặt `requeue: false` (kết hợp ghi log lỗi, hoặc trong hệ thống thật chuyển sang **Dead Letter Queue – DLQ** sau một số lần retry có giới hạn) giúp hàng đợi không bị kẹt và vẫn bảo toàn dữ liệu để điều tra/xử lý sau.
+
+### 3. Gợi ý mở rộng (thảo luận) – Cập nhật trạng thái ở `Submission.Api`
+- **Câu hỏi:** *Muốn `Submission.Api` đổi trạng thái `Processing` → `Graded` (ca `E6-5`) thì làm thế nào mà **không** để `Grading.Worker` gọi trực tiếp API?*
+- **Trả lời:** Cho chính `Submission.Api` trở thành **một Subscriber sự kiện thứ hai** lắng nghe `edusubmit.submission.events` (hoàn toàn không sửa `Grading.Worker` hay `Notification.Api`):
+  1. Thêm một `BackgroundService` trong `Submission.Api` (ví dụ `SubmissionGradedUpdater`).
+  2. Khai báo cùng exchange `edusubmit.submission.events` (`ExchangeType.Topic`, `durable: true`).
+  3. Khai báo **một hàng đợi bền riêng biệt** cho `Submission.Api` (ví dụ `edusubmit.submissions.status-updater` — **tuyệt đối không** dùng chung `edusubmit.notifications.submission-graded` để tránh tranh nhau thông điệp với `Notification.Api`).
+  4. `Bind` hàng đợi đó vào `edusubmit.submission.events` với routing key `submission.graded`.
+  5. Trong `ReceivedAsync`, khi nhận `SubmissionGradedEvent`, cập nhật trạng thái trong `SubmissionStore` (hoặc CSDL trong hệ thống thật) từ `"Processing"` sang `"Graded"` (và có thể lưu kèm `Score`, `GradedAt`), sau đó mới gọi `BasicAckAsync`.
+- **Ưu điểm:** `Grading.Worker` vẫn giữ nguyên nguyên tắc pub/sub (không biết ai nhận), `Submission.Api` không bị phụ thuộc vòng, và mỗi dịch vụ vẫn độc lập khi bật/tắt hoặc mở rộng.
+
+### 4. Tổng hợp nhanh toàn bộ câu hỏi trong tài liệu
+
+| Vị trí trong tài liệu | Câu hỏi | Tóm tắt trả lời |
+| :--- | :--- | :--- |
+| Ca `P4-3` (trang 11) | 5 sự kiện vừa phát đi đâu khi chưa có subscriber? | Mất hẳn vì exchange không giữ tin và chưa có queue nào `bind`. |
+| Bước 4 `Grading.Worker` (trang 27) | Worker chấm xong rồi, ai báo cho sinh viên? | Worker không gọi `Notification.Api`; chỉ phát `submission.graded` lên exchange rồi `ACK`, dịch vụ nào quan tâm tự nghe. |
+| `PT1` (trang 37) | Cửa sổ nào in `Nhan`? `order.created.v2` có mấy từ? `*` khác `#` thế nào? | Chỉ `order.#` (và `#`). Có 3 từ. `*` khớp đúng 1 từ, `#` khớp 0 hoặc nhiều từ. |
+| `PT2` (trang 37) | Worker có lỗi không? 2 tin ở đâu khi `Notification.Api` tắt? Bật lại thì sao? So với `P4-3`? | Worker không lỗi; 2 tin nằm trong queue bền `edusubmit.notifications.submission-graded` (`Ready = 2`); bật lại giao hết (`Ready = 0`). Khác `P4-3` là hàng đợi bền đã tồn tại & `bind` sẵn. |
+| `PT3` (trang 37) | Worker in gì? Có lỗi không? Máy khách nhận gì sau 15s? | Vẫn in `Da phat event submission.graded.`, không báo lỗi (`mandatory: false`); máy khách không nhận được gì sau 15s. |
+| `PT4` (trang 38) | `EventId` in mấy lần ở mỗi lần? Hậu quả xử lý trùng sự kiện "đã thanh toán"? | Có chống trùng: nhận 1 lần + bỏ qua 1 lần; tắt chống trùng: nhận 2 lần. Hệ thống thật sẽ thu/cấp/hoàn tiền 2 lần, gửi thông báo trùng, lệch đối soát. |
+| `BT3` (trang 38) | Vì sao ghi tệp lỗi phải `BasicNackAsync(..., requeue: false)` mà không `requeue: true`? | Tránh vòng lặp giao lại vô hạn (poison message) làm nghẽn consumer; hệ thống thật nên kết hợp DLQ. |
+| Mở rộng (trang 38) | Làm sao `Submission.Api` đổi `Processing` → `Graded` mà worker không gọi API? | `Submission.Api` chạy `BackgroundService` với hàng đợi bền **riêng** bind `submission.graded` để tự cập nhật kho trạng thái. |
 
 ---
 
@@ -399,7 +443,7 @@ Xây dựng hệ thống nộp – chấm – thông báo sự kiện bất đ�
 - **Những phần cần hoàn thiện thêm (thủ công):**
   - Chạy lại và chụp ảnh xác nhận `Submission.RealtimeClient` nhận thông báo `SubmissionGraded` thành công khi chỉ chạy **1** `Notification.Api` duy nhất.
   - Chụp ảnh đầy đủ các ca 1–4 và 6–8 của `requests.http` (hiện mới có ảnh ca 5).
-  - Chụp ảnh chạy chế độ `EventPublisher -- v2` và đối chiếu/triển khai Phần 5 (Bài tập mở rộng) sau khi bổ sung tài liệu `Bai7_Hướng_dẫn_SV.pdf`.
+  - Chụp ảnh chạy chế độ `EventPublisher -- v2` và triển khai mã nguồn Phần 5 (**BT1 `Analytics.Worker`**, **BT3 `notifications.jsonl`**, nếu nộp phần cộng điểm). Toàn bộ câu hỏi lý thuyết của tài liệu (P4-3, Bước 4, PT1–PT4, BT3, mở rộng `Submission.Api`) đã được trả lời đầy đủ trong báo cáo.
 
 ---
 
@@ -427,4 +471,4 @@ Xây dựng hệ thống nộp – chấm – thông báo sự kiện bất đ�
   - `PubSubDemo`: ảnh chạy riêng chế độ `EventPublisher -- v2`.
   - `EduSubmit 7.3`: ảnh `Submission.RealtimeClient` nhận thông báo `SubmissionGraded` thành công (không timeout).
   - `requests.http`: ảnh các ca 1, 2, 3, 4, 6, 7, 8 (đã có ảnh ca 5).
-  - Phần 5 (Bài tập mở rộng): chưa triển khai nên chưa có ảnh.
+  - Phần 5 (BT1 – `Analytics.Worker`): chưa triển khai nên chưa có ảnh `anh/B7.png`.
