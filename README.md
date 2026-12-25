@@ -25,6 +25,7 @@ Ca phá thử không có ảnh, ảnh không đọc được hoặc không khớ
 - Tên PR: `Bai7 - MSSV - Họ tên`; chỉ sửa trong thư mục của mình.
 - Thang 10: Chạy được 4 · Phá thử có ảnh 2 · Giải thích 2 · `requests.http` 1 · Git & PR 1; cộng tối đa 0,5.
 - Tiêu chí đầy đủ: [TieuChiCham_Bai7.md](TieuChiCham_Bai7.md)
+- Bảng điểm tạm: [BangDiem_Bai7.md](BangDiem_Bai7.md)
 
 ## Hướng dẫn nộp bài (Fork + Pull Request)
 > Sinh viên chỉ có quyền **xem** repo này, **không push trực tiếp** được. Mọi bài nộp đều gửi qua **Pull Request (PR)**; giảng viên kiểm tra rồi mới gộp vào.
