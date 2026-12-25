@@ -10,6 +10,19 @@
 
 ## Kết quả/giải đáp câu hỏi trong hướng dẫn
 
+### Đối chiếu từng phần trong PDF
+
+| Phần hướng dẫn | Trạng thái sau khi rà soát |
+| --- | --- |
+| Bước 0 | Đã xác nhận .NET 8 và RabbitMQ Windows service; thay Docker theo giới hạn máy. Node không đổi thành `rmq-dtc245200583`. |
+| PubSubDemo P1–P7 | Đã build, chạy pub/sub, kiểm tra exchange mismatch 406, broker unreachable, publish không binding, queue/binding staging, broadcast 3/2/5, duplicate, v2 và exclusive lock. |
+| EduSubmit E1–E9 | Đã build 5 project + Analytics, chạy API/job, tách thử E4 không phát và E5 không binding, chạy Notification, SignalR, client và ca HTTP 1–9. |
+| PT1–PT4 | Đã chạy đủ wildcard, queue bền khi Notification.Api tắt, routing key sai, idempotency bật/tắt. |
+| BT1, BT3 | Đã thêm Analytics.Worker và journal JSONL; đã xác nhận số đếm và dòng JSONL được ghi. |
+| Ảnh B1–B7/PT | Đã có PNG kết quả dạng terminal từ output và số liệu broker. Chưa có ảnh chụp trực tiếp cửa sổ VS Code/Management UI. |
+
+E4 thực tế: worker in `(Buoc 4: chua phat su kien)`, queue job về Ready=0 và trạng thái API còn `Processing`. E5 thực tế: worker phát `submission.graded`, nhưng exchange không có binding; Management API chỉ còn queue `edusubmit.grading.jobs`, nên sự kiện không được giữ lại.
+
 ### PubSubDemo
 
 - P4-3: Năm sự kiện phát khi chưa có binding nào bị exchange bỏ đi. Exchange không lưu tin; queue mới bind sau đó không thể lấy lại những sự kiện này.
