@@ -50,10 +50,10 @@ Các cột dự đoán dưới đây được ghi theo cấu hình của bài. X
 
 | Ca | Thao tác | Dự đoán | Kết quả khi kiểm thử | Giải thích | Ảnh |
 | --- | --- | --- | --- | --- | --- |
-| PT1 | Chạy thêm subscriber `order.#`, phát `dotnet run --project PubSubDemo/src/EventPublisher -- order.created.v2`. | `order.*` bỏ qua, `order.#` và `#` nhận. | `order.#` và `#` nhận `EVT-0724-83d28b`. `order.*` không nhận. | `*` khớp một từ, còn `#` khớp từ 0 đến nhiều từ. Routing key có ba từ. | ![PT1](anh/PT1.png) |
+| PT1 | Chạy thêm subscriber `order.#`, phát `dotnet run --project PubSubDemo/src/EventPublisher -- order.created.v2`. | `order.*` bỏ qua, `order.#` và `#` nhận. | `order.#` và `#` nhận `EVT-0724-e836b8`. `order.*` không nhận. | `*` khớp một từ, còn `#` khớp từ 0 đến nhiều từ. Routing key có ba từ. | ![PT1](anh/PT1.png) |
 | PT2 | Khi đã tạo binding, dừng riêng Notification.Api, nộp 2 bài ở ca 3, đợi worker chấm. Bật lại Notification.Api rồi gọi ca 5. | Ready = 2, Consumers = 0. Bật lại nhận 2 sự kiện. | Ready = 2, Unacked = 0, Consumers = 0. Bật lại nhận 72403 và 72404, Ready về 0. | Hàng đợi notification durable và binding vẫn tồn tại trong lúc dịch vụ tắt. | ![PT2a](anh/PT2a.png) ![PT2b](anh/PT2b.png) |
 | PT3 | Dừng worker. Trong terminal worker đặt `$env:BAI7_GRADED_ROUTING_KEY = 'submission.grade'`, chạy worker và nộp bằng máy khách. Sau ca thử dừng worker, chạy `Remove-Item Env:BAI7_GRADED_ROUTING_KEY` rồi bật lại. | Worker vẫn in đã phát, client hết 15 giây. | Worker phát sai key cho bài 72405, client hết 15 giây, GET kết quả trả 404. | Exchange nhận publish, nhưng key sai không khớp binding `submission.graded` của Notification.Api. | ![PT3](anh/PT3.png) |
-| PT4 | Phát `-- dup` khi subscriber `order.*` chạy mặc định. Khởi động lại subscriber với `-- 'order.*' --no-dedup` và phát `-- dup` lần nữa. | Bật chống trùng xử lý một lần. Tắt thì xử lý hai lần. | Bật: xử lý `EVT-0724-8f21a6` một lần rồi báo bỏ qua. Tắt: xử lý `EVT-0724-0457c0` hai lần. | Hai delivery cùng EventId. Ghi nhớ EventId giúp tránh lặp tác động. | ![PT4a](anh/PT4a.png) ![PT4b](anh/PT4b.png) |
+| PT4 | Phát `-- dup` khi subscriber `order.*` chạy mặc định. Khởi động lại subscriber với `-- 'order.*' --no-dedup` và phát `-- dup` lần nữa. | Bật chống trùng xử lý một lần. Tắt thì xử lý hai lần. | Bật: xử lý `EVT-0724-a8f8cb` một lần rồi báo bỏ qua. Tắt: xử lý `EVT-0724-a7bf6e` hai lần. | Hai delivery cùng EventId. Ghi nhớ EventId giúp tránh lặp tác động. | ![PT4a](anh/PT4a.png) ![PT4b](anh/PT4b.png) |
 
 ## Ba câu giải thích
 
@@ -93,4 +93,4 @@ Lưu ảnh tự chụp vào `anh/`. Các liên kết ảnh sẽ hiển thị sau
 | ![B5](anh/B5.png) | Tab **Connections**, tên Grading.Worker và Notification.Api có MSSV. |
 | ![B6](anh/B6.png) | REST Client hiện ca 4 `Processing` và ca 5 `200 Graded` cho cùng bài. |
 | ![B7](anh/B7.png) | Analytics.Worker nhận cả hai sự kiện với cùng mã bài. |
-| ![CD1](anh/CD1.png) | Ảnh chạy đúng của luồng EduSubmit từ POST 202 đến SignalR. |
+| ![CD1](anh/CD1.jpg) | Ảnh chạy đúng của luồng EduSubmit từ POST 202 đến SignalR. |
