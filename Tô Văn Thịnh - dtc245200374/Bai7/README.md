@@ -12,6 +12,10 @@
 
 ![B3](anh/B3.png)
 
+## B4
+
+![B4](anh/B4.png)
+
 ## PT1
 
 ![PT1](anh/PT1.png)
