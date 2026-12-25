@@ -77,13 +77,15 @@ Kết quả quan sát trong `anh/B1.png`: node khởi chạy với tên `rabbit@
 Bai7/
 ├── README.md
 ├── .gitignore
-├── anh/                                # 12 ảnh minh chứng thực tế
+├── anh/                                # 14 ảnh minh chứng thực tế
 │   ├── B1.png
 │   ├── B2.png
 │   ├── B3.png
 │   ├── B4.png
 │   ├── B5.png
 │   ├── B6.png
+│   ├── CD1.png                         # Chạy đúng 4 terminal EduSubmit 7.3 (nhận SignalR thành công)
+│   ├── CD2.png                         # RabbitMQ Overview: Ready=0, Unacked=0, Total=0
 │   ├── PT1.png
 │   ├── PT2a.png
 │   ├── PT2b.png
@@ -237,7 +239,7 @@ Xây dựng hệ thống nộp – chấm – thông báo sự kiện bất đ�
 | Bước 5 | `Grading.Worker` phát sự kiện `submission.graded` rồi ACK | [Grading.Worker/Program.cs](EventDrivenNotificationSystem/src/Grading.Worker/Program.cs#L91-L152) | Đã hoàn thành |
 | Bước 6 | `Notification.Api` nhận sự kiện và cung cấp REST API | [Notification.Api/Program.cs](EventDrivenNotificationSystem/src/Notification.Api/Program.cs#L39-L246) | Đã hoàn thành |
 | Bước 7 | `Notification.Api` tích hợp SignalR Hub `/hubs/submissions` | [Notification.Api/Program.cs](EventDrivenNotificationSystem/src/Notification.Api/Program.cs#L54-L90) | Đã hoàn thành |
-| Bước 8 | `Submission.RealtimeClient` kết nối SignalR, nộp bài, theo dõi nhóm | [Submission.RealtimeClient/Program.cs](EventDrivenNotificationSystem/src/Submission.RealtimeClient/Program.cs) | Đã hoàn thành *(xem lưu ý ảnh `B4.png`)* |
+| Bước 8 | `Submission.RealtimeClient` kết nối SignalR, nộp bài, theo dõi nhóm | [Submission.RealtimeClient/Program.cs](EventDrivenNotificationSystem/src/Submission.RealtimeClient/Program.cs) | Đã hoàn thành (`anh/CD1.png`) |
 | Bước 9 | File `requests.http` kiểm thử 8 ca | [requests.http](EventDrivenNotificationSystem/requests.http) | File đã đầy đủ; có ảnh chụp ca 5 (`anh/B6.png`) |
 
 > **Lưu ý nhỏ khi đối chiếu PDF (Bước 1 & Bước 7):** Hai tệp `appsettings.json` hiện chưa khai báo khối `"RabbitMq": { "HostName": "localhost" }` (mã nguồn vẫn chạy bình thường nhờ giá trị mặc định `?? "localhost"`), và `requests.http` chưa thêm ca 9 tùy chọn (`POST {{noti}}/hubs/submissions/negotiate?negotiateVersion=1`).
@@ -285,6 +287,18 @@ Xây dựng hệ thống nộp – chấm – thông báo sự kiện bất đ�
     ```
 
 ![Kết quả ca 5 trong requests.http trả về HTTP 200 Graded](anh/B6.png)
+
+- **Chạy end-to-end thành công (`anh/CD1.png`) và trạng thái RabbitMQ sau khi xử lý (`anh/CD2.png`):**
+  - `anh/CD1.png`: 4 terminal chạy đồng thời **chỉ 1 tiến trình mỗi dịch vụ**:
+    - `Submission.Api`: `[dtc245200402] Nhan bai 40201, da day job vao hang doi`.
+    - `Notification.Api`: `Ket noi oSYR-N-TqBDu6eWfTSEj3w theo doi submission:40201` và `Nhan event submission.graded: submission 40201 score=8 -> da gui SignalR nhom submission:40201`.
+    - `Grading.Worker`: `[11:33:00] Da cham submission 40201: score=8. Da phat event submission.graded.`
+    - `Submission.RealtimeClient`: nộp `40201` lúc `11:32:58`, **nhận SignalR thành công lúc `11:33:00`** (~2 giây): `[dtc245200402] [11:33:00] SignalR: submission 40201 da cham xong, score=8`.
+  - `anh/CD2.png`: Trang **Overview** của RabbitMQ Management UI (`rabbit@rmq-dtc245200402`) hiển thị `Queued messages`: **`Ready = 0`**, **`Unacked = 0`**, **`Total = 0`**; `Global counts`: `Connections: 3`, `Channels: 3`, `Exchanges: 9`, `Queues: 3`, `Consumers: 3`.
+
+![Chạy đúng 4 terminal EduSubmit 7.3 nhận SignalR thành công](anh/CD1.png)
+
+![RabbitMQ Management UI Overview với Ready = 0 và Unacked = 0](anh/CD2.png)
 
 ### 5. Danh sách 8 ca trong `requests.http`
 
@@ -393,7 +407,7 @@ Mỗi ca phá thử gồm đầy đủ 4 mục theo đúng yêu cầu tài liệ
 | E5 | `Grading.Worker` phát event `submission.graded` rồi ACK | Đạt (đã khôi phục sau PT3) | `anh/B4.png`, `Grading.Worker/Program.cs` |
 | E6 | `Notification.Api` nhận sự kiện + REST API | Đạt | `anh/B4.png`, `anh/B6.png` (`200 OK`, `Graded`, `score: 8`) |
 | E7 | `Notification.Api` thêm SignalR Hub `/hubs/submissions` | Đạt | `anh/PT7.png` (`Ket noi ... theo doi submission:40201`) |
-| E8 | `Submission.RealtimeClient` nhận thông báo realtime | **Cần kiểm thử chụp lại** | `anh/B4.png` timeout 15s (do chạy 2 tiến trình `Notification.Api` ở `anh/B5.png`) |
+| E8 | `Submission.RealtimeClient` nhận thông báo realtime | **Đạt** | `anh/CD1.png` (`11:32:58` → `11:33:00`, `score=8`); `anh/B4.png` ghi nhận lần chạy trước bị timeout do 2 `Notification.Api` (`anh/B5.png`) |
 | E9 | `requests.http` 8 ca | File đầy đủ; có ảnh ca 5 | `anh/B6.png`; thiếu ảnh các ca 1–4, 6–8 |
 
 ### 4. Tổng hợp các ca PT1–PT4
@@ -449,7 +463,7 @@ Mỗi ca phá thử gồm đầy đủ 4 mục theo đúng yêu cầu tài liệ
 
 ## J. Báo cáo kiểm tra ảnh minh chứng
 
-- **Tổng số ảnh tìm thấy trong `anh/`:** **12 ảnh** (`12/12` đã được đọc kiểm tra nội dung trực tiếp và nhúng vào README).
+- **Tổng số ảnh tìm thấy trong `anh/`:** **14 ảnh** (`14/14` đã được đọc kiểm tra nội dung trực tiếp và nhúng vào README).
 - **Bảng đối chiếu toàn bộ ảnh:**
 
 | Tên file | Nội dung thực tế trên ảnh | Vị trí nhúng |
@@ -460,6 +474,8 @@ Mỗi ca phá thử gồm đầy đủ 4 mục theo đúng yêu cầu tài liệ
 | `anh/B4.png` | 4 terminal `EduSubmit 7.3` (`Submission.Api :5195`, `Notification.Api`, `Grading.Worker`, `RealtimeClient` timeout 15s) | Mục D.4 |
 | `anh/B5.png` | Management UI Connections: 1 `Grading.Worker` + 2 `Notification.Api-dtc245200402` | Mục D.4 |
 | `anh/B6.png` | REST Client ca 5 `GET /api/submissions/40201/notifications` → `200 OK`, `Graded`, `score: 8` | Mục D.4 |
+| `anh/CD1.png` | 4 terminal `EduSubmit 7.3` chạy đúng, nhận SignalR `submission 40201 score=8` sau 2 giây | Mục D.4 |
+| `anh/CD2.png` | Management UI Overview (`rabbit@rmq-dtc245200402`): `Ready = 0`, `Unacked = 0`, `Total = 0`, `Queues: 3`, `Consumers: 3` | Mục D.4 |
 | `anh/PT1.png` | PT1: `order.created.v2` với `order.*` (không nhận) vs `order.#` (nhận 2 tin) | Mục E |
 | `anh/PT2a.png` | PT2 trước: tắt `Notification.Api` → `edusubmit.notifications.submission-graded` `Ready = 2`, `Consumers = 0` | Mục E |
 | `anh/PT2b.png` | PT2 sau: bật lại `Notification.Api` → `Ready = 0`, `Consumers = 1` | Mục E |
@@ -469,6 +485,5 @@ Mỗi ca phá thử gồm đầy đủ 4 mục theo đúng yêu cầu tài liệ
 
 - **Các ảnh minh chứng còn thiếu:**
   - `PubSubDemo`: ảnh chạy riêng chế độ `EventPublisher -- v2`.
-  - `EduSubmit 7.3`: ảnh `Submission.RealtimeClient` nhận thông báo `SubmissionGraded` thành công (không timeout).
   - `requests.http`: ảnh các ca 1, 2, 3, 4, 6, 7, 8 (đã có ảnh ca 5).
   - Phần 5 (BT1 – `Analytics.Worker`): chưa triển khai nên chưa có ảnh `anh/B7.png`.
