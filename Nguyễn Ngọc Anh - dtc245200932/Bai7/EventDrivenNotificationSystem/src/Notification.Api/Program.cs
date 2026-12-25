@@ -1,41 +1,128 @@
+// ===== B?????c 6: Notification.Api ??? B??N NH???N S??? KI???N (ch??a c?? SignalR) =====
+using System.Collections.Concurrent;
+using System.Text;
+using System.Text.Json;
+using EduSubmit.Contracts;
+using RabbitMQ.Client;
+using RabbitMQ.Client.Events;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+builder.Services.AddSingleton<NotificationStore>();
+builder.Services.AddHostedService<RabbitMqGradedEventSubscriber>();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+app.MapGet("/", () => Results.Ok(new
 {
-    app.MapOpenApi();
-}
+    service = "Notification.Api",
+    student = StudentInfo.Mssv,
+    status = "running"
+}));
 
-app.UseHttpsRedirection();
-
-var summaries = new[]
+// ?????c l???i th??ng b??o ???? nh???n (????? ki???m tra b???ng requests.http)
+app.MapGet("/api/submissions/{submissionId:int}/notifications", (
+    int submissionId,
+    NotificationStore store) =>
 {
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
-
-app.MapGet("/weatherforecast", () =>
-{
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast");
+    var message = store.Get(submissionId);
+    return message is null ? Results.NotFound() : Results.Ok(message);
+});
 
 app.Run();
 
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
+// Kho trong b??? nh???
+public sealed class NotificationStore
 {
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
+    private readonly ConcurrentDictionary<int, SubmissionNotification> _items = new();
+
+    public void Save(SubmissionGradedEvent gradedEvent)
+    {
+        _items[gradedEvent.SubmissionId] = new SubmissionNotification(
+            gradedEvent.SubmissionId,
+            gradedEvent.StudentId,
+            gradedEvent.Score,
+            gradedEvent.Status,
+            gradedEvent.GradedAt);
+    }
+
+    public SubmissionNotification? Get(int submissionId) =>
+        _items.GetValueOrDefault(submissionId);
+}
+
+// ===== M?? ngu???n 7.11: d???ch v??? n???n subscribe s??? ki???n ch???m xong =====
+public sealed class RabbitMqGradedEventSubscriber(
+    IConfiguration configuration,
+    NotificationStore store,
+    ILogger<RabbitMqGradedEventSubscriber> logger) : BackgroundService
+{
+    private readonly string _hostName = configuration["RabbitMq:HostName"] ?? "localhost";
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        var factory = new ConnectionFactory
+        {
+            HostName = _hostName,
+            ClientProvidedName = $"Notification.Api-{StudentInfo.Mssv}"
+        };
+
+        await using var connection = await factory.CreateConnectionAsync(stoppingToken);
+        await using var channel = await connection.CreateChannelAsync(cancellationToken: stoppingToken);
+
+        // (1) c??ng exchange v???i worker
+        await channel.ExchangeDeclareAsync(
+            exchange: MessagingNames.SubmissionEventsExchange,
+            type: ExchangeType.Topic,
+            durable: true,
+            autoDelete: false,
+            cancellationToken: stoppingToken);
+
+        // (2) h??ng ?????i RI??NG, B???N (durable) -> t???t d???ch v??? v???n gi??? s??? ki???n ch???
+        await channel.QueueDeclareAsync(
+            queue: MessagingNames.NotificationQueue,
+            durable: true,
+            exclusive: false,
+            autoDelete: false,
+            arguments: null,
+            cancellationToken: stoppingToken);
+
+        // (3) bind v???i routing key submission.graded
+        await channel.QueueBindAsync(
+            queue: MessagingNames.NotificationQueue,
+            exchange: MessagingNames.SubmissionEventsExchange,
+            routingKey: MessagingNames.SubmissionGradedRoutingKey,
+            cancellationToken: stoppingToken);
+
+        var consumer = new AsyncEventingBasicConsumer(channel);
+        consumer.ReceivedAsync += async (_, eventArgs) =>
+        {
+            var json = Encoding.UTF8.GetString(eventArgs.Body.Span);
+            var gradedEvent = JsonSerializer.Deserialize<SubmissionGradedEvent>(json);
+
+            if (gradedEvent is null)
+            {
+                await channel.BasicNackAsync(eventArgs.DeliveryTag, multiple: false, requeue: false, cancellationToken: stoppingToken);
+                return;
+            }
+
+            store.Save(gradedEvent);
+
+            logger.LogInformation(
+                "{Tag} Nhan event submission.graded: submission {SubmissionId} score={Score} -> da luu",
+                StudentInfo.Tag, gradedEvent.SubmissionId, gradedEvent.Score);
+
+            await channel.BasicAckAsync(eventArgs.DeliveryTag, multiple: false, cancellationToken: stoppingToken);
+        };
+
+        await channel.BasicConsumeAsync(
+            queue: MessagingNames.NotificationQueue,
+            autoAck: false,
+            consumer: consumer,
+            cancellationToken: stoppingToken);
+
+        logger.LogInformation("{Tag} Notification.Api dang nghe event {RoutingKey}",
+            StudentInfo.Tag, MessagingNames.SubmissionGradedRoutingKey);
+
+        await Task.Delay(Timeout.InfiniteTimeSpan, stoppingToken);
+    }
 }
