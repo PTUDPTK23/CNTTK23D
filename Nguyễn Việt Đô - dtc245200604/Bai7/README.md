@@ -1,12 +1,72 @@
 # Bài 7 – Event-driven và Pub/Sub với RabbitMQ
 
-Nguyễn Việt Đô · dtc245200604 · CNTT K23D
+Nguyễn Việt Đô · `dtc245200604` · Lớp CNTT K23D
 
-## Phá thử
+## 1. Hướng dẫn chạy bài
 
-| Ca và thao tác | Dự đoán | Kết quả thực tế | Giải thích | Ảnh |
+### Khởi động RabbitMQ (Docker trong Ubuntu WSL 2)
+
+```powershell
+wsl.exe -d Ubuntu -- docker run -d --name bai7-rabbitmq --hostname rmq-dtc245200604 -p 127.0.0.1:5672:5672 -p 127.0.0.1:15672:15672 rabbitmq:3-management
+```
+
+Mở trang quản trị [RabbitMQ Management](http://localhost:15672) (tài khoản `guest` / `guest`), kiểm tra node `rabbit@rmq-dtc245200604`.
+
+### Phần 2 – `PubSubDemo`
+
+Mở 4 cửa sổ PowerShell tại thư mục `PubSubDemo`:
+
+```powershell
+dotnet build
+# Cửa sổ 1–3: bật các subscriber trước
+dotnet run --no-build --project src/EventSubscriber -- "order.*"
+dotnet run --no-build --project src/EventSubscriber -- "user.*"
+dotnet run --no-build --project src/EventSubscriber -- "#"
+# Cửa sổ 4: phát 5 sự kiện (hoặc thay bằng: dup | order.created.v2)
+dotnet run --no-build --project src/EventPublisher
+```
+
+### Phần 3 & BT1/BT3 – `EventDrivenNotificationSystem` (EduSubmit 7.3)
+
+Build solution một lần tại `EventDrivenNotificationSystem`, sau đó mở các cửa sổ riêng cho từng dịch vụ:
+
+```powershell
+dotnet build
+# Cửa sổ 1: API nhận bài (http://localhost:5200)
+dotnet run --no-build --project src/Submission.Api
+# Cửa sổ 2: API thông báo + SignalR hub (http://localhost:5300) + ghi notifications.jsonl (BT3)
+dotnet run --no-build --project src/Notification.Api
+# Cửa sổ 3: Worker chấm bài và phát sự kiện submission.graded
+dotnet run --no-build --project src/Grading.Worker
+# Cửa sổ 4 (BT1): Analytics.Worker thống kê submission.received và submission.graded
+dotnet run --no-build --project src/Analytics.Worker
+# Cửa sổ 5: Máy khách console nộp bài qua REST và chờ kết quả qua SignalR
+dotnet run --no-build --project src/Submission.RealtimeClient
+```
+
+Kiểm thử 9 ca REST & SignalR negotiate (đủ mã `200`, `202`, `400`, `404`, mỗi ca đều có dòng `# Mong đợi:`) trong [EventDrivenNotificationSystem/requests.http](EventDrivenNotificationSystem/requests.http).
+
+---
+
+## 2. Minh chứng các bước chạy (B1–B7)
+
+| Ảnh | Bước | Quan sát thực tế khớp ảnh | Minh chứng |
+|---|---|---|---|
+| **B1** | RabbitMQ mang MSSV | Chạy container `bai7-rabbitmq` với `--hostname rmq-dtc245200604` (commit `345c77c`), trang Overview hiển thị `Cluster rabbit@rmq-dtc245200604` lúc `08:52`. | ![B1](anh/B1.png) |
+| **B2** | PubSubDemo 4 cửa sổ | Lúc `10:01:22–10:01:24`, Publisher phát 5 sự kiện (`EVT-0604-e4b412`, `71d4e0`, `b6ce8f`, `3a6e3c`, `8e1c1d`); `order.*` nhận 3, `user.*` nhận 2, `#` nhận đủ 5. | ![B2](anh/B2.png) |
+| **B3** | Bindings của `demo.events` | Trên `rabbit@rmq-dtc245200604` (`10:20:18`), exchange `demo.events` (`topic`, `durable: true`) có bảng Bindings đủ 3 dòng: `demo.subscriber.hash` (`#`), `demo.subscriber.order.star` (`order.*`), `demo.subscriber.user.star` (`user.*`). | ![B3](anh/B3.png) |
+| **B4** | EduSubmit 7.3 4 cửa sổ | Lúc `10:03:31`, `Submission.RealtimeClient` nộp bài `60401` (`202 Processing`), theo dõi nhóm `submission:60401` (kết nối `6kLjJE5xxheRj7GVmf2vnA`); `Grading.Worker` chấm `score=8` lúc `10:03:32` và phát `submission.graded`; `Notification.Api` đẩy SignalR và client nhận ngay lúc `10:03:32`. | ![B4](anh/B4.png) |
+| **B5** | Tab Connections | Trên `rabbit@rmq-dtc245200604` (`10:03:37`), tab Connections hiển thị đủ 3 kết nối mang MSSV: `Analytics.Worker-dtc245200604`, `Grading.Worker-dtc245200604`, `Notification.Api-dtc245200604`. | ![B5](anh/B5.png) |
+| **B6** | `requests.http` | VS Code mở `requests.http` (9 ca); gửi ca 5 `GET /api/submissions/60401/notifications` lúc `10:21:35` trả `HTTP/1.1 200 OK` với `"submissionId": 60401`, `"studentId": "dtc245200604"`, `"score": 8`, `"status": "Graded"`; ca 4 ở `Submission.Api` vẫn trả `200 OK` `Processing`. | ![B6](anh/B6.png) |
+| **B7** | **BT1** – `Analytics.Worker` | `Analytics.Worker` nghe `submission.received` (`10:03:30`, `da nhan 1 bai, da cham 0 bai`) và `submission.graded` (`10:03:32`, `score=8`, `da nhan 1 bai, da cham 1 bai`) cho bài `60401` mà không sửa `Grading.Worker` hay `Notification.Api`. | ![B7](anh/B7.png) |
+
+---
+
+## 3. Bảng phá thử (PT1–PT4)
+
+| Ca và thao tác | Dự đoán (ghi trước khi chạy) | Kết quả thực tế | Giải thích | Ảnh |
 |---|---|---|---|---|
-| PT1 – Phát `order.created.v2` | `order.*` không nhận; `order.#` và `#` nhận. | — | — | — |
-| PT2 – Dừng Notification.Api sau khi đã bind, nộp hai bài, bật lại | Worker vẫn chấm. Hai tin chờ ở queue thông báo, bật lại sẽ nhận đủ. | — | — | — |
-| PT3 – Worker phát nhầm `submission.grade` | Worker vẫn báo phát; client chờ 15 giây rồi hết hạn. | — | — | — |
-| PT4 – Phát `dup` khi có và khi bỏ khối `TryAdd` | Có kiểm tra thì xử lý một lần; bỏ đi thì xử lý hai lần. | — | — | — |
+| **PT1** – Bật 3 subscriber `order.*`, `order.#`, `#`; phát `EventPublisher -- order.created.v2` | `order.*` không nhận; `order.#` và `#` nhận. | — | — | — |
+| **PT2** – Tắt `Notification.Api` sau khi đã bind, nộp 2 bài (`60402`, `60403`), rồi bật lại `Notification.Api` | Worker vẫn chấm. Hai tin chờ ở queue thông báo, bật lại sẽ nhận đủ. | — | — | — |
+| **PT3** – Sửa tạm `Grading.Worker` phát nhầm `routingKey: "submission.grade"` (thiếu chữ `d`), chạy lại worker và máy khách | Worker vẫn báo phát; client chờ 15 giây rồi hết hạn. | — | — | — |
+| **PT4** – Bật `order.*`, phát `EventPublisher -- dup` khi **có** khối `processedIds.TryAdd` (`PT4a`) và khi **comment tạm** khối đó (`PT4b`) | Có kiểm tra thì xử lý một lần; bỏ đi thì xử lý hai lần. | — | — | — |
