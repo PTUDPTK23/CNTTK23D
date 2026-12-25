@@ -45,5 +45,34 @@ public sealed class RabbitMqPublisher(IConfiguration configuration)
             basicProperties: properties,
             body: JsonSerializer.SerializeToUtf8Bytes(job),
             cancellationToken: cancellationToken);
+
+        await channel.ExchangeDeclareAsync(
+            exchange: MessagingNames.SubmissionEventsExchange,
+            type: ExchangeType.Topic,
+            durable: true,
+            autoDelete: false,
+            arguments: null,
+            cancellationToken: cancellationToken);
+
+        var receivedEvent = new SubmissionReceivedEvent(
+            job.SubmissionId,
+            job.AssignmentId,
+            job.StudentId,
+            "Processing",
+            job.SubmittedAt);
+
+        await channel.BasicPublishAsync(
+            exchange: MessagingNames.SubmissionEventsExchange,
+            routingKey: MessagingNames.SubmissionReceivedRoutingKey,
+            mandatory: false,
+            basicProperties: new BasicProperties
+            {
+                ContentType = "application/json",
+                MessageId = job.SubmissionId.ToString(CultureInfo.InvariantCulture),
+                Type = MessagingNames.SubmissionReceivedRoutingKey,
+                Persistent = true
+            },
+            body: JsonSerializer.SerializeToUtf8Bytes(receivedEvent),
+            cancellationToken: cancellationToken);
     }
 }
