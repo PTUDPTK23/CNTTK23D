@@ -13,6 +13,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<NotificationStore>();
+builder.Services.AddSingleton<NotificationLog>();
 builder.Services.AddHostedService<RabbitMqGradedEventSubscriber>();
 
 var app = builder.Build();
@@ -67,10 +68,20 @@ public sealed class NotificationStore
     public SubmissionNotification? Get(int submissionId) => _items.GetValueOrDefault(submissionId);
 }
 
+// BT3: kênh thông báo thứ hai - mỗi sự kiện một dòng JSON trong notifications.jsonl.
+public sealed class NotificationLog(IConfiguration configuration)
+{
+    private readonly string _path = configuration["NotificationLog:Path"] ?? "notifications.jsonl";
+
+    public Task AppendAsync(SubmissionNotification notification, CancellationToken cancellationToken) =>
+        File.AppendAllTextAsync(_path, JsonSerializer.Serialize(notification) + Environment.NewLine, cancellationToken);
+}
+
 // Dịch vụ nền đăng ký nhận sự kiện submission.graded.
 public sealed class RabbitMqGradedEventSubscriber(
     IConfiguration configuration,
     NotificationStore store,
+    NotificationLog notificationLog,
     IHubContext<SubmissionHub> hubContext,
     ILogger<RabbitMqGradedEventSubscriber> logger) : BackgroundService
 {
@@ -125,6 +136,20 @@ public sealed class RabbitMqGradedEventSubscriber(
             }
 
             var notification = store.Save(gradedEvent);
+
+            // BT3: ghi tệp lỗi thì loại tin (requeue: false). Trả lại hàng đợi sẽ lỗi lặp vô hạn.
+            try
+            {
+                await notificationLog.AppendAsync(notification, stoppingToken);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                logger.LogError("{Tag} Ghi notifications.jsonl loi: {Message} -> nack requeue=false",
+                    StudentInfo.Tag, ex.Message);
+                await channel.BasicNackAsync(eventArgs.DeliveryTag, multiple: false, requeue: false,
+                    cancellationToken: stoppingToken);
+                return;
+            }
 
             // Chỉ nhóm đang theo dõi bài nộp này mới nhận.
             await hubContext.Clients
