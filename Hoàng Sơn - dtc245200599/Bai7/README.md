@@ -1,0 +1,167 @@
+# Bài 7 – Event-driven Pub/Sub
+
+**Sinh viên:** Hoàng Sơn  
+**MSSV:** `dtc245200599`  
+**Tài liệu làm theo:** `Bai7_Hướng_dẫn_SV.pdf`; dùng `Bai7_Event-driven-PubSub_Bai-giang.pdf` để đối chiếu khái niệm và mã nguồn.
+
+## Cấu trúc bài
+
+```text
+Bai7/
+├── PubSubDemo/                         # Phần 2 – Topic Pub/Sub
+├── EventDrivenNotificationSystem/     # Phần 3 – EduSubmit 7.3
+├── anh/                               # Ảnh minh chứng B1–B7 và PT1–PT4
+└── README.md
+```
+
+## Bước 0 – Kiểm tra máy và bật RabbitMQ (hướng dẫn mục 1.3)
+
+Ảnh minh chứng của bước chuẩn bị được đánh mã `B1`; Phần 2, Bước 1 dùng mã `P2-B1` để không trùng tên.
+
+- [x] .NET 10, Docker và REST Client đã được kiểm tra.
+- [x] RabbitMQ chạy với hostname `rmq-dtc245200599`; trang quản trị xác nhận đúng node và exchange mặc định.
+- [x] Đã lưu hai ảnh minh chứng: PowerShell và RabbitMQ Overview.
+
+Trang quản trị: [RabbitMQ Management](http://localhost:15672/) — tài khoản mặc định `guest` / `guest`.
+
+![RabbitMQ Overview với hostname MSSV](anh/B1-overview.png)
+
+![PowerShell khởi động RabbitMQ](anh/B1-powershell.png)
+
+## Phần 2 – PubSubDemo
+
+Thư mục dự án: [`PubSubDemo/`](PubSubDemo/)
+
+### P1 – Tạo solution và ba project
+
+Tạo `EventContracts`, `EventPublisher`, `EventSubscriber`; thêm project reference và gói `RabbitMQ.Client` theo hướng dẫn. Build solution.
+
+Minh chứng: [Bước 1 – Tạo solution và ba project.png](<anh/Bước 1 – Tạo solution và ba project.png>) — solution có đủ ba project; build thành công với 0 warning, 0 error.
+
+![Phần 2, Bước 1: solution có ba project và build thành công](<anh/Bước 1 – Tạo solution và ba project.png>)
+
+### P2 – Hợp đồng sự kiện và MSSV
+
+Khai báo `StudentInfo` với MSSV `dtc245200599`, exchange `demo.events`, năm routing key và record `DemoEvent`. Chạy Publisher kiểm tra log có MSSV, số routing key bằng 5 và EventId bắt đầu `EVT-0599-`.
+
+Minh chứng: [Bước 2 – Hợp đồng chung.png](<anh/Bước 2 – Hợp đồng chung.png>) — PowerShell hiện đủ ba dòng kết quả kiểm tra hợp đồng.
+
+![Phần 2, Bước 2: kiểm tra MSSV, exchange, routing key và EventId](<anh/Bước 2 – Hợp đồng chung.png>)
+
+### P3 – Publisher kết nối và khai báo topic exchange
+
+Publisher kết nối RabbitMQ và khai báo durable topic exchange `demo.events`; kiểm tra exchange trên trang quản trị.
+
+Minh chứng: [Bước 3 – Publisher khai báo topic exchange.png](<anh/Bước 3 – Publisher khai báo topic exchange.png>) cho kết quả Publisher; [Bước 3 – RabbitMQ nhận kết nối Publisher.png](<anh/Bước 3 – RabbitMQ nhận kết nối Publisher.png>) cho log RabbitMQ nhận kết nối.
+
+![Phần 2, Bước 3: Publisher khai báo exchange demo.events](<anh/Bước 3 – Publisher khai báo topic exchange.png>)
+
+![Phần 2, Bước 3: RabbitMQ nhận kết nối từ EventPublisher](<anh/Bước 3 – RabbitMQ nhận kết nối Publisher.png>)
+
+### P4 – Subscriber tạo queue và bind pattern
+
+Mỗi subscriber tạo queue riêng, bind theo pattern như `order.*`, `user.*` hoặc `#`; chạy subscriber trước publisher để quan sát nhận sự kiện.
+
+### P5 – Publisher phát sự kiện
+
+Phát sự kiện JSON có `EventId`, `EventType`, `Message`, `Version`, `Timestamp`; kiểm tra routing key và các subscriber nhận được bản sao phù hợp.
+
+### P6 – Kiểm tra wildcard và fan-out
+
+Thử các routing key và pattern theo hướng dẫn. Ghi rõ dự đoán, kết quả thực tế và giải thích `*` khớp một từ, `#` khớp không hoặc nhiều từ.
+
+### P7 – Chống trùng, phiên bản sự kiện và queue
+
+Kiểm tra chế độ phát trùng `dup`, phiên bản `v2` và hành vi queue/subscriber. Ghi nhận EventId trùng được bỏ qua nhưng vẫn ACK.
+
+## Phần 3 – EduSubmit 7.3
+
+Thư mục dự án: [`EventDrivenNotificationSystem/`](EventDrivenNotificationSystem/)
+
+### E1 – Tạo solution và hợp đồng
+
+Tạo các project theo hướng dẫn, khai báo message contracts, exchange, queue và routing key dùng chung.
+
+### E2 – Tạo `Submission.Api`
+
+API nhận bài nộp và trả `202 Accepted`, mã bài nộp cùng `statusUrl`.
+
+### E3 – Gửi job qua RabbitMQ
+
+API publish job vào queue chấm bài bền vững; kiểm tra response `202` và job trên RabbitMQ.
+
+### E4 – Triển khai `Grading.Worker`
+
+Worker đọc job từ `edusubmit.grading.jobs`, chấm trong 2 giây rồi ACK; ở bước này **chưa phát sự kiện**. Kết quả thử: submission `59903` được chấm 6 điểm; queue về Ready 0, Unacked 0. Ảnh minh chứng: [Bước 4 – Grading.Worker nhận job và chấm (chưa phát sự kiện).png](<anh/Bước 4 – Grading.Worker nhận job và chấm (chưa phát sự kiện).png>).
+
+![Bước 4 – Grading.Worker nhận job và chấm, chưa phát sự kiện](<anh/Bước 4 – Grading.Worker nhận job và chấm (chưa phát sự kiện).png>)
+
+### E5 – Kiểm tra luồng nộp và chấm
+
+Chạy API và worker, gửi bài, đối chiếu log nhận/chấm/ACK và dữ liệu trên RabbitMQ.
+
+### E6 – `Notification.Api` nhận sự kiện
+
+Tạo queue thông báo bền vững, bind `submission.graded`, lưu kết quả và kiểm tra API trả `404` trước khi có dữ liệu, `200` sau khi nhận event.
+
+### E7 – SignalR hub và nhóm theo submission
+
+Thêm hub, cho client theo dõi nhóm theo `submissionId`; Notification.Api gửi `SubmissionGraded` tới nhóm tương ứng.
+
+### E8 – Kiểm tra end-to-end
+
+Chạy các project cần thiết; nộp bài, đăng ký theo dõi và xác nhận client nhận thông báo chấm xong.
+
+### E9 – Kiểm thử bằng `requests.http`
+
+Hoàn thiện tám ca theo hướng dẫn, ghi `# Mong đợi: ...` cạnh từng request, chạy và ghi kết quả thực tế. Kiểm tra các ca thành công, `404` và JSON không hợp lệ `400`.
+
+## Phá thử PT1–PT4
+
+Với mỗi ca: ghi dự đoán trước, chạy thử, chụp ảnh, ghi kết quả và tự giải thích. Đặt ảnh trong `anh/`.
+
+| Ca | Nội dung | Ảnh cần có |
+|---|---|---|
+| PT1 | So sánh pattern `order.*` và `order.#` với `order.created.v2` | `PT1.png` |
+| PT2 | Tắt Notification.Api, gửi sự kiện, xem queue bền và bật lại dịch vụ | `PT2a.png`, `PT2b.png` |
+| PT3 | Cố ý gõ sai routing key `submission.grade`, kiểm tra không nhận event | `PT3.png` |
+| PT4 | So sánh xử lý EventId trùng trước và sau khi tắt khối idempotency | `PT4a.png`, `PT4b.png` |
+
+## Bài tập
+
+### BT1 – Analytics.Worker (cộng điểm)
+
+Thêm subscriber riêng đếm `submission.received` và `submission.graded`, không sửa `Grading.Worker` hoặc `Notification.Api`. Ảnh kết quả dự kiến: `anh/B7.png`.
+
+### BT3 – Ghi nhật ký thông báo
+
+Ghi mỗi sự kiện thông báo vào `notifications.jsonl`; giải thích cách xử lý khi ghi file lỗi và vì sao chọn NACK không requeue.
+
+### Câu hỏi giải thích
+
+Trả lời câu hỏi về nhiều worker cùng đọc một queue, sự khác nhau giữa competing consumers và Pub/Sub, cùng vai trò của queue riêng cho từng subscriber.
+
+## Ảnh minh chứng
+
+| Tên ảnh | Nội dung | Trạng thái |
+|---|---|---|
+| `anh/B1-powershell.png` | PowerShell khởi động RabbitMQ | Đã lưu |
+| `anh/B1-overview.png` | RabbitMQ Overview hiện hostname MSSV | Đã lưu |
+| `anh/Bước 1 – Tạo solution và ba project.png` | Ba project trong solution và build thành công | Đã thêm vào README |
+| `anh/Bước 2 – Hợp đồng chung.png` | MSSV, 5 routing key và EventId | Đã thêm vào README |
+| `anh/Bước 3 – Publisher khai báo topic exchange.png` | Phần 2, Bước 3: Publisher khai báo topic exchange `demo.events` | Đã thêm vào README |
+| `anh/Bước 3 – RabbitMQ nhận kết nối Publisher.png` | Phần 2, Bước 3: RabbitMQ nhận kết nối từ EventPublisher | Đã thêm vào README |
+| `anh/B2.png` | PubSubDemo: kiểm tra subscriber/routing | Chưa bổ sung |
+| `anh/B3.png` | PubSubDemo: chống trùng hoặc phiên bản event | Chưa bổ sung |
+| `anh/B4.png` | EduSubmit: worker và notification subscriber | Chưa bổ sung |
+| `anh/B5.png` | EduSubmit: luồng SignalR end-to-end | Chưa bổ sung |
+| `anh/B6.png` | `requests.http`, gồm response ca 5 `200 Graded` | Chưa bổ sung |
+| `anh/Bước 4 – Grading.Worker nhận job và chấm (chưa phát sự kiện).png` | Worker nhận job, chấm xong và ACK | Đã thêm vào README |
+| `anh/B7.png` | BT1 Analytics.Worker (nếu làm bài cộng điểm) | Chưa bổ sung |
+
+Ảnh PT1–PT4 được liệt kê trong bảng phá thử phía trên. Chỉ đổi trạng thái thành hoàn tất sau khi ảnh thật đã được lưu và kết quả khớp với nội dung mô tả.
+
+## Ghi chú Git
+
+Commit từng mốc nhỏ theo hướng dẫn: B0, P1–P7, E1–E9 và phần PT/bài tập. Chưa có commit hoặc push nào được thực hiện cho README này.
+
