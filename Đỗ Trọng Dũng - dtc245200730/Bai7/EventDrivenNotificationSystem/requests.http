@@ -1,3 +1,5 @@
+# Chạy ca 1–8 theo thứ tự. Nếu đã nộp bài trước đó, cập nhật @id theo ca 3.
+# Gửi ca 5 sau khi Grading.Worker chấm xong bài của ca 3.
 @api = http://localhost:5200
 @noti = http://localhost:5300
 @id = 73001
