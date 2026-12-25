@@ -1,6 +1,14 @@
-@Notification.Api_HostAddress = http://localhost:5115
-
-GET {{Notification.Api_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###
+{
+  "$schema": "https://schemastore.org",
+  "profiles": {
+    "http": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": false,
+      "applicationUrl": "http://localhost:5300",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

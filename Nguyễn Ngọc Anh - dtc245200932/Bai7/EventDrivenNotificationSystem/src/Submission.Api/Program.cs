@@ -1,41 +1,117 @@
+// ===== B??i 7 - PI 7.3: Submission.Api ??? GI??? NGUY??N nh?? B??i 6.3, ch??? ?????i c???ng 5200 v?? m?? b??i n???p theo MSSV =====
+using System.Collections.Concurrent;
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+using EduSubmit.Contracts;
+using RabbitMQ.Client;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+builder.Services.AddSingleton<SubmissionStore>();
+builder.Services.AddSingleton<RabbitMqPublisher>();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-}
+app.MapGet("/", () => $"Submission.Api (Bai 7) {StudentInfo.Tag} dang chay.");
 
-app.UseHttpsRedirection();
-
-var summaries = new[]
+app.MapPost("/api/submissions", async (
+    SubmitAssignmentRequest request,
+    SubmissionStore store,
+    RabbitMqPublisher publisher,
+    CancellationToken cancellationToken) =>
 {
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
+    var submissionId = store.CreateProcessingSubmission();
 
-app.MapGet("/weatherforecast", () =>
+    var job = new GradingJobMessage(
+        submissionId,
+        request.AssignmentId,
+        request.StudentId,
+        request.AnswerText,
+        DateTimeOffset.UtcNow);
+
+    await publisher.PublishAsync(job, cancellationToken);
+    app.Logger.LogInformation("{Tag} Nhan bai {SubmissionId}, da day job vao hang doi", StudentInfo.Tag, submissionId);
+
+    return Results.Accepted(
+        $"/api/submissions/{submissionId}",
+        new SubmissionAcceptedResponse(
+            submissionId,
+            "Processing",
+            $"/api/submissions/{submissionId}"));
+});
+
+app.MapGet("/api/submissions/{submissionId:int}", (
+    int submissionId,
+    SubmissionStore store) =>
 {
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast");
+    var status = store.GetStatus(submissionId);
+
+    return status is null
+        ? Results.NotFound()
+        : Results.Ok(new SubmissionStatusResponse(submissionId, status));
+});
 
 app.Run();
 
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
+public sealed class SubmissionStore
 {
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
+    private int _nextSubmissionId = StudentInfo.SubmissionIdBase;
+    private readonly ConcurrentDictionary<int, string> _statuses = new();
+
+    public int CreateProcessingSubmission()
+    {
+        var submissionId = Interlocked.Increment(ref _nextSubmissionId);
+        _statuses[submissionId] = "Processing";
+        return submissionId;
+    }
+
+    public string? GetStatus(int submissionId) =>
+        _statuses.GetValueOrDefault(submissionId);
+}
+
+public sealed class RabbitMqPublisher(IConfiguration configuration)
+{
+    private readonly string _hostName =
+        configuration["RabbitMq:HostName"] ?? "localhost";
+
+    public async Task PublishAsync(
+        GradingJobMessage job,
+        CancellationToken cancellationToken)
+    {
+        var factory = new ConnectionFactory
+        {
+            HostName = _hostName,
+            ClientProvidedName = $"Submission.Api-{StudentInfo.Mssv}"
+        };
+
+        await using var connection =
+            await factory.CreateConnectionAsync(cancellationToken);
+        await using var channel =
+            await connection.CreateChannelAsync(cancellationToken: cancellationToken);
+
+        await channel.QueueDeclareAsync(
+            queue: MessagingNames.GradingQueue,
+            durable: true,
+            exclusive: false,
+            autoDelete: false,
+            arguments: null,
+            cancellationToken: cancellationToken);
+
+        var body = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(job));
+        var properties = new BasicProperties
+        {
+            ContentType = "application/json",
+            MessageId = job.SubmissionId.ToString(CultureInfo.InvariantCulture),
+            Persistent = true
+        };
+
+        await channel.BasicPublishAsync(
+            exchange: string.Empty,
+            routingKey: MessagingNames.GradingQueue,
+            mandatory: false,
+            basicProperties: properties,
+            body: body,
+            cancellationToken: cancellationToken);
+    }
 }
