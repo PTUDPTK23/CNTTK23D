@@ -1,0 +1,54 @@
+@base = http://localhost:5000
+
+### Kiểm tra RabbitMQ Management
+GET http://localhost:15672
+
+### Bài 7 dùng publisher console. Chạy trong PowerShell:
+# dotnet run --project src/EventPublisher
+
+### Subscriber order.*
+# dotnet run --project src/EventSubscriber -- "order.*"
+
+### Subscriber user.*
+# dotnet run --project src/EventSubscriber -- "user.*"
+
+### Subscriber nhận tất cả routing key
+# dotnet run --project src/EventSubscriber -- "#"
+
+### Submission system · 8 HTTP cases
+@submissionBase = http://localhost:5200
+@notificationBase = http://localhost:5300
+@submissionId = 42707
+
+### 1. Submission.Api health
+GET {{submissionBase}}/
+
+### 2. Notification.Api health
+GET {{notificationBase}}/
+
+### 3. Submit assignment (expect 202 Processing)
+POST {{submissionBase}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "answerText": "Bai lam mau"
+}
+
+### 4. API remains Processing after grading (replace ID if needed)
+GET {{submissionBase}}/api/submissions/{{submissionId}}
+
+### 5. Notification store returns Graded after worker event
+GET {{notificationBase}}/api/submissions/{{submissionId}}/notifications
+
+### 6. Unknown notification (expect 404)
+GET {{notificationBase}}/api/submissions/99999/notifications
+
+### 7. Unknown submission (expect 404)
+GET {{submissionBase}}/api/submissions/99999
+
+### 8. Invalid JSON (expect 400)
+POST {{submissionBase}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":
