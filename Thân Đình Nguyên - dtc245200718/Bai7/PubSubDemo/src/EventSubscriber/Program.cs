@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.Collections.Concurrent;
+using System.Text;
 using System.Text.Json;
 using EventContracts;
 using RabbitMQ.Client;
@@ -19,7 +20,6 @@ var factory = new ConnectionFactory
 await using var connection = await factory.CreateConnectionAsync();
 await using var channel = await connection.CreateChannelAsync();
 
-// Khai báo exchange
 await channel.ExchangeDeclareAsync(
     exchange: EventNames.Exchange,
     type: ExchangeType.Topic,
@@ -27,10 +27,8 @@ await channel.ExchangeDeclareAsync(
     autoDelete: false,
     arguments: null);
 
-// Tạo tên hàng đợi
 var queueName = $"demo.subscriber.{bindingPattern.Replace("*", "star").Replace("#", "hash")}";
 
-// Khai báo hàng đợi
 await channel.QueueDeclareAsync(
     queue: queueName,
     durable: false,
@@ -38,7 +36,6 @@ await channel.QueueDeclareAsync(
     autoDelete: true,
     arguments: null);
 
-// Liên kết hàng đợi với exchange
 await channel.QueueBindAsync(
     queue: queueName,
     exchange: EventNames.Exchange,
@@ -49,7 +46,9 @@ Console.WriteLine($"{StudentInfo.Tag} Subscriber dang lang nghe: exchange={Event
 
 Console.WriteLine($"{StudentInfo.Tag} Queue: {queueName}");
 
-// Nhận tin
+// Lưu các EventId đã xử lý
+var processedIds = new ConcurrentDictionary<string, byte>();
+
 var consumer = new AsyncEventingBasicConsumer(channel);
 
 consumer.ReceivedAsync += async (_, eventArgs) =>
@@ -68,13 +67,24 @@ consumer.ReceivedAsync += async (_, eventArgs) =>
         return;
     }
 
+    // Kiểm tra sự kiện trùng lặp
+    if (!processedIds.TryAdd(evt.EventId, 0))
+    {
+        Console.WriteLine(
+            $"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] Bo qua trung lap: {evt.EventId}");
+
+        await channel.BasicAckAsync(
+            eventArgs.DeliveryTag,
+            multiple: false);
+
+        return;
+    }
+
     Console.WriteLine(
         $"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] Nhan: {evt.EventId} [{eventArgs.RoutingKey}] v{evt.Version} - {evt.Message}");
 
-    // Giả lập thời gian xử lý
     await Task.Delay(TimeSpan.FromMilliseconds(500));
 
-    // Xác nhận đã xử lý thành công
     await channel.BasicAckAsync(
         eventArgs.DeliveryTag,
         multiple: false);
