@@ -1,6 +1,6 @@
 @api = http://localhost:5200
 @noti = http://localhost:5300
-@id = 71803
+@id = 71802
 
 ### 1. Kiểm tra Submission.Api - 200
 GET {{api}}/
