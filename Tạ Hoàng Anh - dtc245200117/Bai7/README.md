@@ -355,6 +355,20 @@ Nếu xử lý thanh toán hai lần, hệ thống có thể trừ tiền hai l�
 
 ![PT4b - Tạm bỏ chống trùng](anh/PT4b.png)
 
+## Ba câu giải thích
+
+### 1. Sự kiện khác yêu cầu thế nào? Vì sao worker không gọi Notification.Api bằng HTTP?
+
+Yêu cầu đề nghị một bên thực hiện công việc, còn sự kiện thông báo một việc đã xảy ra. Khi chấm xong, Grading.Worker phát `submission.graded` lên exchange `edusubmit.submission.events`. Notification.Api tự nhận qua hàng đợi đã bind và gửi SignalR tới nhóm đang theo dõi bài. Worker không cần biết địa chỉ HTTP hay số lượng dịch vụ nhận điểm. Ví dụ ở B4, bài 11701 được nộp lúc 10:00:15 và client nhận điểm 8 lúc 10:00:17, khoảng 2 giây. Luồng của bài này là Submission.Api → hàng đợi `edusubmit.grading.jobs` → Grading.Worker → `submission.graded` → Notification.Api → SignalR nhóm `submission:11701` → client.
+
+### 2. Vì sao mỗi subscriber có một hàng đợi riêng?
+
+Các hàng đợi riêng được bind vào cùng exchange để mỗi subscriber nhận bản sao của sự kiện khớp routing key. Nếu nhiều worker dùng chung một hàng đợi như Bài 6, mỗi job thường được giao cho một worker để chia tải. Ở B2, publisher phát 5 sự kiện, `order.*` nhận 3, `user.*` nhận 2 và `#` nhận 5. Ở PT1, `order.created.v2` có ba từ nên `order.*` không nhận, còn `order.#` nhận. Mỗi hàng đợi giữ phần tin phù hợp với binding của mình.
+
+### 3. Vì sao worker phát trước, ACK sau? Subscriber làm gì khi tin có thể được giao ít nhất một lần?
+
+Worker phát sự kiện kết quả trước khi ACK job để nếu tiến trình dừng trước khi phát, RabbitMQ còn có thể giao lại job. Nếu ACK trước rồi tiến trình dừng, job có thể mất trong khi sự kiện chưa được phát. Khi dừng sau khi phát và trước ACK, tin có thể được xử lý lại, nên subscriber cần xử lý lặp an toàn. Trong PT4a, EventId `EVT-0117-9f8fca` được nhận một lần rồi báo bỏ trùng lúc 10:27:01. Trong PT4b, khi tạm bỏ kiểm tra EventId, `EVT-0117-a81cd3` xuất hiện hai lần. Code hiện dùng bộ nhớ RAM để bỏ trùng, nên cần lưu dấu xử lý bền nếu muốn giữ khả năng này qua lần khởi động lại. Để bảo đảm broker đã nhận sự kiện trước khi ACK job, triển khai thực tế còn cần xác nhận từ broker (publisher confirms).
+
 ## Phần 5 - Bài tập
 
 ### BT1 - Analytics.Worker
