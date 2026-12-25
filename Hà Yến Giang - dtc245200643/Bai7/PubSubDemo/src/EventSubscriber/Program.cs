@@ -1,5 +1,5 @@
 ﻿
-// Bước 6: Subscriber nhận tin và ACK
+using System.Collections.Concurrent;
 using System.Text;
 using System.Text.Json;
 using EventContracts;
@@ -40,8 +40,13 @@ await channel.QueueBindAsync(
     routingKey: bindingPattern,
     arguments: null);
 
-Console.WriteLine($"{StudentInfo.Tag} Subscriber dang lang nghe: exchange={EventNames.Exchange}, pattern={bindingPattern}");
+Console.WriteLine(
+    $"{StudentInfo.Tag} Subscriber dang lang nghe: exchange={EventNames.Exchange}, pattern={bindingPattern}");
+
 Console.WriteLine($"{StudentInfo.Tag} Queue: {queueName}");
+
+// Mã nguồn 7.6: kho EventId đã xử lý trong bộ nhớ
+var processedIds = new ConcurrentDictionary<string, byte>();
 
 var consumer = new AsyncEventingBasicConsumer(channel);
 
@@ -50,6 +55,7 @@ consumer.ReceivedAsync += async (_, eventArgs) =>
     var json = Encoding.UTF8.GetString(eventArgs.Body.Span);
     var evt = JsonSerializer.Deserialize<DemoEvent>(json);
 
+    // Kiểm tra dữ liệu không hợp lệ
     if (evt is null)
     {
         await channel.BasicNackAsync(
@@ -59,11 +65,25 @@ consumer.ReceivedAsync += async (_, eventArgs) =>
         return;
     }
 
+    // Idempotency: EventId đã gặp -> bỏ qua nhưng vẫn ACK
+    if (!processedIds.TryAdd(evt.EventId, 0))
+    {
+        Console.WriteLine(
+            $"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] Bo qua trung lap: {evt.EventId}");
+
+        await channel.BasicAckAsync(
+            eventArgs.DeliveryTag,
+            multiple: false);
+        return;
+    }
+
     Console.WriteLine(
         $"{StudentInfo.Tag} [{DateTime.Now:HH:mm:ss}] Nhan: {evt.EventId} [{eventArgs.RoutingKey}] v{evt.Version} - {evt.Message}");
 
+    // Giả lập xử lý sự kiện
     await Task.Delay(TimeSpan.FromMilliseconds(500));
 
+    // Xác nhận đã xử lý thành công
     await channel.BasicAckAsync(
         eventArgs.DeliveryTag,
         multiple: false);
@@ -75,4 +95,5 @@ await channel.BasicConsumeAsync(
     consumer: consumer);
 
 Console.WriteLine($"{StudentInfo.Tag} Nhan Ctrl+C de dung.");
+
 await Task.Delay(Timeout.InfiniteTimeSpan);
