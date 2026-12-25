@@ -1,0 +1,62 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{FE11DB3E-C699-4EDE-8D6C-420D85FA0B76}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EduSubmit.Contracts", "src\EduSubmit.Contracts\EduSubmit.Contracts.csproj", "{7B2C886D-4E98-460C-91E1-F4C27584482E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Submission.Api", "src\Submission.Api\Submission.Api.csproj", "{7FC15A88-7E31-4975-BBB0-C5724C0DC09D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Grading.Worker", "src\Grading.Worker\Grading.Worker.csproj", "{4DD6D723-8A30-44A0-BA46-90D21153C556}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Notification.Api", "src\Notification.Api\Notification.Api.csproj", "{46DFD2E5-51C1-4F56-A43C-4D2135657AFF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Submission.RealtimeClient", "src\Submission.RealtimeClient\Submission.RealtimeClient.csproj", "{3696FA68-9989-4DA1-B46B-18CF88AFE155}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Analytics.Worker", "src\Analytics.Worker\Analytics.Worker.csproj", "{7EE3CB29-3073-4C32-83AB-24DBC79C8789}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{7B2C886D-4E98-460C-91E1-F4C27584482E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7B2C886D-4E98-460C-91E1-F4C27584482E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7B2C886D-4E98-460C-91E1-F4C27584482E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7B2C886D-4E98-460C-91E1-F4C27584482E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7FC15A88-7E31-4975-BBB0-C5724C0DC09D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7FC15A88-7E31-4975-BBB0-C5724C0DC09D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7FC15A88-7E31-4975-BBB0-C5724C0DC09D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7FC15A88-7E31-4975-BBB0-C5724C0DC09D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4DD6D723-8A30-44A0-BA46-90D21153C556}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4DD6D723-8A30-44A0-BA46-90D21153C556}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4DD6D723-8A30-44A0-BA46-90D21153C556}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4DD6D723-8A30-44A0-BA46-90D21153C556}.Release|Any CPU.Build.0 = Release|Any CPU
+		{46DFD2E5-51C1-4F56-A43C-4D2135657AFF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{46DFD2E5-51C1-4F56-A43C-4D2135657AFF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{46DFD2E5-51C1-4F56-A43C-4D2135657AFF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{46DFD2E5-51C1-4F56-A43C-4D2135657AFF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3696FA68-9989-4DA1-B46B-18CF88AFE155}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3696FA68-9989-4DA1-B46B-18CF88AFE155}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3696FA68-9989-4DA1-B46B-18CF88AFE155}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3696FA68-9989-4DA1-B46B-18CF88AFE155}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7EE3CB29-3073-4C32-83AB-24DBC79C8789}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7EE3CB29-3073-4C32-83AB-24DBC79C8789}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7EE3CB29-3073-4C32-83AB-24DBC79C8789}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7EE3CB29-3073-4C32-83AB-24DBC79C8789}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{7B2C886D-4E98-460C-91E1-F4C27584482E} = {FE11DB3E-C699-4EDE-8D6C-420D85FA0B76}
+		{7FC15A88-7E31-4975-BBB0-C5724C0DC09D} = {FE11DB3E-C699-4EDE-8D6C-420D85FA0B76}
+		{4DD6D723-8A30-44A0-BA46-90D21153C556} = {FE11DB3E-C699-4EDE-8D6C-420D85FA0B76}
+		{46DFD2E5-51C1-4F56-A43C-4D2135657AFF} = {FE11DB3E-C699-4EDE-8D6C-420D85FA0B76}
+		{3696FA68-9989-4DA1-B46B-18CF88AFE155} = {FE11DB3E-C699-4EDE-8D6C-420D85FA0B76}
+		{7EE3CB29-3073-4C32-83AB-24DBC79C8789} = {FE11DB3E-C699-4EDE-8D6C-420D85FA0B76}
+	EndGlobalSection
+EndGlobal
