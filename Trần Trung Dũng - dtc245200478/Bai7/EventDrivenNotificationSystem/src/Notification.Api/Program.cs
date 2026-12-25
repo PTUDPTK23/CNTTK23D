@@ -80,6 +80,9 @@ public sealed class RabbitMqGradedEventSubscriber(
 
                 var item = new SubmissionNotification(evt.SubmissionId, evt.StudentId,
                     evt.Score, evt.Status, evt.GradedAt);
+                // BT3. Lỗi ghi tệp đi vào nhánh nack bên dưới, không đưa lại vào queue.
+                await File.AppendAllTextAsync("notifications.jsonl",
+                    JsonSerializer.Serialize(evt) + Environment.NewLine, ct);
                 store.Save(item);
                 StudentInfo.Log($"Nhan {delivery.RoutingKey}: {item.SubmissionId}, score={item.Score}");
                 var group = SubmissionHub.GroupName(item.SubmissionId);
