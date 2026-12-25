@@ -228,3 +228,17 @@ Hai project web được cấu hình launchSettings.json với profile http, kh�
 
 Bước này mới tạo khung chương trình theo hướng dẫn; các chức năng REST, chấm bài, nhận sự kiện và SignalR sẽ được viết ở các bước sau. Hướng dẫn không yêu cầu ảnh B riêng tại E1; ảnh B4-B6 sẽ chụp khi triển khai tới các bước chạy tương ứng.
 
+
+### Bước 2 - Hợp đồng chung và MSSV (trang 20-22)
+
+StudentInfo.cs dùng MSSV dtc245200117 và SubmissionIdBase = int.Parse(Mssv[^4..]) * 100. Với bốn số cuối 0117, giá trị cơ sở là 11700; bài đầu tiên sẽ có mã 11701 khi API tăng bộ đếm ở Bước 3. Tag là [dtc245200117].
+
+Messages.cs có bốn tên kênh đúng hướng dẫn: edusubmit.grading.jobs, edusubmit.submission.events, submission.graded và edusubmit.notifications.submission-graded. Sáu record dùng chung gồm SubmitAssignmentRequest, GradingJobMessage, SubmissionGradedEvent, SubmissionAcceptedResponse, SubmissionStatusResponse và SubmissionNotification, giữ đúng trường và kiểu dữ liệu trong tài liệu.
+
+GradingJobMessage là công việc cần một worker xử lý. SubmissionGradedEvent là sự kiện kết quả đã chấm, mang đủ thông tin để dịch vụ nhận phản ứng. SubmissionNotification là dữ liệu thông báo cho máy khách SignalR.
+
+| Ca | Mong đợi | Kết quả thực tế |
+| --- | --- | --- |
+| E2-1 | Build solution sau khi thêm hợp đồng không lỗi | Build succeeded, 0 Warning(s), 0 Error(s) |
+
+Đã đồng bộ README.md và docs/bai7.md. Bước 1-2 không có ảnh B bắt buộc riêng trong hướng dẫn. Chưa triển khai Bước 3, chưa có endpoint nộp bài hoặc luồng chấm bài chạy thực tế.
