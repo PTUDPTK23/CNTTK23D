@@ -1,13 +1,15 @@
-// ===== B?????c 6: Notification.Api ??? B??N NH???N S??? KI???N (ch??a c?? SignalR) =====
+// ===== B??i 7 - PI 7.3: Notification.Api = B??N NH???N S??? KI???N + C???U N???I SignalR (M?? ngu???n 7.10???7.12) =====
 using System.Collections.Concurrent;
 using System.Text;
 using System.Text.Json;
 using EduSubmit.Contracts;
+using Microsoft.AspNetCore.SignalR;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddSignalR();
 builder.Services.AddSingleton<NotificationStore>();
 builder.Services.AddHostedService<RabbitMqGradedEventSubscriber>();
 
@@ -29,7 +31,31 @@ app.MapGet("/api/submissions/{submissionId:int}/notifications", (
     return message is null ? Results.NotFound() : Results.Ok(message);
 });
 
+app.MapHub<SubmissionHub>("/hubs/submissions");
+
 app.Run();
+
+// ===== M?? ngu???n 7.12: hub nh??m k???t n???i theo m?? b??i n???p =====
+public sealed class SubmissionHub : Hub
+{
+    // M??y kh??ch g???i WatchSubmission(93201) -> v??o nh??m "submission:93201"
+    public Task WatchSubmission(int submissionId)
+    {
+        Console.WriteLine($"{StudentInfo.Tag} Ket noi {Context.ConnectionId} theo doi {SubmissionGroups.ForSubmission(submissionId)}");
+        return Groups.AddToGroupAsync(
+            Context.ConnectionId,
+            SubmissionGroups.ForSubmission(submissionId));
+    }
+}
+
+public static class SubmissionGroups
+{
+    public static string ForSubmission(int submissionId) =>
+        ForSubmission(submissionId.ToString());
+
+    public static string ForSubmission(string submissionId) =>
+        $"submission:{submissionId}";
+}
 
 // Kho trong b??? nh???
 public sealed class NotificationStore
@@ -54,6 +80,7 @@ public sealed class NotificationStore
 public sealed class RabbitMqGradedEventSubscriber(
     IConfiguration configuration,
     NotificationStore store,
+    IHubContext<SubmissionHub> hubContext,
     ILogger<RabbitMqGradedEventSubscriber> logger) : BackgroundService
 {
     private readonly string _hostName = configuration["RabbitMq:HostName"] ?? "localhost";
@@ -107,10 +134,23 @@ public sealed class RabbitMqGradedEventSubscriber(
 
             store.Save(gradedEvent);
 
-            logger.LogInformation(
-                "{Tag} Nhan event submission.graded: submission {SubmissionId} score={Score} -> da luu",
-                StudentInfo.Tag, gradedEvent.SubmissionId, gradedEvent.Score);
+            var notification = new SubmissionNotification(
+                gradedEvent.SubmissionId,
+                gradedEvent.StudentId,
+                gradedEvent.Score,
+                gradedEvent.Status,
+                gradedEvent.GradedAt);
 
+            // Ch??? nh??m ??ang theo d??i b??i n???p n??y m???i nh???n
+            await hubContext.Clients
+                .Group(SubmissionGroups.ForSubmission(gradedEvent.SubmissionId))
+                .SendAsync("SubmissionGraded", notification, stoppingToken);
+
+            logger.LogInformation(
+                "{Tag} Nhan event submission.graded: submission {SubmissionId} score={Score} -> da gui SignalR nhom submission:{SubmissionId}",
+                StudentInfo.Tag, gradedEvent.SubmissionId, gradedEvent.Score, gradedEvent.SubmissionId);
+
+            // L??u + ?????y xong m???i ack
             await channel.BasicAckAsync(eventArgs.DeliveryTag, multiple: false, cancellationToken: stoppingToken);
         };
 
