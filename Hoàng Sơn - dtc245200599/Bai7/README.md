@@ -78,27 +78,27 @@ Kiểm tra chế độ phát trùng `dup`, phiên bản `v2` và hành vi queue/
 
 Thư mục dự án: [`EventDrivenNotificationSystem/`](EventDrivenNotificationSystem/)
 
-### E1 – Tạo solution và hợp đồng
+### E1 – Tạo solution và năm project
 
-Tạo các project theo hướng dẫn, khai báo message contracts, exchange, queue và routing key dùng chung.
+Tạo `EventDrivenNotificationSystem.slnx` cùng năm project: `EduSubmit.Contracts`, `Submission.Api`, `Grading.Worker`, `Notification.Api` và `Submission.RealtimeClient`.
 
-### E2 – Tạo `Submission.Api`
+### E2 – Hợp đồng chung
 
-API nhận bài nộp và trả `202 Accepted`, mã bài nộp cùng `statusUrl`.
+Khai báo MSSV, request/response, grading job, sự kiện `SubmissionGradedEvent` và tên queue, exchange, routing key trong `EduSubmit.Contracts`.
 
-### E3 – Gửi job qua RabbitMQ
+### E3 – `Submission.Api`: nhận bài, đẩy job, trả 202
 
-API publish job vào queue chấm bài bền vững; kiểm tra response `202` và job trên RabbitMQ.
+API tạo submission ở trạng thái `Processing`, publish job vào queue chấm bài bền vững và trả `202 Accepted` kèm mã bài nộp cùng `statusUrl`.
 
-### E4 – Triển khai `Grading.Worker`
+### E4 – `Grading.Worker`: nhận job và chấm (chưa phát sự kiện)
 
 Worker đọc job từ `edusubmit.grading.jobs`, chấm trong 2 giây rồi ACK; ở bước này **chưa phát sự kiện**. Kết quả thử: submission `59903` được chấm 6 điểm; queue về Ready 0, Unacked 0. Ảnh minh chứng: [Bước 4 – Grading.Worker nhận job và chấm (chưa phát sự kiện).png](<anh/Bước 4 – Grading.Worker nhận job và chấm (chưa phát sự kiện).png>).
 
 ![Bước 4 – Grading.Worker nhận job và chấm, chưa phát sự kiện](<anh/Bước 4 – Grading.Worker nhận job và chấm (chưa phát sự kiện).png>)
 
-### E5 – Kiểm tra luồng nộp và chấm
+### E5 – Worker phát sự kiện `submission.graded`
 
-Chạy API và worker, gửi bài, đối chiếu log nhận/chấm/ACK và dữ liệu trên RabbitMQ.
+Sau khi chấm xong, worker publish `SubmissionGradedEvent` lên topic exchange bền `edusubmit.submission.events` với routing key `submission.graded`, rồi mới ACK job. Kết quả chạy thật: submission `59904` được chấm 6 điểm và worker báo đã phát sự kiện; RabbitMQ xác nhận exchange kiểu `topic`, chưa có binding, queue `edusubmit.grading.jobs` có Ready 0 và Unacked 0. Vì chưa có consumer đăng ký nên sự kiện không được giữ lại.
 
 ### E6 – `Notification.Api` nhận sự kiện
 
