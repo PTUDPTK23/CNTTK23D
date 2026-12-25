@@ -1,5 +1,5 @@
-// Submission.Api: giữ như Bài 6, chỉ đổi cổng 5200 và mã bài nộp theo MSSV.
-// API chỉ biết hàng đợi công việc, không biết Notification.Api tồn tại.
+// Submission.Api: nhận bài như Bài 6 (cổng 5200, mã bài nộp theo MSSV).
+// BT1: phát thêm sự kiện submission.received. API không biết ai nhận sự kiện này.
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Text;
@@ -99,6 +99,25 @@ public sealed class RabbitMqPublisher(IConfiguration configuration)
             mandatory: false,
             basicProperties: CreateProperties(job.SubmissionId, nameof(GradingJobMessage)),
             body: Encoding.UTF8.GetBytes(JsonSerializer.Serialize(job)),
+            cancellationToken: cancellationToken);
+
+        // BT1: thông báo "đã nhận bài" lên exchange sự kiện, ai quan tâm thì tự bind.
+        await channel.ExchangeDeclareAsync(
+            exchange: MessagingNames.SubmissionEventsExchange,
+            type: ExchangeType.Topic,
+            durable: true,
+            autoDelete: false,
+            cancellationToken: cancellationToken);
+
+        var received = new SubmissionReceivedEvent(
+            job.SubmissionId, job.AssignmentId, job.StudentId, job.SubmittedAt);
+
+        await channel.BasicPublishAsync(
+            exchange: MessagingNames.SubmissionEventsExchange,
+            routingKey: MessagingNames.SubmissionReceivedRoutingKey,
+            mandatory: false,
+            basicProperties: CreateProperties(job.SubmissionId, nameof(SubmissionReceivedEvent)),
+            body: Encoding.UTF8.GetBytes(JsonSerializer.Serialize(received)),
             cancellationToken: cancellationToken);
     }
 

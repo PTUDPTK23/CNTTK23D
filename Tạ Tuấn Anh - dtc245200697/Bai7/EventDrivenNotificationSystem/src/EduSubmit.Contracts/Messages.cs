@@ -10,8 +10,13 @@ public static class MessagingNames
     public const string SubmissionEventsExchange = "edusubmit.submission.events";
     public const string SubmissionGradedRoutingKey = "submission.graded";
 
+    public const string SubmissionReceivedRoutingKey = "submission.received";   // BT1
+
     // Hàng đợi RIÊNG của dịch vụ thông báo.
     public const string NotificationQueue = "edusubmit.notifications.submission-graded";
+
+    // BT1: hàng đợi RIÊNG của dịch vụ thống kê.
+    public const string AnalyticsQueue = "edusubmit.analytics.submission-events";
 }
 
 public sealed record SubmitAssignmentRequest(
@@ -26,6 +31,13 @@ public sealed record GradingJobMessage(
     string StudentId,
     string AnswerText,
     DateTimeOffset SubmittedAt);
+
+// BT1 - sự kiện: "bài X đã được nhận".
+public sealed record SubmissionReceivedEvent(
+    int SubmissionId,
+    int AssignmentId,
+    string StudentId,
+    DateTimeOffset ReceivedAt);
 
 // Sự kiện: "bài X đã chấm xong". Mang đủ dữ liệu để bên nhận không phải hỏi lại.
 public sealed record SubmissionGradedEvent(
