@@ -264,3 +264,15 @@ API nhận bài tại POST /api/submissions, tạo mã từ 11701, lưu trạng 
 | E3-5 | POST JSON hỏng trả 400 |
 
 Build 0 cảnh báo, 0 lỗi. API đã gửi một job vào RabbitMQ khi kiểm tra. E3-6 cần quan sát Ready 1, Consumers 0 trước khi chạy worker.
+
+### Bước 4 - Worker chấm bài (trang 26-27)
+
+Grading.Worker nhận job từ edusubmit.grading.jobs, giả lập chấm 2 giây rồi ACK. Điểm dựa trên độ dài câu trả lời. Ở bước này worker chưa phát sự kiện, nên trạng thái ở Submission.Api vẫn là Processing.
+
+| Ca | Kết quả kiểm tra thực tế |
+| --- | --- |
+| E4-1 | Worker nhận job 11701 từ E3, in score=6 |
+| E4-2 | rabbitmqctl báo Ready 0, Unacked 0, Consumers 1 khi worker chạy |
+| E4-3 | Trạng thái API giữ Processing theo thiết kế, chưa có đường trả kết quả từ worker |
+
+Build 0 cảnh báo, 0 lỗi. E4-3 đã kiểm tra Processing trước khi worker chạy; cần chạy lại API và worker cùng lúc để quan sát trạng thái sau khi chấm.
