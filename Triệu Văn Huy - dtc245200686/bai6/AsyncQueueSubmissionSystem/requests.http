@@ -1,0 +1,55 @@
+### 1. Kiem tra API dang chay
+GET http://localhost:5000/
+
+### 2. Nop bai hop le (priority mac dinh) -> 202 Accepted
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Day la cau tra loi du dai de duoc cham diem kha trong bai thuc hanh hang doi RabbitMQ."
+}
+
+### 3. Nop bai voi priority = 3 (BT1) -> 202 Accepted
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "Bai nop uu tien khan cap.",
+  "priority": 3
+}
+
+### 4. Hoi trang thai bai vua nop -> 200 Processing
+GET http://localhost:5000/api/submissions/1001
+
+### 5. Hoi trang thai khong ton tai -> 404 Not Found
+GET http://localhost:5000/api/submissions/9999
+
+### 6. BT1: priority sai (9) -> 400 Bad Request
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV003",
+  "answerText": "Test priority ngoai khoang 1..3",
+  "priority": 9
+}
+
+### 7. Thieu answerText -> 400 Bad Request
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV004"
+}
+
+### 8. JSON hong -> 400 Bad Request
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{ abc
