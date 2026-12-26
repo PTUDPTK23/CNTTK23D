@@ -1,0 +1,34 @@
+@base = http://localhost:5000
+
+### 1. API sống
+GET {{base}}/
+
+### 2. Nộp bài đúng - 202 Accepted
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1001,"studentId":"SV001","answerText":"Bài làm dài đủ để worker chấm","priority":1}
+
+### 3. Priority khẩn - 202, được xếp trước trong queue
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1003,"studentId":"SV003","answerText":"Bài khẩn","priority":3}
+
+### 4. Priority sai - 400
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1009,"studentId":"SV009","answerText":"Sai priority","priority":9}
+
+### 5. Thiếu answerText - 400
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1010,"studentId":"SV010","priority":1}
+
+### 6. Xem trạng thái - 200 Processing
+GET {{base}}/api/submissions/1001
+
+### Chạy demo gửi 10 bài
+# dotnet run --project src/TaskQueueDemo -- 10
