@@ -1,0 +1,4 @@
+[DTC245200103] Da ket noi SignalR: http://localhost:5300/hubs/submissions
+[DTC245200103] [10:52:48] Da nop submission 10303, status=Processing
+[DTC245200103] Dang theo doi submission: 10303, cho toi da 15 giay.
+[DTC245200103] Qua thoi gian cho thong bao SubmissionGraded.

@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/EventDrivenNotificationSystem/" />
+  <Folder Name="/EventDrivenNotificationSystem/src/">
+    <Project Path="EventDrivenNotificationSystem/src/Analytics.Worker/Analytics.Worker.csproj" />
+    <Project Path="EventDrivenNotificationSystem/src/EduSubmit.Contracts/EduSubmit.Contracts.csproj" />
+    <Project Path="EventDrivenNotificationSystem/src/Grading.Worker/Grading.Worker.csproj" />
+    <Project Path="EventDrivenNotificationSystem/src/Notification.Api/Notification.Api.csproj" />
+    <Project Path="EventDrivenNotificationSystem/src/Submission.Api/Submission.Api.csproj" />
+    <Project Path="EventDrivenNotificationSystem/src/Submission.RealtimeClient/Submission.RealtimeClient.csproj" />
+  </Folder>
+  <Folder Name="/PubSubDemo/" />
+  <Folder Name="/PubSubDemo/src/">
+    <Project Path="PubSubDemo/src/EventContracts/EventContracts.csproj" />
+    <Project Path="PubSubDemo/src/EventPublisher/EventPublisher.csproj" />
+    <Project Path="PubSubDemo/src/EventSubscriber/EventSubscriber.csproj" />
+  </Folder>
+</Solution>

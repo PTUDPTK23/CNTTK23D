@@ -1,0 +1,5 @@
+﻿PubSubDemo live RabbitMQ result — 2026-12-25
+Publisher emitted five routing keys.
+order.* received: order.created, order.paid, order.shipped (3 messages)
+user.* received: user.registered, user.updated (2 messages)
+# received all five messages.
