@@ -1,0 +1,91 @@
+
+@baseUrl = http://localhost:5000
+
+### CA 1: Kiểm tra API
+# Mong đợi: HTTP 200, status = Running
+GET {{baseUrl}}/
+
+### CA 2: Nộp bài thứ nhất
+# Mong đợi: HTTP 202, submissionId = 1001, status = Processing
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Day la bai lam thu nhat cua sinh vien, noi dung day du."
+}
+
+### CA 3: Nộp bài thứ hai
+# Mong đợi: HTTP 202, submissionId = 1002, status = Processing
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "Day la bai lam thu hai cua sinh vien, noi dung day du."
+}
+
+### CA 4: Nộp bài thứ ba
+# Mong đợi: HTTP 202, submissionId = 1003, status = Processing
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "SV003",
+  "answerText": "Day la bai lam thu ba cua sinh vien, noi dung day du."
+}
+
+### CA 5: Nộp bài thứ tư
+# Mong đợi: HTTP 202, submissionId = 1004, status = Processing
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "SV004",
+  "answerText": "Day la bai lam thu tu cua sinh vien, noi dung day du."
+}
+
+### CA 6: Kiểm tra trạng thái bài 1001
+# Mong đợi: HTTP 200, status = Processing
+GET {{baseUrl}}/api/submissions/1001
+
+### CA 7: Kiểm tra trạng thái bài 1002
+# Mong đợi: HTTP 200, status = Processing
+GET {{baseUrl}}/api/submissions/1002
+
+### CA 8: Kiểm tra ID không tồn tại
+# Mong đợi: HTTP 404 Not Found
+GET {{baseUrl}}/api/submissions/9999
+
+### PT1: POST thiếu answerText
+# Mong đợi: HTTP 400 Bad Request
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "PT1"
+}
+
+### PT2: POST JSON hỏng
+# Mong đợi: HTTP 400 Bad Request
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### PT3: RabbitMQ đã tắt
+# Mong đợi: HTTP 500, BrokerUnreachableException
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "PT3",
+  "answerText": "Bai kiem tra khi RabbitMQ da tat."
+}
+
