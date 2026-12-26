@@ -1,0 +1,46 @@
+﻿### Ca 1: Gui bai hop le (>= 40 ky tu)
+# Mong doi: 202 Accepted, tra ve submissionId (vd 1001), status = "Processing", statusUrl = "/api/submissions/1001"
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "Day la bai lam chi tiet hon bon muoi ky tu de dat tam diem."
+}
+
+### Ca 2: Gui bai dai (>= 80 ky tu)
+# Mong doi: 202 Accepted, tra ve submissionId tiep theo, status = "Processing", worker cham dat 10 diem
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV002",
+  "answerText": "Day la bai lam rat dai va chi tiet hon tam muoi ky tu de kiem tra truong hop worker cham dat diem toi da muoi diem."
+}
+
+### Ca 3: Hoi trang thai bai 1001
+# Mong doi: 200 OK, tra ve JSON gom submissionId = 1001 va status ("Processing" hoac "Graded")
+GET http://localhost:5000/api/submissions/1001
+
+### Ca 4: Hoi trang thai bai khong ton tai
+# Mong doi: 404 Not Found do submissionId 9999 khong ton tai trong he thong
+GET http://localhost:5000/api/submissions/9999
+
+### Ca 5: Gui thieu truong answerText
+# Mong doi: 202 Accepted (do API chua kiem tra dau vao), day job vao hang doi nhung Worker se loi va treo Unacked = 1
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV003"
+}
+
+### Ca 6: Gui JSON hong cu phap (va ghi chu ca tat RabbitMQ)
+# Mong doi: 400 Bad Request do JSON loi cu phap (khong day vao queue). Ghi chu: neu tat RabbitMQ thi POST se tra 500 BrokerUnreachableException
+POST http://localhost:5000/api/submissions
+Content-Type: application/json
+
+{ abc
