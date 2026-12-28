@@ -4,8 +4,8 @@ using System.Net.Http.Json;
 using EduSubmit.Contracts;
 using Microsoft.AspNetCore.SignalR.Client;
 
-var submissionApiUrl = args.Length > 0 ? args[0].TrimEnd('/') : "http://localhost:5200";
-var notificationApiUrl = args.Length > 1 ? args[1].TrimEnd('/') : "http://localhost:5300";
+var submissionApiUrl = args.Length > 0 ? args[0].TrimEnd('/') : (Environment.GetEnvironmentVariable("SubmissionApi__BaseUrl") ?? "http://localhost:5200");
+var notificationApiUrl = args.Length > 1 ? args[1].TrimEnd('/') : (Environment.GetEnvironmentVariable("NotificationApi__BaseUrl") ?? "http://localhost:5300");
 
 using var submissionHttp = new HttpClient { BaseAddress = new Uri(submissionApiUrl) };
 
@@ -53,3 +53,4 @@ if (finished != gradedNotification.Task)
 {
     Console.WriteLine($"{StudentInfo.Tag} Qua thoi gian cho thong bao SubmissionGraded.");
 }
+
