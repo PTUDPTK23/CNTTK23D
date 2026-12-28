@@ -1,0 +1,5 @@
+# Chỉ dùng tạm cho PT4. Không dùng khi chạy bình thường.
+services:
+  grading-worker:
+    environment:
+      RabbitMq__HostName: localhost
