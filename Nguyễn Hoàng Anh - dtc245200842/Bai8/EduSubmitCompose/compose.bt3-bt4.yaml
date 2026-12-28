@@ -1,0 +1,31 @@
+# ===== Bai 8 - Bai tap cong diem BT3 & BT4 (Compose Override) =====
+# Chay: docker compose -f compose.yaml -f compose.bt3-bt4.yaml up -d --build
+# Dung: docker compose -f compose.yaml -f compose.bt3-bt4.yaml down
+
+services:
+  submission-api:
+    restart: on-failure
+    environment:
+      Resilience__Return503OnBrokerError: "true"    # BT3: mat RabbitMQ -> danh dau Failed & tra 503
+
+  notification-api:
+    restart: on-failure
+    environment:
+      RabbitMq__RetryOnStartup: "true"              # BT3: thu ket noi lai khi khoi dong
+
+  grading-worker:
+    restart: on-failure
+    environment:
+      RABBITMQ_RETRY_ON_STARTUP: "true"             # BT3: backoff 1-2-4-8-16s + jitter
+
+  analytics-worker:                                 # BT4: them dich vu moi khong sua Grading.Worker
+    build:
+      context: .
+      dockerfile: docker/Analytics.Worker.Dockerfile
+    image: edusubmit/analytics-worker:bai8
+    environment:
+      RabbitMq__HostName: rabbitmq
+    restart: on-failure
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
