@@ -1,0 +1,1 @@
+Kiểm tra môi trường ngày 2026-12-18: .NET SDK 10.0.403 có sẵn. Docker, Podman và RabbitMQ Server không có sẵn; cổng AMQP 5672 không mở. Vì vậy build và kiểm tra HTTP cục bộ đã chạy, còn thử nghiệm hàng đợi/worker cần Docker Compose.

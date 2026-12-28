@@ -1,0 +1,43 @@
+@api = http://localhost:5000
+
+### 1. GET / – API dang chay
+GET {{api}}/
+
+### 2. Nop bai dung -> 202 Accepted + Location + statusUrl
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"Hang doi tach ben gui va ben nhan ve thoi gian."}
+
+### 3. Hoi trang thai theo statusUrl -> 200 {"status":"Processing"}
+GET {{api}}/api/submissions/1001
+
+### 4. Ma khong ton tai -> 404
+GET {{api}}/api/submissions/9999
+
+### 5. Thieu answerText -> 400 (sau BT1); truoc BT1: 202 va worker loi, Unacked 1 ket mai
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV009"}
+
+### 6. JSON hong -> 400, khong vao hang doi
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 7. BT1: priority 3 -> 202, worker in priority=3
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV003","answerText":"Bai khan can cham truoc.","priority":3}
+
+### 8. BT1: priority 9 -> 400
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV003","answerText":"Bai khan can cham truoc.","priority":9}
+
+### 9. Ghi chu: tat RabbitMQ (docker stop edusubmit-rabbitmq) roi chay lai ca 2
+###    -> 500 BrokerUnreachableException: API phu thuoc broker khi gui viec.

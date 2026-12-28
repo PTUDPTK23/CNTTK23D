@@ -1,2 +1,0 @@
-﻿The template "Console App" was created successfully.
-

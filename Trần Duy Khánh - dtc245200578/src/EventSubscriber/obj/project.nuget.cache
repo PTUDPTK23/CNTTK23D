@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "B42SS/n+NLM=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\TungHL\\Code_demo\\bài7\\PubSubDemo\\src\\EventSubscriber\\EventSubscriber.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\TungHL\\.nuget\\packages\\rabbitmq.client\\7.2.2\\rabbitmq.client.7.2.2.nupkg.sha512",
+    "C:\\Users\\TungHL\\.nuget\\packages\\system.threading.ratelimiting\\8.0.0\\system.threading.ratelimiting.8.0.0.nupkg.sha512"
+  ],
+  "logs": []
+}

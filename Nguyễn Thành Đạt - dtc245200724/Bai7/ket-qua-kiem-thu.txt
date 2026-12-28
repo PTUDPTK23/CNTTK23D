@@ -1,0 +1,11 @@
+B1: RabbitMQ 3.13.7, rabbit@rmq-dtc245200724.
+B2/B3: order.* = 3, user.* = 2, # = 5; exchange demo.events co dung 3 binding.
+PT1: EVT-0724-83d28b order.created.v2 -> order.# va # nhan; order.* khong nhan.
+Tuong thich payload: subscriber cu doc EVT-0724-c18546 v2.0 co truong Priority moi.
+PT4: dedup bat EVT-0724-8f21a6 xu ly 1 lan va bo qua lan 2; tat dedup EVT-0724-0457c0 xu ly 2 lan.
+B4/B5: SignalR: submission 72401 da cham xong, score=8; client ket thuc sau 2527 ms; ca hai connection co MSSV.
+B7/BT1: Analytics.Worker nhan submission.received va submission.graded cho 72401.
+B6: 10/10 ca HTTP; submission 72402 (Submission.Api 200 Processing; Notification.Api 200 Graded, score=8).
+PT2: Notification.Api tat -> Ready=2, Unacked=0, Consumers=0; bat lai nhan 72403, 72404; Ready=0.
+PT3: worker phat submission.grade cho 72405; client het 15 giay, GET thong bao 404.
+Da doi lai routing key chuan va chay lai SignalR thanh cong.
