@@ -1,0 +1,19 @@
+services:
+  worker:
+    build:
+      context: .
+      dockerfile: src/Worker/Dockerfile
+    image: opsdemo-worker:dtc245200659
+    expose:
+      - "8080"
+  webapi:
+    image: opsdemo-webapi
+    ports:
+      - "5000:8080"
+    environment:
+      - ASPNETCORE_URLS=http://+:8080
+      - BackendUrl=http://worker:8080
+      - Demo__BackendUrl=http://worker:8080
+      - Backend__Url=http://worker:8080
+    depends_on:
+      - worker
