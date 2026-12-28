@@ -1,0 +1,84 @@
+@web = http://localhost:5000
+@be = http://localhost:5100
+
+### 1. Mong doi: 200 Healthy
+GET {{web}}/health
+
+### 2. Mong doi: 200 neu Backend san sang, 503 neu da dung
+GET {{web}}/health/ready
+
+### 3. Mong doi: 200, runMode va backendUrl
+GET {{web}}/api/config
+
+### 4. Mong doi: 200, thong tin Backend
+GET {{web}}/api/status
+
+### 5. Mong doi: bat 2 loi 503
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 2 }
+
+### 6. Mong doi: 200 sau khi retry 2 lan
+GET {{web}}/api/status
+
+### 7. Mong doi: bat 1 loi cham
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "slow", "count": 1, "delayMs": 3000 }
+
+### 8. Mong doi: 200 sau timeout va retry
+GET {{web}}/api/status
+
+### 9. Mong doi: bat 10 loi 503
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 10 }
+
+### 10. Mong doi: 503 sau toi da 4 lan goi
+GET {{web}}/api/status
+
+### 11. Mong doi: 204, tat loi
+DELETE {{be}}/admin/fault
+
+### 12. Mong doi: bat mat phan hoi 1 lan
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 13. Mong doi: tao job khong khoa, quan sat task trung
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title": "Nop bai khong co khoa" }
+
+### 14. Mong doi: bat mat phan hoi 1 lan
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 15. Mong doi: chi mot task voi khoa
+POST {{web}}/api/jobs
+Content-Type: application/json
+Idempotency-Key: dtc245200458-bai-01
+
+{ "title": "Nop bai co khoa" }
+
+### 16. Mong doi: 200, danh sach task
+GET {{be}}/api/tasks
+
+### 17. Mong doi: 400 JSON hong
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title":
+
+### 18. Mong doi: 201 tao job binh thuong
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title": "Nop bai binh thuong" }
