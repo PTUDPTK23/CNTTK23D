@@ -1,0 +1,13 @@
+DƯƠNG QUỐC HUY - DTC245200173
+Get-Location
+D:\Code_demo\bai1\Dương Quốc Huy - dtc245200173\Bai7
+git rev-parse --short HEAD
+71bbb5c
+
+--- Nhat ky PT1 ---
+Lenh: EventSubscriber "order.#"; EventPublisher order.created.v2
+--- Publisher ---
+[dtc245200173] [09:20:07] Da phat EVT-0173-814139 key=order.created.v2
+--- Subscriber order.# ---
+[dtc245200173] Dang nghe order.# | demo.subscriber.order.hash | dedup=True
+[dtc245200173] [09:20:07] Nhan: EVT-0173-814139 [order.created.v2] v1.0

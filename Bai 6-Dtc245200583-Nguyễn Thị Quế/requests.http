@@ -1,0 +1,63 @@
+@baseUrl = http://localhost:5080
+
+### PT0. Valid submission without priority (defaults to 1; expect 202)
+POST {{baseUrl}}/submissions
+Content-Type: application/json
+
+{
+  "answerText": "RabbitMQ buffers durable jobs until a worker consumes and acknowledges them."
+}
+
+### PT1. Missing required answerText (expect 400)
+POST {{baseUrl}}/submissions
+Content-Type: application/json
+
+{
+  "priority": 1
+}
+
+### PT2. Priority outside 1..3 (expect 400)
+POST {{baseUrl}}/submissions
+Content-Type: application/json
+
+{
+  "answerText": "This request must be rejected.",
+  "priority": 4
+}
+
+### PT3. Malformed JSON (expect 400)
+POST {{baseUrl}}/submissions
+Content-Type: application/json
+
+{"answerText":
+
+### PT4. Queue unavailable (expect 503; see README for isolated port 5673 setup)
+POST {{baseUrl}}/submissions
+Content-Type: application/json
+
+{
+  "answerText": "This request cannot be accepted while RabbitMQ is unavailable."
+}
+
+### Check status (replace with an ID returned by a successful POST)
+GET {{baseUrl}}/submissions/REPLACE_WITH_SUBMISSION_ID
+
+### Unknown submission (expect 404)
+GET {{baseUrl}}/submissions/not-found
+
+### Empty answerText (expect 400)
+POST {{baseUrl}}/submissions
+Content-Type: application/json
+
+{
+  "answerText": ""
+}
+
+### Valid submission with priority 3 (expect 202)
+POST {{baseUrl}}/submissions
+Content-Type: application/json
+
+{
+  "answerText": "A competing consumer group distributes each message to one available worker.",
+  "priority": 3
+}
