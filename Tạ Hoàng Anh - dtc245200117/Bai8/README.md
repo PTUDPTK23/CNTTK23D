@@ -235,3 +235,21 @@ Bai8 - E2: them /health cho 2 API
 Bai8 - E3: 4 Dockerfile
 Bai8 - E4: compose.yaml EduSubmit
 ```
+
+### E5 — Build và chạy EduSubmit bằng Compose
+
+Đã down OpsDemo, dừng RabbitMQ chạy tay `edusubmit-rabbitmq` để nhường cổng 5672/15672 (giữ container cũ cùng dữ liệu), sau đó chạy trong EduSubmitCompose:
+
+```powershell
+docker compose --profile client build
+docker compose up -d
+docker compose ps
+```
+
+| Ca | Kết quả thực tế |
+| --- | --- |
+| E5-1 | Build thành công cả bốn image edusubmit/submission-api:bai8, notification-api:bai8, grading-worker:bai8, realtime-client:bai8 |
+| E5-2 | Bốn container edusubmit-dtc245200117-* running; RabbitMQ và hai API healthy, worker Up; các cổng 5672, 15672, 5200, 5300 đúng cấu hình |
+| Kiểm tra thêm | Hai API /health đều trả 200 Healthy |
+
+**Chờ chụp B4** tại `anh/B4.png`: terminal `docker compose ps` thấy bốn container mang MSSV, ba healthy và cột PORTS. Có thể phóng to terminal, giảm cỡ chữ để bảng dễ đọc; giữ đồng hồ trên thanh tác vụ.
