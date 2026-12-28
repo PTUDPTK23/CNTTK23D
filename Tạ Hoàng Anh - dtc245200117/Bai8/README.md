@@ -4,7 +4,7 @@ Sinh viên: **Tạ Hoàng Anh — dtc245200117**.
 
 ## Tiến độ
 
-Đã hoàn thành Bước 0, O1–O11 của OpsDemo và chuẩn bị E1–E2 của EduSubmit theo hướng dẫn. B1–B3 đã được chụp trong phiên làm việc; cần lưu ảnh vào thư mục anh. Chưa thực hiện E5 trở đi và phần phá thử.
+Đã hoàn thành Bước 0, O1–O11 của OpsDemo và chuẩn bị E1–E3 của EduSubmit theo hướng dẫn. B1–B3 đã được chụp trong phiên làm việc; cần lưu ảnh vào thư mục anh. Chưa thực hiện E5 trở đi và phần phá thử.
 
 ## Bước 0 — Kiểm tra máy và image
 
@@ -197,9 +197,9 @@ docker compose ps -a
 docker compose start backendworker
 ```
 
-Hiện giữ hai container OpsDemo đang chạy để chụp B2/B3. Khi chụp và kiểm tra xong, có thể dừng/xóa hệ thống bằng `docker compose down`. Phần phá thử PT1 (ca 12–15) chưa thực hiện. Phần 3 EduSubmit đã chuẩn bị E1–E2 ở mục bên dưới.
+Hiện giữ hai container OpsDemo đang chạy để chụp B2/B3. Khi chụp và kiểm tra xong, có thể dừng/xóa hệ thống bằng `docker compose down`. Phần phá thử PT1 (ca 12–15) chưa thực hiện. Phần 3 EduSubmit đã chuẩn bị E1–E3 ở mục bên dưới.
 
-## Phần 3 — EduSubmit trong Docker Compose: E1–E2
+## Phần 3 — EduSubmit trong Docker Compose: E1–E3
 
 ### E1 — Chép code Bài 7
 
@@ -211,4 +211,10 @@ Hiện giữ hai container OpsDemo đang chạy để chụp B2/B3. Khi chụp v
 
 Submission.Api và Notification.Api có chế độ `--health` gọi localhost:8080/health với timeout 3 giây và trả mã 0/1; thêm AddHealthChecks, MapHealthChecks và return 0 sau app.Run. Trang chào Submission.Api ghi Bài 8, MSSV và tên máy; Notification.Api thêm trường machine.
 
-Build E2: 0 Warning(s), 0 Error(s). Worker và máy khách giữ nguyên nghiệp vụ Bài 7. E1–E2 chưa chạy cả hệ thống; kiểm tra health runtime khi lên container ở E5.
+Build E2: 0 Warning(s), 0 Error(s). Worker và máy khách giữ nguyên nghiệp vụ Bài 7. E1–E3 chưa chạy cả hệ thống; kiểm tra health runtime khi lên container ở E5.
+
+### E3 — Bốn Dockerfile
+
+Tạo `EduSubmitCompose/docker/Submission.Api.Dockerfile`, `Notification.Api.Dockerfile`, `Grading.Worker.Dockerfile`, `Submission.RealtimeClient.Dockerfile`. Build context là EduSubmitCompose; cả bốn chép EduSubmit.Contracts trước khi restore và dùng SDK 10.0 để publish. Hai API chạy ASP.NET 10.0, nghe cổng 8080 và có HEALTHCHECK với start-period 15 giây. Worker và client chạy .NET Runtime 10.0, không có health check HTTP. `.dockerignore` loại bin/obj, tệp IDE và nhật ký notifications.jsonl.
+
+Đã kiểm tra các đường dẫn csproj, DLL, image nền và lệnh health. Chưa build image: phần đó thuộc E5.
