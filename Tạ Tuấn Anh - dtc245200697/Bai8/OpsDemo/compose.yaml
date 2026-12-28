@@ -1,0 +1,28 @@
+# Hai dịch vụ: máy thật -> webapi :5000 -> backendworker (chỉ gọi nhau bằng TÊN service).
+# ${MSSV} lấy từ tệp .env nên tên container có MSSV: opsdemo-<MSSV>-webapi-1
+name: opsdemo-${MSSV}
+
+services:
+  webapi:
+    build:
+      context: .
+      dockerfile: src/WebApi/Dockerfile
+    ports:
+      - "5000:8080"                             # máy thật :5000 -> container :8080
+    environment:
+      - BackendUrl=http://backendworker:8080    # tên service, không phải tên máy thật
+      - DEMO_RunMode=docker-compose             # ghi đè RunMode trong appsettings.json
+      - DEMO_Logging__LogLevel__Default=Information
+    depends_on:
+      backendworker:
+        condition: service_healthy              # chờ Backend KHỎE chứ không chỉ "đã chạy"
+
+  backendworker:
+    build:
+      context: .
+      dockerfile: src/BackendWorker/Dockerfile
+    ports:
+      - "5100:8080"                             # chỉ để học: bật lỗi giả lập qua /admin/fault
+    environment:
+      - TaskIntervalSeconds=5
+    stop_grace_period: 10s                      # docker stop chờ 10 giây rồi mới SIGKILL
