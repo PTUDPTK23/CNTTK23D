@@ -198,3 +198,19 @@ Sau đó có thể gọi `http://localhost:5200` và `http://localhost:5300`; Ra
 Kiểm tra cấu hình E4: `docker compose config --quiet` thành công và Compose nhận đủ bốn service chạy nền (RabbitMQ, hai API, worker); realtime-client chỉ được kích hoạt theo profile.
 
 Commit theo PDF: `Bai8 - E4: compose.yaml EduSubmit.`
+
+### E5 – Build và chạy EduSubmit bằng Compose
+
+Từ `Bai8/EduSubmitCompose`, build bốn image và khởi động các dịch vụ nền:
+
+```powershell
+docker compose --profile client build
+docker compose up -d
+docker compose ps
+```
+
+Kết quả chạy thực tế: bốn image `edusubmit/*:bai8` build thành công; `docker compose ps` có đủ bốn container mang MSSV `dtc245200599`. RabbitMQ và hai API hiện `(healthy)`, Grading.Worker đang `Up` và không mở cổng host. Các cổng được ánh xạ: 5672, 15672, 5200 và 5300.
+
+Ảnh minh chứng E5: `anh/B4.png` (terminal `docker compose ps`).
+
+Commit theo PDF: `Bai8 - E5: chay EduSubmit bang compose (B4).`
