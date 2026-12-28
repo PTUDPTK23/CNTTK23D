@@ -1,0 +1,27 @@
+PS> dotnet run --no-build --project OpsDemo/src/WebApi
+Using launch settings from OpsDemo\src\WebApi\Properties\launchSettings.json...
+info: WebApi[0]
+      [dtc245200458] WebApi khoi dong. RunMode=appsettings.json, BackendUrl=http://localhost:5100, May=ASUS-2025
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:5000
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: D:\git\CNTTK23D\Nguyễn Kim Thành Long - dtc245200458\Bai8\OpsDemo\src\WebApi
+
+PS> Invoke-RestMethod http://localhost:5000/api/status | ConvertTo-Json
+{
+  "student": "dtc245200458",
+  "webapi": "ASUS-2025",
+  "elapsedMs": 239,
+  "backend": {
+    "student": "dtc245200458",
+    "backend": "ASUS-2025",
+    "processId": 22640,
+    "calls": 1,
+    "tasksReceived": 0,
+    "tasksProcessed": 0
+  }
+}

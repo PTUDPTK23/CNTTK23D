@@ -1,0 +1,12 @@
+PS> docker compose ps --format "table {{.Service}}\t{{.Status}}\t{{.Ports}}"
+SERVICE         STATUS                   PORTS
+backendworker   Up 2 minutes (healthy)   0.0.0.0:5100->8080/tcp, [::]:5100->8080/tcp
+webapi          Up 2 minutes (healthy)   0.0.0.0:5000->8080/tcp, [::]:5000->8080/tcp
+
+PS> Invoke-RestMethod http://localhost:5000/api/config | ConvertTo-Json -Depth 6
+{
+  "student": "dtc245200458",
+  "runMode": "docker-compose",
+  "backendUrl": "http://backendworker:8080",
+  "machine": "cc5bf809e587"
+}

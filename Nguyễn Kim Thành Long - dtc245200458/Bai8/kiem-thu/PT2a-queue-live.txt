@@ -1,0 +1,6 @@
+{
+  "name": "edusubmit.grading.jobs",
+  "messages_ready": 3,
+  "messages_unacknowledged": 0,
+  "consumers": 0
+}

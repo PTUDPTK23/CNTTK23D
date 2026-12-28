@@ -1,0 +1,23 @@
+B2 | dtc245200458 | 2026-12-28 14:12:24
+Thu muc: D:\git\CNTTK23D\Nguyễn Kim Thành Long - dtc245200458\Bai8\OpsDemo
+
+PS> docker compose ps --format json | ConvertFrom-Json | Select-Object Name,Status,Ports | Format-List
+Name   : opsdemo-dtc245200458-backendworker-1
+Status : Up 47 seconds (healthy)
+Ports  : 0.0.0.0:5100->8080/tcp, [::]:5100->8080/tcp
+
+Name   : opsdemo-dtc245200458-webapi-1
+Status : Up 41 seconds (healthy)
+Ports  : 0.0.0.0:5000->8080/tcp, [::]:5000->8080/tcp
+
+Exit code: 0
+
+PS> Invoke-RestMethod http://localhost:5000/api/config | ConvertTo-Json
+{
+  "student": "dtc245200458",
+  "runMode": "docker-compose",
+  "backendUrl": "http://backendworker:8080",
+  "machine": "f7f8eadbbb0e"
+}
+
+Exit code: 0

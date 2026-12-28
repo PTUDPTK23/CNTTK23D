@@ -1,0 +1,12 @@
+PS> docker compose ps -a --format "table {{.Service}}\t{{.Status}}"
+SERVICE            STATUS
+grading-worker     Exited (139) About a minute ago
+notification-api   Up 4 minutes (healthy)
+rabbitmq           Up 4 minutes (healthy)
+submission-api     Up 4 minutes (healthy)
+
+PS> docker compose logs --no-color grading-worker | Select-String "Connection failed|Connection refused|Unhandled exception"
+grading-worker-1  | Unhandled exception. RabbitMQ.Client.Exceptions.BrokerUnreachableException: None of the specified endpoints were reachable
+grading-worker-1  |  ---> System.AggregateException: One or more errors occurred. (Connection failed, host 127.0.0.1:5672)
+grading-worker-1  |  ---> RabbitMQ.Client.Exceptions.ConnectFailureException: Connection failed, host 127.0.0.1:5672
+grading-worker-1  |  ---> System.Net.Sockets.SocketException (111): Connection refused

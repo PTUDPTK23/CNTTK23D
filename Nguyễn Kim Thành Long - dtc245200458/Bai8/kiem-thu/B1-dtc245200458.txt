@@ -1,0 +1,18 @@
+B1 | OpsDemo - hai tien trinh .NET | 2026-12-28 14:10:13
+PS D:\git\CNTTK23D\Nguyễn Kim Thành Long - dtc245200458\Bai8> Get-CimInstance Win32_Process -Filter "Name = 'dotnet.exe'"
+PID=29164  "C:\Program Files\dotnet\dotnet.exe" run --no-build --project src/BackendWorker
+PID=19788  "C:\Program Files\dotnet\dotnet.exe" run --no-build --project src/WebApi
+PS> Invoke-RestMethod http://localhost:5000/api/status
+{
+  "student": "dtc245200458",
+  "webapi": "ASUS-2025",
+  "elapsedMs": 14,
+  "backend": {
+    "student": "dtc245200458",
+    "backend": "ASUS-2025",
+    "processId": 17968,
+    "calls": 2,
+    "tasksReceived": 0,
+    "tasksProcessed": 0
+  }
+}

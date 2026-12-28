@@ -1,0 +1,58 @@
+PT1b | dtc245200458 | 2026-12-28 15:39:37
+Thu muc: D:\git\CNTTK23D\Nguyễn Kim Thành Long - dtc245200458\Bai8\OpsDemo
+
+PS> Invoke-RestMethod -Method Post http://localhost:5000/api/jobs -Headers @{'Idempotency-Key'='dtc245200458-bai-01'} -ContentType application/json -Body (@{title='Co khoa'} | ConvertTo-Json) | ConvertTo-Json -Depth 4
+{
+  "student": "dtc245200458",
+  "jobId": 45802,
+  "idempotencyKey": "dtc245200458-bai-01",
+  "elapsedMs": 1190,
+  "backend": {
+    "taskNo": 3,
+    "jobId": 45802,
+    "title": "Co khoa",
+    "backend": "5361033715ba",
+    "replay": true
+  }
+}
+
+Exit code: 0
+
+PS> Invoke-RestMethod http://localhost:5100/api/tasks | ConvertTo-Json -Depth 4
+{
+  "student": "dtc245200458",
+  "count": 3,
+  "tasks": [
+    {
+      "taskNo": 1,
+      "jobId": 45801,
+      "title": "Khong khoa",
+      "done": true
+    },
+    {
+      "taskNo": 2,
+      "jobId": 45801,
+      "title": "Khong khoa",
+      "done": true
+    },
+    {
+      "taskNo": 3,
+      "jobId": 45802,
+      "title": "Co khoa",
+      "done": false
+    }
+  ]
+}
+
+Exit code: 0
+
+PS> docker compose logs --tail 20 backendworker | Select-String 'job=|MAT PHAN HOI'
+backendworker-1  |       [dtc245200458] Nhan POST /api/tasks job=45801 key=(khong co) -> task #1
+backendworker-1  |       [dtc245200458] Da xu ly task #1 nhung GIA LAP MAT PHAN HOI (tra 500)
+backendworker-1  |       [dtc245200458] Nhan POST /api/tasks job=45801 key=(khong co) -> task #2
+backendworker-1  |       [dtc245200458] Nhan POST /api/tasks job=45802 key=dtc245200458-bai-01 -> task #3
+backendworker-1  |       [dtc245200458] Da xu ly task #3 nhung GIA LAP MAT PHAN HOI (tra 500)
+backendworker-1  |       [dtc245200458] Nhan POST /api/tasks job=45802 key=dtc245200458-bai-01 -> task #3 (TRUNG KHOA
+- tra lai ket qua cu)
+
+Exit code: 0

@@ -1,0 +1,11 @@
+PT3-check | dtc245200458 | 2026-12-28 16:28:47
+Thu muc: D:\git\CNTTK23D\Nguyễn Kim Thành Long - dtc245200458\Bai8\EduSubmitCompose
+
+PS> Invoke-RestMethod http://localhost:5200/api/submissions/45807 | ConvertTo-Json
+{
+  "submissionId": 45807,
+  "status": "Processing"
+}
+
+PS> GET http://localhost:5300/api/submissions/45807/notifications
+Notification status=404

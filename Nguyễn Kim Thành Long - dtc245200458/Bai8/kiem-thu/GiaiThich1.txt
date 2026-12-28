@@ -1,0 +1,19 @@
+GiaiThich1 | dtc245200458 | 2026-12-28 15:45:53
+Thu muc: D:\git\CNTTK23D\Nguyễn Kim Thành Long - dtc245200458\Bai8\OpsDemo
+
+PS> docker images --format '{{.Repository}}  {{.Tag}}  {{.Size}}' | Select-String 'opsdemo-dtc245200458'
+opsdemo-dtc245200458-webapi  latest  343MB
+opsdemo-dtc245200458-backendworker  latest  342MB
+
+Exit code: 0
+
+PS> docker compose ps --format json | ConvertFrom-Json | Select-Object Name,Status,Ports | Format-List
+Name   : opsdemo-dtc245200458-backendworker-1
+Status : Up 26 seconds (healthy)
+Ports  : 0.0.0.0:5100->8080/tcp, [::]:5100->8080/tcp
+
+Name   : opsdemo-dtc245200458-webapi-1
+Status : Up About a minute (healthy)
+Ports  : 0.0.0.0:5000->8080/tcp, [::]:5000->8080/tcp
+
+Exit code: 0

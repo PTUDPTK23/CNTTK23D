@@ -1,0 +1,16 @@
+GET http://localhost:5300/api/submissions/45801/notifications
+HTTP 200 OK
+{
+  "submissionId": 45801,
+  "studentId": "dtc245200458",
+  "score": 8,
+  "status": "Graded",
+  "gradedAt": "2026-12-28T16:43:47.3525514+07:00"
+}
+
+GET http://localhost:5200/api/submissions/45801
+HTTP 200 OK
+{
+  "submissionId": 45801,
+  "status": "Processing"
+}

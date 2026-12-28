@@ -1,0 +1,9 @@
+PT2a-queue | dtc245200458 | 2026-12-28 15:42:41
+Thu muc: D:\git\CNTTK23D\Nguyễn Kim Thành Long - dtc245200458\Bai8\EduSubmitCompose
+
+PS> $auth=[Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("guest:guest")); Invoke-RestMethod http://localhost:15672/api/queues/%2F/edusubmit.grading.jobs -Headers @{Authorization="Basic $auth"} | Select-Object name,messages_ready,consumers | Format-List
+name           : edusubmit.grading.jobs
+messages_ready : 3
+consumers      : 0
+
+Exit code: 0
