@@ -1,3 +1,4 @@
+using Grpc.Core;
 using Grpc.Net.Client;
 using MealPrep.Contracts;
 
@@ -8,14 +9,31 @@ Console.Write("Nhap so suat an: ");
 string countInput = Console.ReadLine() ?? "0";
 int.TryParse(countInput, out int mealCount);
 
-string serverAddress = "http://localhost:5000"; // Lát nữa chạy Server nếu hiện cổng khác thì sửa lại số 5000 này
+string serverAddress = "http://localhost:5000";
 using var channel = GrpcChannel.ForAddress(serverAddress);
 var client = new MealPrepService.MealPrepServiceClient(channel);
 
-var reply = await client.OrderMealsAsync(new OrderMealsRequest
+try
 {
-    TeamName = teamName,
-    MealCount = mealCount
-});
+    var reply = await client.OrderMealsAsync(
+        new OrderMealsRequest
+        {
+            TeamName = teamName,
+            MealCount = mealCount
+        },
+        deadline: DateTime.UtcNow.AddSeconds(3));
 
-Console.WriteLine($"Dat thanh cong! Ma phieu nhan duoc: {reply.TicketCode}");
+    Console.WriteLine($"Dat thanh cong! Ma phieu nhan duoc: {reply.TicketCode}");
+}
+catch (RpcException ex) when (ex.StatusCode == StatusCode.DeadlineExceeded)
+{
+    Console.WriteLine("[LOI TIMEOUT] Het thoi gian cho (DeadlineExceeded - qua 3 giay). Vui long thu lai sau.");
+}
+catch (RpcException ex) when (ex.StatusCode == StatusCode.InvalidArgument)
+{
+    Console.WriteLine($"[LOI DU LIEU] Du lieu khong hop le (InvalidArgument): {ex.Status.Detail}");
+}
+catch (RpcException ex)
+{
+    Console.WriteLine($"[LOI GRPC] {ex.StatusCode}: {ex.Status.Detail}");
+}
