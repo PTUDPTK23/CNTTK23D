@@ -1,0 +1,22 @@
+# ===== Bài 8 – Dockerfile hai giai đoạn cho WebApi =====
+# Build context = thư mục OpsDemo (compose.yaml: context: .)
+
+# --- Giai đoạn 1: SDK để restore, biên dịch, publish ---
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+# Chép .csproj và restore trước: sửa code mà không thêm gói thì lớp này được dùng lại
+COPY src/Shared/ Shared/
+COPY src/WebApi/WebApi.csproj WebApi/
+RUN dotnet restore WebApi/WebApi.csproj
+COPY src/WebApi/ WebApi/
+RUN dotnet publish WebApi/WebApi.csproj -c Release -o /app --no-restore /p:UseAppHost=false
+
+# --- Giai đoạn 2: chỉ có runtime ---
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+WORKDIR /app
+COPY --from=build /app .
+ENV ASPNETCORE_HTTP_PORTS=8080
+# Image aspnet không có curl nên chương trình tự khám bằng "--health"
+HEALTHCHECK --interval=10s --timeout=5s --start-period=10s --retries=3 \
+  CMD ["dotnet", "WebApi.dll", "--health"]
+ENTRYPOINT ["dotnet", "WebApi.dll"]
