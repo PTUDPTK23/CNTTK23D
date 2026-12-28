@@ -16,7 +16,7 @@ var submissions = new ConcurrentDictionary<int, SubmissionStatusResponse>();
 app.MapGet("/", () => $"Submission.Api (Bai 8) {StudentInfo.Tag} dang chay.");
 
 app.MapPost("/api/submissions", async (SubmitAssignmentRequest request,
-    RabbitMqPublisher publisher, CancellationToken ct) =>
+    RabbitMqPublisher publisher, HttpResponse response, CancellationToken ct) =>
 {
     if (request.AssignmentId <= 0 || string.IsNullOrWhiteSpace(request.StudentId)
         || string.IsNullOrWhiteSpace(request.AnswerText))
@@ -25,7 +25,24 @@ app.MapPost("/api/submissions", async (SubmitAssignmentRequest request,
     int id = Interlocked.Increment(ref lastId);
     var job = new GradingJobMessage(id, request.AssignmentId, request.StudentId,
         request.AnswerText, DateTimeOffset.UtcNow);
-    await publisher.PublishAsync(job, ct);
+    try
+    {
+        await publisher.PublishAsync(job, ct);
+    }
+    catch (RabbitMQ.Client.Exceptions.BrokerUnreachableException)
+        when (app.Configuration.GetValue<bool>("Resilience:Enabled") && !ct.IsCancellationRequested)
+    {
+        const int retryAfterSeconds = 5;
+        submissions[id] = new(id, "Failed");
+        response.Headers.RetryAfter = retryAfterSeconds.ToString();
+        StudentInfo.Log($"Submission {id} -> 503 Failed, RabbitMQ khong san sang");
+        return Results.Json(new
+        {
+            submissionId = id, student = StudentInfo.Mssv, status = "Failed",
+            title = "Hang doi tam thoi khong san sang",
+            detail = $"Bai {id} chua duoc nhan cham.", retryAfterSeconds
+        }, statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
     submissions[id] = new(id, "Processing");
     var url = $"/api/submissions/{id}";
     StudentInfo.Log($"POST {url} -> 202 Processing");

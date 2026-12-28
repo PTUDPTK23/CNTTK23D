@@ -1,0 +1,12 @@
+# Ghép khi muốn bật xử lý lỗi nâng cao. PT3 và PT4 dùng cấu hình mặc định.
+services:
+  submission-api:
+    environment:
+      Resilience__Enabled: "true"
+    restart: on-failure
+  grading-worker:
+    environment:
+      Resilience__Enabled: "true"
+    restart: on-failure
+  notification-api:
+    restart: on-failure

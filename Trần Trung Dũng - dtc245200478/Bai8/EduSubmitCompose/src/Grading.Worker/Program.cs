@@ -8,7 +8,7 @@ var factory = new ConnectionFactory
     HostName = Environment.GetEnvironmentVariable("RabbitMq__HostName") ?? "localhost",
     ClientProvidedName = $"Grading.Worker-{StudentInfo.Mssv}"
 };
-await using var connection = await factory.CreateConnectionAsync();
+await using var connection = await ConnectAsync(factory);
 await using var channel = await connection.CreateChannelAsync(new CreateChannelOptions(true, true));
 await channel.QueueDeclareAsync(MessagingNames.GradingQueue, durable: true, exclusive: false, autoDelete: false);
 await channel.BasicQosAsync(0, prefetchCount: 1, global: false);
@@ -76,3 +76,24 @@ consumer.ReceivedAsync += async (_, delivery) =>
 await channel.BasicConsumeAsync(MessagingNames.GradingQueue, autoAck: false, consumer: consumer);
 StudentInfo.Log($"Grading.Worker dang nghe {MessagingNames.GradingQueue}");
 await Task.Delay(Timeout.InfiniteTimeSpan);
+
+static async Task<IConnection> ConnectAsync(ConnectionFactory factory)
+{
+    var enabled = Environment.GetEnvironmentVariable("Resilience__Enabled") == "true";
+    int limit = enabled ? 6 : 1;
+    for (int attempt = 1; ; attempt++)
+    {
+        try
+        {
+            var connection = await factory.CreateConnectionAsync();
+            StudentInfo.Log($"Ket noi RabbitMQ '{factory.HostName}' thanh cong lan {attempt}.");
+            return connection;
+        }
+        catch (RabbitMQ.Client.Exceptions.BrokerUnreachableException) when (attempt < limit)
+        {
+            double seconds = Math.Min(8, 1 << (attempt - 1)) + Random.Shared.NextDouble() * 0.5;
+            StudentInfo.Log($"Chua ket noi duoc RabbitMQ '{factory.HostName}' ({attempt}/{limit}). Thu lai sau {seconds:F1} s.");
+            await Task.Delay(TimeSpan.FromSeconds(seconds));
+        }
+    }
+}
