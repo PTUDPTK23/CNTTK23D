@@ -1,0 +1,5 @@
+﻿PT3 - RabbitMQ unavailable and recovery
+RabbitMQ stopped: POST /api/submissions returned HTTP 500 (BrokerUnreachableException).
+During outage: GET /health still returned HTTP 200 Healthy.
+After broker recovery: RabbitMQ Healthy; health HTTP 200; POST recovered with submissionId 35108, status Processing.
+Detailed result: PT3-results.txt.

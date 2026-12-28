@@ -1,0 +1,3 @@
+PT3a - RabbitMQ stopped: POST /api/submissions returned HTTP 500 (BrokerUnreachableException).
+GET /health returned 200 Healthy while RabbitMQ was down.
+After RabbitMQ restarted: RabbitMQ became healthy, GET /health returned 200, POST recovered and returned submissionId 35108 Processing.

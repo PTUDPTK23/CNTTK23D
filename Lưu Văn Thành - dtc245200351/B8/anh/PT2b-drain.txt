@@ -1,0 +1,11 @@
+PT2a - Grading.Worker stopped; three submissions accepted and queued
+submissionId=35109 status=Processing
+submissionId=35110 status=Processing
+submissionId=35111 status=Processing
+RabbitMQ edusubmit.grading.jobs: Ready=3, Unacked=0
+
+PT2b - Grading.Worker restarted; all three queued jobs processed
+[dtc245200351] Da cham submission 35109: score=6. Da phat event submission.graded.
+[dtc245200351] Da cham submission 35110: score=6. Da phat event submission.graded.
+[dtc245200351] Da cham submission 35111: score=6. Da phat event submission.graded.
+RabbitMQ edusubmit.grading.jobs after processing: Ready=0, Unacked=0

@@ -1,0 +1,8 @@
+PT2a - worker stopped; queue should accumulate
+{"submissionId":35104,"status":"Processing","statusUrl":"/api/submissions/35104"}
+{"submissionId":35105,"status":"Processing","statusUrl":"/api/submissions/35105"}
+{"submissionId":35106,"status":"Processing","statusUrl":"/api/submissions/35106"}
+NAME                                        IMAGE                             COMMAND                  SERVICE            CREATED          STATUS                    PORTS
+edusubmit-dtc245200351-notification-api-1   edusubmit/notification-api:bai8   "dotnet Notification…"   notification-api   11 minutes ago   Up 10 minutes (healthy)   0.0.0.0:5300->8080/tcp, [::]:5300->8080/tcp
+edusubmit-dtc245200351-rabbitmq-1           rabbitmq:3-management             "docker-entrypoint.s…"   rabbitmq           11 minutes ago   Up 11 minutes (healthy)   0.0.0.0:15672->15672/tcp, [::]:15672->15672/tcp, 0.0.0.0:5673->5672/tcp, [::]:5673->5672/tcp
+edusubmit-dtc245200351-submission-api-1     edusubmit/submission-api:bai8     "dotnet Submission.A…"   submission-api     11 minutes ago   Up 10 minutes (healthy)   0.0.0.0:5200->8080/tcp, [::]:5200->8080/tcp

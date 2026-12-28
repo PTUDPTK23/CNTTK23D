@@ -1,0 +1,6 @@
+﻿Ca 4: POST /api/submissions -> 202 Processing, submissionId=35103
+Ca 5: GET notifications -> 200 {"submissionId":35103,"studentId":"dtc245200351","score":10,"status":"Graded","gradedAt":"2026-12-28T09:04:18.2668046+00:00"}
+Ca 6: GET Submission.Api -> {"submissionId":35103,"status":"Processing"}
+Health Submission.Api -> 200
+Health Notification.Api -> 200
+Ca 7 -> 404 expected

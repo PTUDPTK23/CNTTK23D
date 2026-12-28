@@ -1,0 +1,3 @@
+﻿OpsDemo O10 - idempotency evidence
+The POST /api/jobs scenarios in requests.http compare requests with and without Idempotency-Key. PT1 results show that retrying without a key can create duplicate work, while the keyed request returns the existing result.
+See PT1-summary.txt and PT1-results.txt.

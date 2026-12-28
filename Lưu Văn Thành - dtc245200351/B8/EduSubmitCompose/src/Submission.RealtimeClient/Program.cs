@@ -1,0 +1,21 @@
+using System.Net.Http.Json;
+using EduSubmit.Contracts;
+using Microsoft.AspNetCore.SignalR.Client;
+
+var submissionApi = args.ElementAtOrDefault(0) ?? "http://localhost:5200";
+var notificationApi = args.ElementAtOrDefault(1) ?? "http://localhost:5300";
+var received = new TaskCompletionSource<SubmissionNotification>(TaskCreationOptions.RunContinuationsAsynchronously);
+await using var connection = new HubConnectionBuilder().WithUrl($"{notificationApi}/hubs/submissions").WithAutomaticReconnect().Build();
+connection.On<SubmissionNotification>("SubmissionGraded", n => { Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] SignalR: submission {n.SubmissionId} da cham xong, score={n.Score}"); received.TrySetResult(n); });
+await connection.StartAsync();
+Console.WriteLine($"[{StudentInfo.Mssv}] Da ket noi SignalR: {notificationApi}/hubs/submissions");
+using var http = new HttpClient();
+var request = new SubmitAssignmentRequest(1, StudentInfo.Mssv, "Docker Compose khoi dong ca he thong bang mot lenh va gui ket qua cham qua SignalR.");
+var response = await http.PostAsJsonAsync($"{submissionApi}/api/submissions", request);
+response.EnsureSuccessStatusCode();
+var accepted = await response.Content.ReadFromJsonAsync<SubmissionAcceptedResponse>() ?? throw new InvalidOperationException("Submission response empty");
+Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] Da nop submission {accepted.SubmissionId}, status={accepted.Status}");
+await connection.InvokeAsync("WatchSubmission", accepted.SubmissionId);
+Console.WriteLine($"Dang theo doi submission:{accepted.SubmissionId}, cho toi da 15 giay...");
+var done = await Task.WhenAny(received.Task, Task.Delay(TimeSpan.FromSeconds(15)));
+if (done != received.Task) throw new TimeoutException("Khong nhan duoc SignalR trong 15 giay");

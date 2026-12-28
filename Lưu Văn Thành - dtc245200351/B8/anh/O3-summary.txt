@@ -1,0 +1,2 @@
+﻿OpsDemo O3 - multi-stage container builds
+Both WebApi and BackendWorker use an SDK build stage to restore and publish, then copy only the published output into the ASP.NET runtime image.

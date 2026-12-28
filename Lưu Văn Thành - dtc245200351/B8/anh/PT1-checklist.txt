@@ -1,0 +1,4 @@
+﻿PT1 verification checklist
+- No-key case: POST /api/jobs, then simulate a lost reply and retry. A duplicate job may be created.
+- Keyed case: repeat POST /api/jobs with the same Idempotency-Key. The stored result is returned instead of creating another task.
+- Evidence: PT1.png, PT1-results.txt, and the matching requests in OpsDemo/requests.http.

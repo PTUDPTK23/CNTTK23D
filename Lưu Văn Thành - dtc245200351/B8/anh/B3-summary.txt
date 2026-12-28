@@ -1,0 +1,6 @@
+﻿B3 - HttpClient resilience retry
+Student: dtc245200351
+Fault injection: backend returns HTTP 503 twice.
+Observed: retry attempt 1, retry attempt 2, then /api/status returned OK (HTTP 200).
+Elapsed time for recovered request: about 2.1 seconds.
+Full log: B3-retry-log.txt; result JSON: B3-retry-result.json.
