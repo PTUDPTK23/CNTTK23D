@@ -1,0 +1,13 @@
+BAI8 | PT3a | DUONG QUOC HUY
+MSSV: dtc245200173
+WORKDIR: D:\Code_demo\bai1\Dương Quốc Huy - dtc245200173\Bai8\EduSubmitCompose
+COMMIT: c83c463
+POST while RabbitMQ stopped: HTTP 503
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.6.4","title":"Service Unavailable","status":503,"detail":"RabbitMQ chua san sang"}
+SERVICE            STATUS
+analytics-worker   Up 4 minutes
+grading-worker     Up 2 minutes
+notification-api   Up 4 minutes (healthy)
+rabbitmq           Exited (0) 8 seconds ago
+realtime-client    Exited (0) 4 minutes ago
+submission-api     Up 4 minutes (healthy)

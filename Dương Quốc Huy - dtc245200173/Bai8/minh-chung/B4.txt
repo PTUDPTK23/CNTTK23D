@@ -1,0 +1,11 @@
+BAI8 | B4 | DUONG QUOC HUY
+MSSV: dtc245200173
+WORKDIR: D:\Code_demo\bai1\Dương Quốc Huy - dtc245200173\Bai8\EduSubmitCompose
+COMMIT: c83c463
+
+NAME                                        SERVICE            STATUS
+edusubmit-dtc245200173-analytics-worker-1   analytics-worker   Up 2 minutes
+edusubmit-dtc245200173-grading-worker-1     grading-worker     Up 2 minutes
+edusubmit-dtc245200173-notification-api-1   notification-api   Up 2 minutes (healthy)
+edusubmit-dtc245200173-rabbitmq-1           rabbitmq           Up 2 minutes (healthy)
+edusubmit-dtc245200173-submission-api-1     submission-api     Up 2 minutes (healthy)

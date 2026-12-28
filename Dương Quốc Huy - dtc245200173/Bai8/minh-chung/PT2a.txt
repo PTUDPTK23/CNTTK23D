@@ -1,0 +1,13 @@
+BAI8 | PT2a | DUONG QUOC HUY
+MSSV: dtc245200173
+WORKDIR: D:\Code_demo\bai1\Dương Quốc Huy - dtc245200173\Bai8\EduSubmitCompose
+COMMIT: c83c463
+
+grading-worker stopped
+POST HTTP 202 {"submissionId":17304,"status":"Processing","statusUrl":"/api/submissions/17304"}
+Timeout: 60.0 seconds ...
+Listing queues for vhost / ...
+name	messages_ready	messages_unacknowledged	consumers
+edusubmit.notifications.submission-graded	0	0	1
+edusubmit.analytics.submission-events	0	0	1
+edusubmit.grading.jobs	1	0	0

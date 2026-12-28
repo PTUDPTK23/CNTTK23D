@@ -1,0 +1,11 @@
+BAI8 | PT2b | DUONG QUOC HUY
+MSSV: dtc245200173
+WORKDIR: D:\Code_demo\bai1\Dương Quốc Huy - dtc245200173\Bai8\EduSubmitCompose
+COMMIT: c83c463
+
+grading-worker-1  | [dtc245200173] Grading.Worker dang nghe job.
+grading-worker-1  | [dtc245200173] [09:21:05] Da cham submission 17301: score=8. Da phat submission.graded
+grading-worker-1  | [dtc245200173] [09:21:18] Da cham submission 17302: score=8. Da phat submission.graded
+grading-worker-1  | [dtc245200173] [09:23:17] Da cham submission 17303: score=8. Da phat submission.graded
+grading-worker-1  | [dtc245200173] Grading.Worker dang nghe job.
+grading-worker-1  | [dtc245200173] [09:23:26] Da cham submission 17304: score=3. Da phat submission.graded
