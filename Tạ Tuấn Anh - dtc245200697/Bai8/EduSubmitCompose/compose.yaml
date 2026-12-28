@@ -54,6 +54,19 @@ services:
       rabbitmq:
         condition: service_healthy
 
+  # BT4: thêm dịch vụ mới, không phải sửa các dịch vụ trên.
+  analytics-worker:
+    build:
+      context: .
+      dockerfile: docker/Analytics.Worker.Dockerfile
+    image: edusubmit/analytics-worker:bai8
+    environment:
+      RabbitMq__HostName: rabbitmq
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: on-failure     # thoát vì lỗi thì Docker tự bật lại
+
   # Không chạy cùng "up". Chạy bằng: docker compose run --rm realtime-client
   realtime-client:
     build:
