@@ -55,7 +55,7 @@ async function capture(name){
     console.log('PNG',name);
 }
 async function http(n,expected,wide=false){
-    const [name,expectedText,first,...rest]=cases[n].trim().split('\n');
+    const [name,,first,...rest]=cases[n].trim().split('\n');
     const [method,url]=first.split(' ');
     const headers={};
     let body;
@@ -74,7 +74,7 @@ async function http(n,expected,wide=false){
 }
 async function cli(command,wide=false,code=0){
     const i=await panel('PowerShell  ·  '+dir,command,wide);
-    const proc=spawn('pwsh',['-NoProfile','-NonInteractive','-Command',"$PSStyle.OutputRendering='PlainText'; "+command+'; exit $LASTEXITCODE'],{cwd,windowsHide:true});
+    const proc=spawn('pwsh',['-NoProfile','-NonInteractive','-Command',"[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false); $PSStyle.OutputRendering='PlainText'; "+command+'; exit $LASTEXITCODE'],{cwd,windowsHide:true});
     let output='';
     for(const stream of [proc.stdout,proc.stderr]){
         stream.setEncoding('utf8');
