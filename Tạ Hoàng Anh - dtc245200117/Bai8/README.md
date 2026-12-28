@@ -4,7 +4,7 @@ Sinh viên: **Tạ Hoàng Anh — dtc245200117**.
 
 ## Tiến độ
 
-Đã hoàn thành Bước 0, O1–O11 của OpsDemo, E1–E7 của EduSubmit, PT1–PT4 và cả BT3/BT4 trong B7. Ảnh B1–B7, PT1a–PT4 đã lưu trong `anh/`. Code đã commit theo từng bước; ảnh chưa commit và chưa push. Hiện EduSubmit chạy với RabbitMQ, Submission.Api, Notification.Api, Grading.Worker và Analytics.Worker.
+Đã hoàn thành Bước 0, O1–O11 của OpsDemo, E1–E7 của EduSubmit, PT1–PT4 và cả BT3/BT4 trong B7. Ảnh B1–B7, PT1a–PT4 đã lưu trong `anh/` và được commit trong commit minh chứng cuối. Code được commit theo từng bước. Hiện EduSubmit chạy với RabbitMQ, Submission.Api, Notification.Api, Grading.Worker và Analytics.Worker.
 
 ## Bước 0 — Kiểm tra máy và image
 
@@ -227,7 +227,7 @@ RabbitMQ kiểm tra bằng check_port_connectivity. Submission.Api, Notification
 
 Ở E4, `docker compose config --quiet` và cấu hình có profile client đều hợp lệ; đã kiểm tra đủ năm service, phụ thuộc, hostname và hai URL. Build/up được kiểm tra ở E5, RealtimeClient ở E6.
 
-E1–E4 không có ảnh B bắt buộc riêng. Code được commit từng bước theo luật.md, đúng tên trong PDF; ảnh B1–B7 và PT1–PT4 hiện vẫn chờ commit riêng. Chưa push. Tên commit:
+E1–E4 không có ảnh B bắt buộc riêng. Code được commit từng bước theo luật.md, đúng tên trong PDF; ảnh B1–B7 và PT1–PT4 được commit sau các commit code theo từng bước. Tên commit:
 
 ```text
 Bai8 - E1: chep code Bai 7
@@ -290,7 +290,7 @@ Giờ trong container có thể khác giờ Windows; khoảng thời gian của 
 
 Ảnh `anh/B6.png` ghi response ca 5: 200 OK, status Graded, studentId dtc245200117, submissionId 11706 khớp @id tại lượt chụp.
 
-Các commit E5–E7 dùng đúng tên PDF; code được commit theo bước. Ảnh B4–B6 đã lưu trong `anh/` và chưa commit. Chưa push.
+Các commit E5–E7 dùng đúng tên PDF; code được commit theo bước. Ảnh B4–B6 đã lưu trong `anh/` và được commit cùng bộ ảnh minh chứng cuối.
 
 ## Phần 4 — Phá thử
 
@@ -380,7 +380,7 @@ Kết quả khớp dự đoán lỗi địa chỉ. localhost trong container wor
 
 Đã khôi phục riêng RabbitMq__HostName của grading-worker về rabbitmq, chạy docker compose up -d: worker được tạo lại, Up và log `[dtc245200117] Grading.Worker dang nghe job va se phat event submission.graded.`. Xác nhận cấu hình bài nộp không còn localhost ở khối worker.
 
-Kết thúc Phần 4: sau khi xác nhận worker đã phục hồi với hostname rabbitmq, đã chạy docker compose down cho EduSubmitCompose và OpsDemo theo hướng dẫn. Các kết quả Up/healthy trong bảng phía trên là trạng thái tại lúc kiểm tra, trước khi down. Ảnh PT1a, PT1b, PT2a, PT2b, PT3a, PT3b và PT4 đã lưu trong `anh/`; ảnh chưa commit.
+Kết thúc Phần 4: sau khi xác nhận worker đã phục hồi với hostname rabbitmq, đã chạy docker compose down cho EduSubmitCompose và OpsDemo theo hướng dẫn. Các kết quả Up/healthy trong bảng phía trên là trạng thái tại lúc kiểm tra, trước khi down. Ảnh PT1a, PT1b, PT2a, PT2b, PT3a, PT3b và PT4 đã lưu trong `anh/` và được commit trong commit minh chứng cuối.
 
 ## Phần 5 — Bài tập B7
 
@@ -401,7 +401,7 @@ Kết thúc Phần 4: sau khi xác nhận worker đã phục hồi với hostnam
 
 Ảnh `anh/B7.png` đã lưu. Ảnh thấy kết quả bài 11703 Failed cùng lý do RabbitMQ không reachable, worker retry rồi kết nối lại, Analytics nhận submission.received/submission.graded và hai binding tới `edusubmit.analytics.submission-events`.
 
-Compose hiện đang chạy: analytics-worker, grading-worker, hai API và RabbitMQ Up; RabbitMQ cùng hai API healthy. B7 đã được commit trong commit code nhưng ảnh vẫn chưa commit. Chưa push.
+Tại thời điểm kiểm tra B7, analytics-worker, grading-worker, hai API và RabbitMQ đều Up; RabbitMQ cùng hai API healthy. B7 đã được commit trong commit code; ảnh B7 được commit cùng bộ ảnh minh chứng cuối.
 
 ## Ba câu giải thích theo rubric
 
