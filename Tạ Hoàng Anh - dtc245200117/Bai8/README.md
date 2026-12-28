@@ -4,7 +4,7 @@ Sinh viên: **Tạ Hoàng Anh — dtc245200117**.
 
 ## Tiến độ
 
-Da hoan thanh Buoc 0 va O1 theo huong dan Bai 8.
+Da hoan thanh Buoc 0, O1 va O2 theo huong dan Bai 8.
 
 ## Bước 0 — Kiểm tra máy và image
 
@@ -22,4 +22,14 @@ Máy có .NET 10, Docker Desktop và REST Client. Đã tải đủ `mcr.microsof
 | --- | --- |
 | O1-1 | Build thành công, 0 Warning(s), 0 Error(s) |
 | O1-2 | Solution gồm hai Project: src/WebApi và src/BackendWorker |
+
+## O2 — BackendWorker
+
+`GET /` trả câu chào có MSSV và tên máy. `GET /api/work` tăng bộ đếm bằng Interlocked, ghi log có cấu trúc và trả student, backend, processId, calls.
+
+| Ca | Kết quả kiểm tra |
+| --- | --- |
+| O2-1 | Câu chào có `[dtc245200117]`, máy `LAPTOP-2JC3BLB7` |
+| O2-2 | Hai lần gọi /api/work có calls lần lượt 1 và 2 |
+| O2-3 | Log có `[dtc245200117] Nhan GET /api/work lan ...` |
 
