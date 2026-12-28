@@ -1,9 +1,9 @@
 # Bài 8 – EduSubmit chạy bằng Docker Compose
-# Trước khi gửi: docker compose up -d; docker compose ps (4 Up, 3 healthy).
+# Trước khi gửi: docker compose up -d; docker compose ps (5 Up, 3 healthy).
 # Sửa @id theo submissionId nhận từ ca 4.
 @api = http://localhost:5200
 @noti = http://localhost:5300
-@id = 11702
+@id = 11706
 
 ### 1. Mong đợi: 200 Healthy – Submission.Api còn sống
 GET {{api}}/health
@@ -40,3 +40,9 @@ POST {{api}}/api/submissions
 Content-Type: application/json
 
 { "assignmentId": 1, "studentId": "dtc245200117", "answerText": "Nop luc RabbitMQ tat" }
+
+### 10. B7/BT3 – dừng RabbitMQ rồi gửi; mong đợi 503, Failed và lý do rõ ràng
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "dtc245200117", "answerText": "Bai tap khi RabbitMQ chua san sang" }

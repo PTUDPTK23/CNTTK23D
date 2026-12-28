@@ -4,7 +4,7 @@ Sinh viên: **Tạ Hoàng Anh — dtc245200117**.
 
 ## Tiến độ
 
-Đã hoàn thành Bước 0, O1–O11 của OpsDemo và E1–E7 của EduSubmit theo hướng dẫn. B1–B3 đã được chụp trong phiên làm việc; ảnh cần lưu vào thư mục anh. B4–B6 đang chờ chụp. Chưa thực hiện phần phá thử.
+Đã hoàn thành Bước 0, O1–O11 của OpsDemo, E1–E7 của EduSubmit, PT1–PT4 và cả BT3/BT4 trong B7. Ảnh B1–B7, PT1a–PT4 đã lưu trong `anh/`. Code đã commit theo từng bước; ảnh chưa commit và chưa push. Hiện EduSubmit chạy với RabbitMQ, Submission.Api, Notification.Api, Grading.Worker và Analytics.Worker.
 
 ## Bước 0 — Kiểm tra máy và image
 
@@ -64,7 +64,7 @@ dotnet run --project src/WebApi
 
 Mở `OpsDemo/requests.http`, bấm **Send Request** ở ca 4. Mong đợi HTTP 200 và student `dtc245200117`.
 
-Theo trang 10: chụp **một ảnh** thấy cả hai terminal đang chạy BackendWorker và WebApi, cùng phản hồi ca 4 (200, đúng MSSV). Giữ đồng hồ trên thanh tác vụ, lưu tại `anh/B1.png`. Hiện chưa có ảnh B1.
+Theo trang 10: ảnh `anh/B1.png` ghi hai terminal chạy BackendWorker và WebApi cùng phản hồi ca 4 (200, đúng MSSV).
 
 Thử O3-3: Ctrl+C tại terminal BackendWorker, gửi lại ca 4 để thấy 503; chạy lại BackendWorker và gửi lại để thấy 200 trước khi chụp B1.
 
@@ -115,7 +115,7 @@ Build: 0 cảnh báo, 0 lỗi. Kiểm tra dùng cổng tạm 15000/15100. Nhánh
 
 Mỗi project có Dockerfile, build context là `OpsDemo`. Giai đoạn build dùng SDK 10.0: chép Shared và csproj trước để restore, sau đó chép code và publish Release. Giai đoạn chạy dùng ASP.NET 10.0, chỉ lấy kết quả publish, nghe cổng 8080. HEALTHCHECK gọi `dotnet <Project>.dll --health` mỗi 10 giây, không cần curl. `.dockerignore` loại bin, obj, .vs và *.user khỏi build context.
 
-Đã đối chiếu hai Dockerfile với trang 20–21 và kiểm tra các đường dẫn nguồn, DLL, chế độ --health. Theo tài liệu, O7 chưa build/chạy Docker; compose.yaml và kiểm tra container thuộc O8. O4–O7 không yêu cầu ảnh B riêng. Ảnh B1 của O3 vẫn chờ chụp.
+Đã đối chiếu hai Dockerfile với trang 20–21 và kiểm tra các đường dẫn nguồn, DLL, chế độ --health. Theo tài liệu, O7 chưa build/chạy Docker; compose.yaml và kiểm tra container thuộc O8. O4–O7 không yêu cầu ảnh B riêng. Ảnh B1 đã lưu trong `anh/`.
 
 ## O8 — Chạy OpsDemo bằng Docker Compose
 
@@ -130,7 +130,7 @@ Mỗi project có Dockerfile, build context là `OpsDemo`. Giai đoạn build d�
 | O8-5 | Stop Backend: /health 200 Healthy, /health/ready 503 Unhealthy; WebApi vẫn healthy |
 | O8-6 | Start Backend: /health/ready trở về 200 Healthy |
 
-**Chờ chụp B2** tại `anh/B2.png`: một ảnh thấy `docker compose ps` có hai container healthy mang MSSV và response ca 3 có runMode docker-compose. Mở terminal tại OpsDemo, chạy `docker compose ps`; trong requests.http gửi ca 3. Giữ đồng hồ trên thanh tác vụ.
+Ảnh `anh/B2.png` ghi `docker compose ps` với hai container healthy mang MSSV và response ca 3 có runMode docker-compose.
 
 ## O9 — Timeout và retry
 
@@ -146,7 +146,7 @@ WebApi dùng Microsoft.Extensions.Http.Resilience 10.11.1: AttemptTimeout 2 giâ
 
 Build .NET: 0 cảnh báo, 0 lỗi. Đã build lại container và kiểm tra qua cổng 5000/5100. Thời gian có jitter nên khác số mẫu trong tài liệu.
 
-**Chờ chụp B3** tại `anh/B3.png`: chạy `docker compose logs -f webapi`, gửi ca 5 rồi ca 6. Một ảnh cần thấy response ca 6 trả 200, elapsedMs > 1000, và log Thu lai lan 1, Thu lai lan 2 có `[dtc245200117]`. Giữ đồng hồ trên thanh tác vụ. Sau đó gửi ca 11 để tắt lỗi.
+Ảnh `anh/B3.png` ghi response ca 6 trả 200, elapsedMs > 1000 và log Thu lai lan 1, Thu lai lan 2 có `[dtc245200117]`.
 
 ## O10 — POST /api/jobs và bộ request đầy đủ
 
@@ -197,7 +197,7 @@ docker compose ps -a
 docker compose start backendworker
 ```
 
-OpsDemo đã down khi chuyển sang E5 của EduSubmit. Phần phá thử PT1 (ca 12–15) chưa thực hiện; khi làm PT1 cần up lại OpsDemo. Phần 3 EduSubmit được ghi ở mục bên dưới.
+OpsDemo đã down khi chuyển sang E5 của EduSubmit. Phần phá thử PT1 (ca 12–15) được thực hiện sau đó; kết quả và giải thích ở Phần 4 bên dưới.
 
 ## Phần 3 — EduSubmit trong Docker Compose: E1–E7
 
@@ -227,7 +227,7 @@ RabbitMQ kiểm tra bằng check_port_connectivity. Submission.Api, Notification
 
 Ở E4, `docker compose config --quiet` và cấu hình có profile client đều hợp lệ; đã kiểm tra đủ năm service, phụ thuộc, hostname và hai URL. Build/up được kiểm tra ở E5, RealtimeClient ở E6.
 
-E1–E4 không có ảnh B bắt buộc riêng. Code được commit từng bước theo luật.md, đúng tên trong PDF; ảnh đã chụp chờ lệnh riêng trước khi commit. Chưa push. Tên commit:
+E1–E4 không có ảnh B bắt buộc riêng. Code được commit từng bước theo luật.md, đúng tên trong PDF; ảnh B1–B7 và PT1–PT4 hiện vẫn chờ commit riêng. Chưa push. Tên commit:
 
 ```text
 Bai8 - E1: chep code Bai 7
@@ -252,7 +252,7 @@ docker compose ps
 | E5-2 | Bốn container edusubmit-dtc245200117-* running; RabbitMQ và hai API healthy, worker Up; các cổng 5672, 15672, 5200, 5300 đúng cấu hình |
 | Kiểm tra thêm | Hai API /health đều trả 200 Healthy |
 
-**Chờ chụp B4** tại `anh/B4.png`: terminal `docker compose ps` thấy bốn container mang MSSV, ba healthy và cột PORTS. Có thể phóng to terminal, giảm cỡ chữ để bảng dễ đọc; giữ đồng hồ trên thanh tác vụ.
+Ảnh `anh/B4.png` ghi trạng thái ban đầu của E5: bốn container mang MSSV, RabbitMQ và hai API healthy, cột PORTS nhìn thấy. B7 bổ sung Analytics.Worker sau đó; Compose hiện có năm service chạy liên tục và realtime-client theo profile.
 
 ### E6 — Máy khách chạy trong container
 
@@ -270,27 +270,27 @@ docker compose run --rm realtime-client
 
 Giờ trong container có thể khác giờ Windows; khoảng thời gian của lượt này là 2 giây. Client chạy xong tự xóa container nhờ --rm.
 
-**Chờ chụp B5** tại `anh/B5.png`: chạy lại lệnh client trong terminal; bên cạnh mở http://localhost:15672 (guest/guest), tab Connections, thấy hai tên kết nối có MSSV và node rabbit@rmq-dtc245200117 ở góc phải. Chụp cùng log client đã nhận điểm và đồng hồ máy. Mã bài sẽ tăng theo số lần gửi.
+Ảnh `anh/B5.png` ghi client nhận điểm qua SignalR cùng RabbitMQ Management tab Connections, thấy hai tên kết nối có MSSV và node rabbit@rmq-dtc245200117.
 
 ### E7 — requests.http EduSubmit
 
-Đã tạo `EduSubmitCompose/requests.http` gồm 9 ca theo trang 42–43, sửa MSSV ở ca 4 và ca 9. `@id = 11702` khớp lượt chạy kiểm tra; mỗi lần gửi ca 4 cần đổi @id theo mã mới, lưu rồi gửi ca 5–8.
+Đã tạo `EduSubmitCompose/requests.http` gồm 9 ca theo trang 42–43, sửa MSSV ở ca 4 và ca 9. B7 bổ sung ca 10 để kiểm tra 503 khi RabbitMQ dừng. Giá trị hiện tại `@id = 11706` khớp ảnh B6; mỗi lần gửi ca 4 cần đổi @id theo mã mới, lưu rồi gửi ca 5–8.
 
 | Ca kiểm tra | Kết quả thực tế |
 | --- | --- |
 | E7-1 / ca 1–2 | Cả hai API trả 200 Healthy |
 | E7-2 / ca 3 | 200, student dtc245200117; machine e4c6f6c8b261 khớp hostname container Notification.Api |
-| E7-3 / ca 4 | 202, submissionId 11702, status Processing |
-| E7-4 / ca 5 | 200, submissionId 11702, studentId dtc245200117, score 8, status Graded |
-| E7-5 / ca 6 | 200, submissionId 11702, status Processing, đúng thiết kế Bài 7 |
+| E7-3 / ca 4 | 202, submissionId 11706, status Processing |
+| E7-4 / ca 5 | 200, submissionId 11706, studentId dtc245200117, score 8, status Graded |
+| E7-5 / ca 6 | Ca kiểm tra riêng trả 200 Processing trước khi grading event được nhận; đúng thiết kế Bài 7 |
 | E7-6 / ca 7 | 404 |
 | E7-7 / ca 8 | JSON hỏng trả 400 |
 
-Ca 9 dành cho PT3, chưa chạy. Giữ hệ thống EduSubmit đang chạy, các phần phá thử chưa thực hiện.
+Ở thời điểm E7, ca 9 dành cho PT3 chưa chạy. Sau đó ca 9 đã được dùng trong PT3; ca 10 được thêm cho BT3.
 
-**Chờ chụp B6** tại `anh/B6.png`: VS Code mở `EduSubmitCompose/requests.http` bên trái, response ca 5 bên phải; cần thấy 200 OK, status Graded, studentId dtc245200117 và mã bài khớp @id. Nếu gửi thêm ca 4, đổi @id và chờ khoảng 2 giây trước khi gửi ca 5. Giữ đồng hồ trên thanh tác vụ.
+Ảnh `anh/B6.png` ghi response ca 5: 200 OK, status Graded, studentId dtc245200117, submissionId 11706 khớp @id tại lượt chụp.
 
-Các commit E5–E7 dùng đúng tên PDF; phần code/kết quả được commit theo bước, phần ảnh B4–B6 chờ lệnh commit riêng. Chưa push.
+Các commit E5–E7 dùng đúng tên PDF; code được commit theo bước. Ảnh B4–B6 đã lưu trong `anh/` và chưa commit. Chưa push.
 
 ## Phần 4 — Phá thử
 
@@ -343,7 +343,7 @@ Kết quả khớp dự đoán. Đây là lỗi một phần: worker dừng như
 
 ### PT3 — EduSubmit: dừng RabbitMQ
 
-Dự đoán ghi trước khi dừng RabbitMQ và gửi ca 9, ca 1:
+Dự đoán ghi trước khi dừng RabbitMQ và gửi ca 9, ca 1. Dự đoán/kiểm tra ở PT3 phản ánh code lúc đó, trước khi làm BT3 ở B7; B7 sau này bổ sung xử lý Failed/503.
 
 | Thao tác | Dự đoán | Vì sao |
 | --- | --- | --- |
@@ -359,7 +359,7 @@ Kết quả thật:
 | PT3a | Sau stop rabbitmq, ca 9 trả HTTP 500 Internal Server Error, body rỗng. Ca 1 gọi /health vẫn trả 200 Healthy. compose ps còn grading-worker Up, hai API Up healthy; RabbitMQ dừng nên không xuất hiện trong bảng ps mặc định. |
 | PT3b | Sau start rabbitmq và chờ phục hồi, client kết nối SignalR bằng tên service; nộp bài 11712 lúc 09:56:03, nhận Processing; nhận SignalR score=8 lúc 09:56:05. Không cần khởi động lại worker hay hai API trong lượt này. |
 
-Kiểm tra thêm tương đương ca 6: GET /api/submissions/11711 trả 200 với submissionId=11711, status=Processing. Đây là mã đã được cấp trước bài thành công 11712; đối chiếu với thứ tự cấp mã và code CreateProcessingSubmission trước PublishAsync cho thấy trạng thái vẫn được giữ sau lượt publish thất bại. Processing trong API không chứng minh job đã vào RabbitMQ; cần xử lý Failed/503 rõ ràng ở bài tập nâng cao, chưa sửa trong PT3.
+Đây là kết quả phá thử PT3 trước khi làm BT3. Sau BT3, khi RabbitMQ tắt, Submission.Api trả 503 và đánh dấu submission Failed thay vì để 500/body rỗng.`r`n`r`nKiểm tra thêm tương đương ca 6: GET /api/submissions/11711 trả 200 với submissionId=11711, status=Processing. Đây là mã đã được cấp trước bài thành công 11712; đối chiếu với thứ tự cấp mã và code CreateProcessingSubmission trước PublishAsync cho thấy trạng thái vẫn được giữ sau lượt publish thất bại. Processing trong API không chứng minh job đã vào RabbitMQ; cần xử lý Failed/503 rõ ràng ở bài tập nâng cao, chưa sửa trong PT3.
 Kết quả phù hợp dự đoán lỗi publish: RabbitMQ là phụ thuộc chung cho job và sự kiện, broker dừng khiến POST thất bại mặc dù tiến trình Submission.Api vẫn trả lời health check. /health hiện chỉ kiểm tra liveness, không xác nhận publish được hay broker sẵn sàng. Worker và Notification.Api vẫn Up và luồng bài mới 11712 phục hồi sau khi broker bật lại; lượt quan sát này cho thấy các kết nối/consumer đã phục hồi đủ để chấm và đẩy điểm, không phải phụ thuộc được Compose tự restart. Publisher của Submission.Api tạo kết nối mới cho mỗi lần gửi.
 
 - `anh/PT3a.png`: response ca 9, ca 1 và bảng docker compose ps.
@@ -380,4 +380,60 @@ Kết quả khớp dự đoán lỗi địa chỉ. localhost trong container wor
 
 Đã khôi phục riêng RabbitMq__HostName của grading-worker về rabbitmq, chạy docker compose up -d: worker được tạo lại, Up và log `[dtc245200117] Grading.Worker dang nghe job va se phat event submission.graded.`. Xác nhận cấu hình bài nộp không còn localhost ở khối worker.
 
-Kết thúc Phần 4: sau khi xác nhận worker đã phục hồi với hostname rabbitmq, đã chạy docker compose down cho EduSubmitCompose và OpsDemo theo hướng dẫn. Các kết quả Up/healthy trong bảng phía trên là trạng thái tại lúc kiểm tra, trước khi down. Chưa commit ảnh hoặc kết quả phá thử, chưa push.
+Kết thúc Phần 4: sau khi xác nhận worker đã phục hồi với hostname rabbitmq, đã chạy docker compose down cho EduSubmitCompose và OpsDemo theo hướng dẫn. Các kết quả Up/healthy trong bảng phía trên là trạng thái tại lúc kiểm tra, trước khi down. Ảnh PT1a, PT1b, PT2a, PT2b, PT3a, PT3b và PT4 đã lưu trong `anh/`; ảnh chưa commit.
+
+## Phần 5 — Bài tập B7
+
+Đã làm cả hai gợi ý BT3 và BT4 ở trang 45.
+
+### BT3 — RabbitMQ chưa sẵn sàng hoặc bị tắt
+
+- `Grading.Worker` thử kết nối lại vô hạn với khoảng chờ tăng theo 1, 2, 4, 8 giây và jitter ngẫu nhiên; sau 8 giây giữ mức chờ đó. Khi RabbitMQ tắt rồi worker được khởi động lại, log lượt thử ghi khoảng 1.2, 2.2, 4.0 và 9.9 giây; worker kết nối và bắt đầu nghe queue sau khi broker bật lại.
+- Các service trong Compose đặt `restart: on-failure`.
+- `Submission.Api` bắt lỗi publish, lưu trạng thái `Failed` cùng lý do, trả HTTP 503 và thông tin lỗi. GET `/api/submissions/{id}` cũng trả `status` và `reason`.
+- Thực tế: khi RabbitMQ dừng, lần POST tạo submission 11703 trả 503; GET `/api/submissions/11703` trả `Failed` với lý do `None of the specified endpoints were reachable`. Sau khi RabbitMQ bật lại, Grading.Worker kết nối lại.
+
+### BT4 — Analytics.Worker
+
+- Thêm `docker/Analytics.Worker.Dockerfile` và service `analytics-worker` vào Compose, dùng project có sẵn trong solution, không sửa nghiệp vụ Grading.Worker.
+- Analytics.Worker tạo queue `edusubmit.analytics.submission-events` và binding vào exchange `edusubmit.submission.events` cho cả `submission.received` và `submission.graded`.
+- Thực tế: submission 11704 được chấm score 8; log Analytics.Worker nhận cả hai loại event. `rabbitmqctl list_bindings` xác nhận hai binding tới queue Analytics.
+
+Ảnh `anh/B7.png` đã lưu. Ảnh thấy kết quả bài 11703 Failed cùng lý do RabbitMQ không reachable, worker retry rồi kết nối lại, Analytics nhận submission.received/submission.graded và hai binding tới `edusubmit.analytics.submission-events`.
+
+Compose hiện đang chạy: analytics-worker, grading-worker, hai API và RabbitMQ Up; RabbitMQ cùng hai API healthy. B7 đã được commit trong commit code nhưng ảnh vẫn chưa commit. Chưa push.
+
+## Ba câu giải thích theo rubric
+
+### 1. Docker image và container khác nhau thế nào?
+
+Image là gói mẫu gồm ứng dụng và runtime để tạo container; container là một instance đang chạy hoặc đã dừng được tạo từ image. Kết quả lệnh trên máy:
+
+```text
+docker images (các image Bài 8)
+edusubmit/analytics-worker:bai8      302MB
+edusubmit/grading-worker:bai8        302MB
+edusubmit/notification-api:bai8      342MB
+edusubmit/realtime-client:bai8       303MB
+edusubmit/submission-api:bai8        342MB
+opsdemo-dtc245200117-backendworker   342MB
+opsdemo-dtc245200117-webapi          343MB
+rabbitmq:3-management                392MB
+
+docker compose ps (EduSubmit)
+edusubmit-dtc245200117-analytics-worker-1          analytics-worker   Up
+edusubmit-dtc245200117-grading-worker-1            grading-worker     Up
+edusubmit-dtc245200117-notification-api-1          notification-api   Up (healthy)  0.0.0.0:5300->8080/tcp
+edusubmit-dtc245200117-rabbitmq-1                  rabbitmq           Up (healthy)  0.0.0.0:5672, 0.0.0.0:15672
+edusubmit-dtc245200117-submission-api-1            submission-api     Up (healthy)  0.0.0.0:5200->8080/tcp
+```
+
+Image chỉ là artifact đã build; `docker compose ps` cho thấy các container được tạo từ image cùng trạng thái/cổng runtime. Xóa container không đồng nghĩa xóa image; có thể tạo lại container từ image.
+
+### 2. Vì sao Compose dùng `RabbitMq__HostName: rabbitmq`, không dùng `localhost`?
+
+Trong container, `localhost` trỏ về chính container đó. Compose cung cấp DNS nội bộ theo tên service, nên `rabbitmq` phân giải tới container broker. Bằng chứng PT4: khi grading-worker dùng localhost, log báo kết nối `127.0.0.1:5672` bị từ chối và container Exited (139); khi khôi phục `rabbitmq`, worker Up và nghe queue. Bài 7 chạy worker trực tiếp trên Windows nên `localhost` tới cổng RabbitMQ publish ra máy host; địa chỉ ấy không dùng được từ worker container.
+
+### 3. PT1: vì sao một job thành hai task, và Idempotency-Key sửa ra sao?
+
+Đây là lỗi mất phản hồi (lose-reply): Backend đã tạo task nhưng phản hồi đầu bị giả lập thành HTTP 500. WebApi retry POST; không có khóa thì Backend tưởng là yêu cầu mới. Số liệu thật: job 11701 không khóa có hai task, taskNo 1 và 2. Với `Idempotency-Key: dtc245200117-bai-01`, job 11702 chỉ có taskNo 3; lần retry trả 200 với `replay=true`, không tạo task thứ hai. Khóa giúp Backend nhận ra retry của cùng yêu cầu và phát lại kết quả cũ.

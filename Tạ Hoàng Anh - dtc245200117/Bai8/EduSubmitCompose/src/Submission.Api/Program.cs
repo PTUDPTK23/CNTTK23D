@@ -31,7 +31,18 @@ app.MapPost("/api/submissions", async (
     var job = new GradingJobMessage(
         submissionId, request.AssignmentId, request.StudentId,
         request.AnswerText, DateTimeOffset.UtcNow);
-    await publisher.PublishAsync(job, cancellationToken);
+    try
+    {
+        await publisher.PublishAsync(job, cancellationToken);
+    }
+    catch (Exception exception) when (exception is not OperationCanceledException)
+    {
+        var reason = $"Không gửi được bài vào RabbitMQ: {exception.Message}";
+        store.MarkFailed(submissionId, reason);
+        app.Logger.LogError(exception, "{Tag} Khong day duoc submission {SubmissionId} vao RabbitMQ",
+            StudentInfo.Tag, submissionId);
+        return Results.Json(new { submissionId, status = "Failed", reason }, statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
     app.Logger.LogInformation("{Tag} Nhan bai {SubmissionId}, da day job vao hang doi",
         StudentInfo.Tag, submissionId);
     var statusUrl = $"/api/submissions/{submissionId}";
@@ -44,7 +55,7 @@ app.MapGet("/api/submissions/{submissionId:int}", (int submissionId, SubmissionS
     var status = store.GetStatus(submissionId);
     return status is null
         ? Results.NotFound()
-        : Results.Ok(new SubmissionStatusResponse(submissionId, status));
+        : Results.Ok(new { submissionId, status = status.Status, reason = status.Reason });
 });
 
 app.Run();
@@ -53,17 +64,22 @@ return 0;
 public sealed class SubmissionStore
 {
     private int _nextSubmissionId = StudentInfo.SubmissionIdBase;
-    private readonly ConcurrentDictionary<int, string> _statuses = new();
+    private readonly ConcurrentDictionary<int, SubmissionState> _statuses = new();
 
     public int CreateProcessingSubmission()
     {
         var id = Interlocked.Increment(ref _nextSubmissionId);
-        _statuses[id] = "Processing";
+        _statuses[id] = new SubmissionState("Processing", null);
         return id;
     }
 
-    public string? GetStatus(int submissionId) => _statuses.GetValueOrDefault(submissionId);
+    public void MarkFailed(int submissionId, string reason) =>
+        _statuses[submissionId] = new SubmissionState("Failed", reason);
+
+    public SubmissionState? GetStatus(int submissionId) => _statuses.GetValueOrDefault(submissionId);
 }
+
+public sealed record SubmissionState(string Status, string? Reason);
 
 public sealed class RabbitMqPublisher(IConfiguration configuration)
 {

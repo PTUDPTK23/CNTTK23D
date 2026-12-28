@@ -11,7 +11,7 @@ var factory = new ConnectionFactory
     HostName = hostName,
     ClientProvidedName = $"Grading.Worker-{StudentInfo.Mssv}"
 };
-await using var connection = await factory.CreateConnectionAsync();
+await using var connection = await ConnectWithRetryAsync(factory, hostName);
 await using var channel = await connection.CreateChannelAsync();
 await channel.QueueDeclareAsync(
     queue: MessagingNames.GradingQueue, durable: true, exclusive: false,
@@ -60,6 +60,28 @@ static async Task PublishGradedEventAsync(IChannel channel, SubmissionGradedEven
         exchange: MessagingNames.SubmissionEventsExchange,
         routingKey: MessagingNames.SubmissionGradedRoutingKey,
         mandatory: false, basicProperties: properties, body: body);
+}
+
+static async Task<IConnection> ConnectWithRetryAsync(ConnectionFactory factory, string hostName)
+{
+    var retryDelaySeconds = 1;
+    var random = Random.Shared;
+    while (true)
+    {
+        try
+        {
+            return await factory.CreateConnectionAsync();
+        }
+        catch (Exception exception)
+        {
+            var jitterMs = random.Next(0, Math.Max(1, retryDelaySeconds * 250));
+            var delay = TimeSpan.FromSeconds(retryDelaySeconds) + TimeSpan.FromMilliseconds(jitterMs);
+            Console.WriteLine(
+                $"{StudentInfo.Tag} Khong ket noi duoc RabbitMQ ({hostName}): {exception.Message}. Thu lai sau {delay.TotalSeconds:F1} giay.");
+            await Task.Delay(delay);
+            retryDelaySeconds = Math.Min(retryDelaySeconds * 2, 8);
+        }
+    }
 }
 
 static int Grade(string answerText) => answerText.Trim().Length switch
