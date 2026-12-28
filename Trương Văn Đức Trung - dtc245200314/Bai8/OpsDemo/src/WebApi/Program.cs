@@ -11,10 +11,11 @@ builder.Configuration.AddEnvironmentVariables("DEMO_");
 builder.Configuration.AddCommandLine(args);
 var runMode = builder.Configuration["RunMode"] ?? "(khong co)";
 var backendUrl = builder.Configuration["BackendUrl"] ?? "http://localhost:5100";
+builder.Services.AddTransient<RetryHandler>();
 builder.Services.AddHttpClient("Backend", c => {
     c.BaseAddress = new Uri(backendUrl);
-    c.Timeout = TimeSpan.FromSeconds(5);
-});
+    c.Timeout = Timeout.InfiniteTimeSpan;
+}).AddHttpMessageHandler<RetryHandler>();
 builder.Services.AddHealthChecks().AddCheck<BackendReachableCheck>("backend", tags: ["ready"]);
 builder.Services.AddHttpClient("BackendNoRetry", c => {
     c.BaseAddress = new Uri(backendUrl);
@@ -31,7 +32,7 @@ app.MapGet("/api/status", async (IHttpClientFactory factory, CancellationToken c
     try {
         var backend = await factory.CreateClient("Backend").GetFromJsonAsync<BackendWork>("/api/work", ct);
         return Results.Ok(new { student = StudentInfo.Mssv, webapi = Environment.MachineName, elapsedMs = sw.ElapsedMilliseconds, backend });
-    } catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException) {
+    } catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or TimeoutException) {
         return Results.Problem(title: "Backend khong tra loi", detail: $"Sau {sw.ElapsedMilliseconds} ms. Loi: {ex.GetType().Name}", statusCode: 503);
     }
 });
