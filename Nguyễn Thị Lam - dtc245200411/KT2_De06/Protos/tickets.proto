@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+option csharp_namespace = "Ticketing";
+
+package ticketing;
+
+service TicketService {
+  rpc RequestTickets (TicketRequest) returns (TicketReply);
+}
+
+message TicketRequest {
+  string unit_name = 1;
+  int32 ticket_count = 2;
+}
+
+message TicketReply {
+  string ticket_code = 1;
+}
