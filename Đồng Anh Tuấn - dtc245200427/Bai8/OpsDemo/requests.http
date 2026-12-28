@@ -1,0 +1,75 @@
+### 1. Kiểm tra WebApi còn sống
+GET http://localhost:5000/health
+
+### 2. Kiểm tra WebApi và Backend sẵn sàng
+GET http://localhost:5000/health/ready
+
+### 3. Cấu hình đang chạy (VM hoặc Compose)
+GET http://localhost:5000/api/config
+
+### 4. WebApi gọi Backend
+GET http://localhost:5000/api/status
+
+### 5. Backend lỗi 2 lần
+POST http://localhost:5100/admin/fault
+Content-Type: application/json
+
+{"mode":"fail","count":2}
+
+### 6. Thử lại, mong đợi 200 và có log thử lại
+GET http://localhost:5000/api/status
+
+### 7. Backend chậm 3 giây một lần
+POST http://localhost:5100/admin/fault
+Content-Type: application/json
+
+{"mode":"slow","count":1,"delayMs":3000}
+
+### 8. Hết 2 giây ở lần đầu rồi thử lại
+GET http://localhost:5000/api/status
+
+### 9. Backend lỗi kéo dài
+POST http://localhost:5100/admin/fault
+Content-Type: application/json
+
+{"mode":"fail","count":10}
+
+### 10. Mong đợi 503 sau tối đa 4 lần gọi
+GET http://localhost:5000/api/status
+
+### 11. Giả lập mất phản hồi sau khi tạo task
+POST http://localhost:5100/admin/fault
+Content-Type: application/json
+
+{"mode":"lose-reply","count":1}
+
+### 12. Không có khóa: thử lại có thể tạo 2 task
+POST http://localhost:5000/api/jobs
+Content-Type: application/json
+
+{"jobId":42701}
+
+### 13. Xem các task đã tạo
+GET http://localhost:5100/api/tasks
+
+### 14. Giả lập mất phản hồi lần nữa
+POST http://localhost:5100/admin/fault
+Content-Type: application/json
+
+{"mode":"lose-reply","count":1}
+
+### 15. Có khóa: lần thử lại trả task cũ
+POST http://localhost:5000/api/jobs
+Content-Type: application/json
+Idempotency-Key: dtc245200427-bai-01
+
+{"jobId":42702}
+
+### 16. So sánh số task
+GET http://localhost:5100/api/tasks
+
+### Đặt lại chế độ bình thường
+POST http://localhost:5100/admin/fault
+Content-Type: application/json
+
+{"mode":"none","count":0}

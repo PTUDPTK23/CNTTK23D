@@ -1,0 +1,39 @@
+@submission = http://localhost:5200
+@notification = http://localhost:5300
+# Sau ca 4, thay bằng submissionId thực tế rồi chạy ca 5–6.
+@id = 42703
+### 1. Submission API sống — 200
+GET {{submission}}/health
+
+### 2. Notification API sống — 200
+GET {{notification}}/health
+
+### 3. Thông tin máy — 200
+GET {{notification}}/
+
+### 4. Nộp bài — 202 Processing
+POST {{submission}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"answerText":"Bai lam mau"}
+
+### 5. Kết quả chấm sau vài giây — 200 Graded
+GET {{notification}}/api/submissions/{{id}}/notifications
+
+### 6. Trạng thái tại Submission API — 200 Processing
+GET {{submission}}/api/submissions/{{id}}
+
+### 7. Mã không tồn tại — 404
+GET {{submission}}/api/submissions/99999
+
+### 8. JSON sai cú pháp — 400
+POST {{submission}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":
+
+### 9. Khi RabbitMQ của EduSubmitCompose đang dừng — 500
+POST {{submission}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"answerText":"Thu khi RabbitMQ dung"}
