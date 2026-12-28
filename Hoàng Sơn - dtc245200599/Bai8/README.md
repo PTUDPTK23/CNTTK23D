@@ -98,3 +98,17 @@ docker compose ps
 Dừng hệ thống: `docker compose down`.
 
 Commit theo PDF: `Bai8 - O8: compose.yaml, chay 2 container (B2).`
+
+### O9 – Timeout và retry cho HttpClient
+
+WebApi dùng gói `Microsoft.Extensions.Http.Resilience` 10.11.1. Mỗi lần gọi Backend có timeout 2 giây; tối đa 3 lần retry sau lần gọi đầu, exponential backoff, jitter, và tổng thời gian tối đa 15 giây. Log retry có MSSV, số lần, thời gian chờ và lý do. `BackendNoRetry` vẫn dành riêng cho health check readiness.
+
+```powershell
+# Chạy tại Bai8/OpsDemo
+docker compose up -d --build
+docker compose logs -f webapi
+```
+
+Trong `requests.http`, gửi ca 5 rồi ca 6: kết quả ca 6 là `200`, chậm hơn 1 giây và log có `Thu lai lan 1`, `Thu lai lan 2`. Ca 7 rồi ca 8 mô phỏng Backend chậm 3 giây: retry và cuối cùng trả `200`. Ca 9 rồi ca 10 bật 10 lỗi 503: WebApi thử tối đa 4 lần rồi trả `503 Backend khong tra loi`. Ca 11 tắt lỗi. Đã kiểm tra thực tế: ca 6 `200` sau khoảng 2.2 giây, ca 8 `200` sau khoảng 2.4 giây, ca 10 `503` sau khoảng 5.6 giây.
+
+Commit theo PDF: `Bai8 - O9: timeout + retry (B3).`
