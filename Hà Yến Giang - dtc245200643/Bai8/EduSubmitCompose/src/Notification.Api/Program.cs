@@ -1,5 +1,6 @@
 
 using System.Collections.Concurrent;
+using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 using EduSubmit.Contracts;
@@ -7,18 +8,44 @@ using Microsoft.AspNetCore.SignalR;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 
+// ===== Bài 8: chế độ tự kiểm tra sức khỏe cho Docker HEALTHCHECK =====
+if (args.Contains("--health"))
+{
+    using var probe = new HttpClient
+    {
+        Timeout = TimeSpan.FromSeconds(3)
+    };
+
+    try
+    {
+        var response = await probe.GetAsync("http://localhost:8080/health");
+        return response.IsSuccessStatusCode ? 0 : 1;
+    }
+    catch
+    {
+        return 1;
+    }
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<NotificationStore>();
 builder.Services.AddHostedService<RabbitMqGradedEventSubscriber>();
 
+// Đăng ký health check
+builder.Services.AddHealthChecks();
+
 var app = builder.Build();
+
+// Endpoint kiểm tra sức khỏe
+app.MapHealthChecks("/health");
 
 app.MapGet("/", () => Results.Ok(new
 {
     service = "Notification.Api",
     student = StudentInfo.Mssv,
+    machine = Environment.MachineName,
     status = "running"
 }));
 
@@ -33,6 +60,7 @@ app.MapGet("/api/submissions/{submissionId:int}/notifications", (
 app.MapHub<SubmissionHub>("/hubs/submissions");
 
 app.Run();
+return 0;
 
 // ===== Mã nguồn 7.12: hub nhóm kết nối theo mã bài nộp =====
 public sealed class SubmissionHub : Hub
