@@ -1,0 +1,51 @@
+### 1. Submission.Api
+# Mong đợi: 200 Healthy
+GET http://localhost:5200/health
+
+### 2. Notification.Api
+# Mong đợi: 200 Healthy
+GET http://localhost:5300/health
+
+### 3. Thông tin dịch vụ
+# Mong đợi: 200, student=dtc245200478 và tên máy
+GET http://localhost:5300/
+
+### 4. Nộp bài
+# Mong đợi: 202 Processing, ghi lại submissionId
+POST http://localhost:5200/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"dtc245200478","answerText":"Docker Compose"}
+
+### 5. Thông báo sau khi chạy realtime-client lần đầu (đổi 47801 theo mã cần tra)
+# Mong đợi: 200 Graded sau khi chấm, đúng studentId
+GET http://localhost:5300/api/submissions/47801/notifications
+
+### 6. Trạng thái tiếp nhận
+# Mong đợi: 200 Processing tại Submission.Api
+GET http://localhost:5200/api/submissions/47801
+
+### 7. Mã không tồn tại
+# Mong đợi: 404
+GET http://localhost:5200/api/submissions/99999
+
+### 8. Body thiếu nội dung trả lời
+# Mong đợi: 400
+POST http://localhost:5200/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"dtc245200478"}
+
+### 9. PT3 sau khi dừng RabbitMQ
+# Mong đợi: 500 trong khi ca 1 vẫn trả 200
+POST http://localhost:5200/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"dtc245200478","answerText":"Docker Compose"}
+
+### 10. JSON sai cú pháp
+# Mong đợi: 400
+POST http://localhost:5200/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"dtc245200478","answerText":"Docker Compose"
