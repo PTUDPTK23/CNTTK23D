@@ -3,6 +3,7 @@ name: edusubmit-${MSSV}
 services:
   rabbitmq:
     image: rabbitmq:3-management
+    restart: on-failure
     hostname: rmq-${MSSV}
     ports:
       - "5672:5672"
@@ -18,6 +19,7 @@ services:
       context: .
       dockerfile: docker/Submission.Api.Dockerfile
     image: edusubmit/submission-api:bai8
+    restart: on-failure
     ports:
       - "5200:8080"
     environment:
@@ -31,6 +33,7 @@ services:
       context: .
       dockerfile: docker/Notification.Api.Dockerfile
     image: edusubmit/notification-api:bai8
+    restart: on-failure
     ports:
       - "5300:8080"
     environment:
@@ -44,6 +47,19 @@ services:
       context: .
       dockerfile: docker/Grading.Worker.Dockerfile
     image: edusubmit/grading-worker:bai8
+    restart: on-failure
+    environment:
+      RabbitMq__HostName: rabbitmq
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  analytics-worker:
+    build:
+      context: .
+      dockerfile: docker/Analytics.Worker.Dockerfile
+    image: edusubmit/analytics-worker:bai8
+    restart: on-failure
     environment:
       RabbitMq__HostName: rabbitmq
     depends_on:

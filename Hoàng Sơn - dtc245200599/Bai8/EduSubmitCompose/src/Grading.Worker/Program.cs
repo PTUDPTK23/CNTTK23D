@@ -7,8 +7,24 @@ using RabbitMQ.Client.Events;
 
 var host = Environment.GetEnvironmentVariable("RabbitMq__HostName") ?? "localhost";
 var factory = new ConnectionFactory { HostName = host, ClientProvidedName = $"Grading.Worker-{StudentInfo.Mssv}" };
-await using var connection = await factory.CreateConnectionAsync();
-await using var channel = await connection.CreateChannelAsync();
+IConnection? connection = null;
+var retryDelays = new[] { 1, 2, 4, 8 };
+for (var attempt = 0; connection is null; attempt++)
+{
+    try
+    {
+        connection = await factory.CreateConnectionAsync();
+    }
+    catch (Exception ex) when (attempt < retryDelays.Length)
+    {
+        var jitterMs = Random.Shared.Next(0, 251);
+        var delay = TimeSpan.FromSeconds(retryDelays[attempt]) + TimeSpan.FromMilliseconds(jitterMs);
+        Console.WriteLine($"{StudentInfo.Tag} RabbitMQ chua san sang ({ex.GetType().Name}); thu lai sau {delay.TotalMilliseconds:0} ms ({attempt + 1}/{retryDelays.Length}).");
+        await Task.Delay(delay);
+    }
+}
+await using var ownedConnection = connection;
+await using var channel = await ownedConnection.CreateChannelAsync();
 await channel.QueueDeclareAsync(MessagingNames.GradingQueue, durable: true, exclusive: false, autoDelete: false, arguments: null);
 await channel.ExchangeDeclareAsync(
     exchange: MessagingNames.SubmissionEventsExchange,

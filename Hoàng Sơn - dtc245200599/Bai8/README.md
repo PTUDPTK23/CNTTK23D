@@ -228,3 +228,45 @@ Client kết nối `submission-api:8080` và `notification-api:8080`, nộp bài
 Ảnh minh chứng E6: `anh/B5.png`. RabbitMQ Management đang ở `http://localhost:15672` (`guest` / `guest`); mục Connections hiển thị các kết nối RabbitMQ mang MSSV.
 
 Commit theo PDF: `Bai8 - E6: may khach trong container (B5).`
+
+### E7 – Kiểm thử bằng requests.http
+
+Tệp `EduSubmitCompose/requests.http` có các ca 1–9 theo hướng dẫn. Ca 1–8 đã chạy: health hai API và thông tin Notification.Api trả 200; ca 4 trả 202; ca 5 trả 200 `Graded`, điểm 8 với submission `59904`; ca 6 trả 200 `Processing`; ca 7 trả 404 và ca 8 trả 400. Ca 9 để dành cho PT3. Ảnh B6 nằm ở `anh/B6.png`.
+
+Commit theo PDF: `Bai8 - E7: requests.http EduSubmit (B6).`
+
+## Phần 4 – Phá thử PT1–PT4
+
+Thực hiện các thao tác trên stack ở trạng thái chạy. Ảnh ghi đúng tên trong `anh/`: `PT1a.png`, `PT1b.png`, `PT2a.png`, `PT2b.png`, `PT3a.png`, `PT3b.png`, `PT4.png`. Mỗi ảnh cần chụp màn hình thật thể hiện request/response hoặc lệnh, kết quả và MSSV như mô tả trong PDF. Không dùng ảnh minh họa thay kết quả máy.
+
+### PT1 – Mất phản hồi và Idempotency-Key (OpsDemo)
+
+Từ `OpsDemo/requests.http`, lần lượt bật `lose-reply` ca 12, gửi ca 13 không có khóa, rồi ca 16 xem tasks. Kết quả kiểm tra thực tế: job `59901` có hai task (task 1 và 2) do retry POST không khóa. Sau đó bật `lose-reply` ở ca 14, gửi ca 15 với khóa `dtc245200599-bai-01`, rồi ca 16. Job `59902` chỉ có một task (task 3) và phản hồi ghi `replay: true`. Đây là lỗi bỏ sót phản hồi; khóa khiến lần retry được nhận diện và trả lại kết quả cũ.
+
+Chụp `PT1a.png` thấy phản hồi ca 13 cùng danh sách task; `PT1b.png` thấy phản hồi ca 15 và danh sách task. Các endpoint chạy qua container OpsDemo sau khi build lại image để lấy đúng O10.
+
+### PT2 – Dừng Grading.Worker
+
+Đã dừng worker, chạy realtime-client với `--no-deps` (nó chờ hết hạn), rồi gửi hai yêu cầu ca 4. RabbitMQ `edusubmit.grading.jobs` có 3 tin Ready và 0 consumer. Bật worker lại, log xác nhận các bài đang chờ được xử lý; ví dụ các submission `59902`, `59903`, `59904` lần lượt được chấm. Hàng đợi bền giữ bài trong lúc worker dừng, thể hiện lỗi một phần.
+
+Chụp `PT2a.png` thấy terminal client và tab Queues có Ready/Consumers; `PT2b.png` thấy log worker sau khi bật lại và mã submission.
+
+### PT3 – Dừng RabbitMQ
+
+Khi RabbitMQ dừng, ca 9 trả 503 với `BrokerUnreachableException`, submission `59905` được đánh dấu Failed; ca 1 `/health` vẫn trả 200 Healthy. Sau khi bật lại RabbitMQ, bài mới `59906` trả 202 và worker chấm điểm 6. Điều này cho thấy health endpoint chỉ xác nhận API sống, không bảo đảm phụ thuộc RabbitMQ sẵn sàng.
+
+Chụp `PT3a.png` thấy response ca 9, ca 1 và `docker compose ps`; `PT3b.png` thấy bài mới sau khi RabbitMQ chạy lại cùng kết quả chấm.
+
+### PT4 – Đặt sai RabbitMQ host
+
+Tạm đặt `RabbitMq__HostName: localhost` ở service grading-worker rồi recreate worker. Log thể hiện RabbitMQ không kết nối được và retry với các khoảng xấp xỉ 1, 2, 4 giây; `localhost` trong container là chính container worker, không phải container RabbitMQ. Sau phép thử đã trả cấu hình về `RabbitMq__HostName: rabbitmq` và kiểm tra worker Up. Trong Bài 7 chạy ngoài Docker, localhost trỏ tới máy chạy dịch vụ; trong Compose phải dùng DNS theo tên service.
+
+Chụp `PT4.png` khi cấu hình localhost đang bật, gồm dòng compose, `docker compose ps -a` và log worker. Bản làm việc hiện đã được khôi phục về `rabbitmq`.
+
+## Phần 5 – BT3 và BT4
+
+BT3: Grading.Worker retry kết nối RabbitMQ theo nhịp tăng 1/2/4/8 giây kèm jitter; service Compose có `restart: on-failure`; Submission.Api đánh dấu submission Failed và trả 503 kèm lý do nếu publish không thành công. PT3 xác nhận nhánh RabbitMQ dừng trả 503, health API vẫn Healthy và bài mới hoạt động sau khi broker bật lại.
+
+BT4: thêm `Analytics.Worker` cùng Dockerfile và service Compose. Worker bind vào exchange `edusubmit.submission.events`, nhận `submission.received` và `submission.graded`; log đã xác nhận sự kiện và thống kê `da nhan 5 bai, da cham 5 bai` sau PT3.
+
+Kiểm tra `dotnet build` cho Submission.Api, Grading.Worker, Analytics.Worker và `docker compose config --quiet` đều thành công. Hệ thống được để chạy với cấu hình RabbitMQ đúng để tiếp tục xem trực tiếp; khi hoàn tất chấm, dừng bằng `docker compose down` trong `EduSubmitCompose`.
