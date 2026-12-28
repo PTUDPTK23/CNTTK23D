@@ -1,0 +1,6 @@
+<!-- KTTX2 - Nguyễn Danh Hùng - Đề số 5: Chuẩn bị suất ăn -->
+<Solution>
+  <Project Path="Client/Client.csproj" />
+  <Project Path="Server/Server.csproj" />
+  <Project Path="Worker/Worker.csproj" />
+</Solution>
