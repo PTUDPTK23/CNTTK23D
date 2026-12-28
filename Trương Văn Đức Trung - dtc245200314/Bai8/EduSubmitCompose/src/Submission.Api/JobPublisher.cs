@@ -9,7 +9,7 @@ public sealed class JobPublisher(IConfiguration config) : IAsyncDisposable
     readonly SemaphoreSlim gate = new(1, 1);
     readonly ConnectionFactory factory = new()
     {
-        HostName = config["RabbitMQ:HostName"] ?? "localhost",
+        HostName = config["RabbitMq:HostName"] ?? "localhost",
         ClientProvidedName = $"Submission.Api-{Mssv}",
         AutomaticRecoveryEnabled = false
     };

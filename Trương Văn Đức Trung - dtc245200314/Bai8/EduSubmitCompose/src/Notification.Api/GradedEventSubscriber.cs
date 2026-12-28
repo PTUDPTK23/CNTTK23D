@@ -13,7 +13,7 @@ public sealed class GradedEventSubscriber(IConfiguration config, NotificationSto
     {
         var factory = new ConnectionFactory
         {
-            HostName = config["RabbitMQ:HostName"] ?? "localhost",
+            HostName = config["RabbitMq:HostName"] ?? "localhost",
             ClientProvidedName = $"Notification.Api-{Mssv}"
         };
         await using var connection = await factory.CreateConnectionAsync(ct);

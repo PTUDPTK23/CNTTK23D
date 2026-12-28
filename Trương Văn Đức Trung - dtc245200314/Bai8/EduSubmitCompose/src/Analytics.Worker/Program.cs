@@ -9,7 +9,7 @@ using var stop = new CancellationTokenSource();
 Console.CancelKeyPress += (_, e) => { e.Cancel = true; stop.Cancel(); };
 var factory = new ConnectionFactory
 {
-    HostName = Environment.GetEnvironmentVariable("RabbitMQ__HostName") ?? "localhost",
+    HostName = Environment.GetEnvironmentVariable("RabbitMq__HostName") ?? "localhost",
     ClientProvidedName = $"Analytics.Worker-{Mssv}"
 };
 await using var connection = await factory.CreateConnectionAsync();
