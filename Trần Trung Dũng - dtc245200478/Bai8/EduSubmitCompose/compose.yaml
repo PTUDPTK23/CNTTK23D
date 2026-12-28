@@ -45,3 +45,6 @@ services:
       submission-api: { condition: service_healthy }
       notification-api: { condition: service_healthy }
       grading-worker: { condition: service_started }
+
+volumes:
+  broker-data:
