@@ -1,0 +1,39 @@
+@api = http://localhost:5200
+@noti = http://localhost:5300
+@id = 68301
+
+### 1. Submission health
+GET {{api}}/health
+
+### 2. Notification health
+GET {{noti}}/health
+
+### 3. Notification root
+GET {{noti}}/
+
+### 4. Nop bai
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "dtc245200683", "answerText": "Docker Compose khoi dong ca he thong bang mot lenh." }
+
+### 5. Xem diem
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### 6. Submission API giu Processing
+GET {{api}}/api/submissions/{{id}}
+
+### 7. Bai khong ton tai
+GET {{api}}/api/submissions/99999
+
+### 8. JSON hong
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId":
+
+### 9. RabbitMQ tat
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "dtc245200683", "answerText": "Nop luc RabbitMQ tat" }
