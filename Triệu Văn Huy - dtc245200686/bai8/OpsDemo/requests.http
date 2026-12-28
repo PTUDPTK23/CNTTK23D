@@ -10,3 +10,11 @@ GET {{web}}/health
 
 ### 2. Mong đợi: 200 "Healthy" - WebApi gọi được Backend (Unhealthy nếu Backend tắt)
 GET {{web}}/health/ready
+### 5. Bật lỗi: 2 lần tới Backend trả 503
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 2 }
+
+### 11. Tắt lỗi giả lập
+DELETE {{be}}/admin/fault
