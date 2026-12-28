@@ -1,0 +1,71 @@
+@baseUrl = http://localhost:5000
+
+### 1. GET / - 200
+GET {{baseUrl}}/
+
+### 2. Nop bai hop le - 202 va Location
+# @name accepted
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 7,
+  "studentId": "DTC245200551",
+  "answerText": "RabbitMQ tach bien nhan bai va cham bai thanh hai tien trinh doc lap.",
+  "priority": 1
+}
+
+### 3. Hoi trang thai - 200 Processing; chay ca 2 truoc
+GET {{baseUrl}}{{accepted.response.body.$.statusUrl}}
+
+### 4. Khong ton tai - 404
+GET {{baseUrl}}/api/submissions/999999
+
+### 5. Thieu answerText - 400 (bat buoc)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 7,
+  "studentId": "DTC245200551"
+}
+
+### 6. JSON hong - 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 7. BT1 priority 3 - 202, worker in priority=3
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 7,
+  "studentId": "DTC245200551",
+  "answerText": "Khan cap, bai nop can cham nen qua RabbitMQ.",
+  "priority": 3
+}
+
+### 8. BT1 priority 9 - 400
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 7,
+  "studentId": "DTC245200551",
+  "answerText": "Thu gia tri priority sai.",
+  "priority": 9
+}
+
+### 9. Tat RabbitMQ khi queue da rong, POST sau day - du kien 503
+# docker stop edusubmit-rabbitmq
+# Khoi dong lai: docker start edusubmit-rabbitmq
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 7,
+  "studentId": "DTC245200551",
+  "answerText": "Thu loi ket noi broker khi nop bai."
+}

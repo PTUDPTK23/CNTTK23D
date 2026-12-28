@@ -1,0 +1,63 @@
+@base = http://localhost:5000
+
+### 1. Kiểm tra API
+# Mong đợi: 200 OK
+GET {{base}}/
+
+### 2. Nộp bài hợp lệ
+# Mong đợi: 202 Accepted, Location và Processing
+# @name submitted
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"dtc245200173","answerText":"RabbitMQ giup API va worker giao tiep bat dong bo."}
+
+### 3. Kiểm tra trạng thái
+# Mong đợi: 200 OK, Processing
+GET {{base}}/api/submissions/{{submitted.response.body.$.submissionId}}
+
+### 4. ID không tồn tại
+# Mong đợi: 404 Not Found
+GET {{base}}/api/submissions/999999
+
+### 5. Thiếu answerText (PT1)
+# Mong đợi: 202; worker lỗi, Unacked = 1
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"dtc245200173"}
+
+### 6. JSON hỏng
+# Mong đợi: 400 Bad Request
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 7. Priority hợp lệ
+# Mong đợi: 202, worker log priority=3
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"dtc245200173","answerText":"Bai tap uu tien cao.","priority":3}
+
+### 8. Priority không hợp lệ
+# Mong đợi: 400 Bad Request
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"dtc245200173","answerText":"Bai tap uu tien sai.","priority":9}
+
+### 9. Chấm đồng bộ
+# Mong đợi: 200 OK sau khoảng 2 giây
+POST {{base}}/api/submissions/sync-demo
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"dtc245200173","answerText":"Bai tap cham diem dong bo."}
+
+### 10. Tắt RabbitMQ trước khi POST (PT2)
+# Mong đợi: 500 BrokerUnreachableException
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"dtc245200173","answerText":"Kiem tra broker bi tat."}

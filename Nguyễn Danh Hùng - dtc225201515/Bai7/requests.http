@@ -1,0 +1,33 @@
+### 1. Submission.Api health
+GET http://localhost:5200/
+
+### 2. Notification.Api health
+GET http://localhost:5300/
+
+### 3. Nộp bài hợp lệ - mong đợi 202
+POST http://localhost:5200/api/submissions
+Content-Type: application/json
+
+{"assignmentId":7,"studentId":"dtc225201515","answerText":"Bài làm event-driven dùng topic exchange, queue bền và SignalR."}
+
+### 4. Đọc trạng thái Processing
+GET http://localhost:5200/api/submissions/151501
+
+### 5. Đọc notification sau khi worker chấm - mong đợi 200 Graded
+GET http://localhost:5300/api/submissions/151501/notifications
+
+### 6. Thiếu answerText - mong đợi 400
+POST http://localhost:5200/api/submissions
+Content-Type: application/json
+
+{"assignmentId":7,"studentId":"dtc225201515"}
+
+### 7. Sai assignmentId - mong đợi 400
+POST http://localhost:5200/api/submissions
+Content-Type: application/json
+
+{"assignmentId":0,"studentId":"dtc225201515","answerText":"abc"}
+
+### 8. Sai routing demo
+# Chạy: dotnet run --project src/EventPublisher -- v2
+# Kiểm tra subscriber order.* và order.#

@@ -1,0 +1,9 @@
+﻿CA1 200
+CA2 200 {"service":"Notification.Api","student":"dtc245200583","status":"running"}
+CA3 202 {"submissionId":58301,"status":"Processing","statusUrl":"/api/submissions/58301"}
+CA4 200 {"submissionId":58301,"status":"Processing"}
+CA5 200 {"submissionId":58301,"studentId":"dtc245200583","score":8,"status":"Graded"}
+CA6 404
+CA7 404
+CA8 400 (verified with malformed JSON body)
+CA9 200 (SignalR negotiate returns connectionId and 3 available transports)

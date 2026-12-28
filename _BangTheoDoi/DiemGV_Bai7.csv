@@ -1,0 +1,49 @@
+﻿MSSV,Ho_ten,Chay_duoc_4,Pha_thu_2,Giai_thich_2,Requests_http_1,Git_PR_1,Diem_cong_0.5,Tong_10,Ghi_chu
+dtc225201515,Nguyễn Danh Hùng,0.5,0,0.75,0.5,1,0,2.75,"Code thiếu thành phần; Thiếu/không hợp lệ ảnh B1,B2,B3,B4,B5,B6; 0 điểm PT1,PT2,PT3,PT4; Giải thích 0.75/2 (tạm); requests.http thiếu ca/mã mong đợi"
+dtc245200103,Lãnh Thị Huệ,2,0.25,1.25,0.5,0.75,0.5,5.25,"Thiếu/không hợp lệ ảnh B1,B2,B3,B4; 0 điểm PT1,PT3,PT4; 0,25: PT2 (thiếu dự đoán/giải thích); Giải thích 1.25/2 (tạm); requests.http thiếu ca/mã mong đợi; sửa ngoài thư mục mình"
+dtc245200117,Tạ Hoàng Anh,4,1.25,1.75,1,1,0.5,9.5,"0,25: PT1 (thiếu dự đoán/giải thích), PT2 (thiếu dự đoán/giải thích), PT3 (thiếu dự đoán/giải thích); Giải thích 1.75/2 (tạm)"
+dtc245200152,Nguyễn Đức Mạnh,4,2,2,1,1,0,10,
+dtc245200173,Dương Quốc Huy,4,2,2,1,1,0.5,10,
+dtc245200279,Dương Ngô Hùng,4,2,2,1,1,0.5,10,
+dtc245200285,Đoàn Văn Tuyên,0,0,0,0,0,0,0,"Không có nội dung Bài 7 (nộp lại bài 2, 3)"
+dtc245200314,Trương Văn Đức Trung,4,2,2,1,1,0.5,10,
+dtc245200318,Phan Đức Anh,0,0,0,0,0,0,0,Không có PR Bài 7
+dtc245200332,Trần Thị Thu Phương,0,0,0,0,0,0,0,Không có PR Bài 7
+dtc245200351,Lưu Văn Thành,0,0,0,0,0,0,0,Nộp sau hạn → 0
+dtc245200374,Tô Văn Thịnh,0,0,0,0,0,0,0,Nộp sau hạn → 0
+dtc245200387,Bùi Quang Huy,0,0,0,0,0,0,0,Nộp sau hạn → 0
+dtc245200393,Nguyễn Quang An,0,0,0,0,0,0,0,Không có PR Bài 7
+dtc245200402,Vũ Duy Linh,0,0,0,0,0,0,0,Nộp sau hạn → 0
+dtc245200405,Lê Nguyễn Ngọc Ánh,0,0,0,0,0,0,0,Không có PR Bài 7
+dtc245200411,Nguyễn Thị Lam,3.5,0.5,0,0.5,0.75,0,5.25,"Thiếu/không hợp lệ ảnh B2; 0 điểm PT2,PT3; 0,25: PT1 (thiếu dự đoán/giải thích), PT4 (thiếu dự đoán/giải thích); Giải thích 0/2 (tạm); requests.http thiếu ca/mã mong đợi; 3 commit"
+dtc245200427,Đồng Anh Tuấn,4,1,0.25,0.5,0.75,0,6.5,"0,25: PT1 (thiếu dự đoán/giải thích), PT2 (thiếu dự đoán/giải thích), PT3 (thiếu dự đoán/giải thích), PT4 (thiếu dự đoán/giải thích); Giải thích 0.25/2 (tạm); requests.http thiếu ca/mã mong đợi; 4 commit"
+dtc245200432,Ngô Việt Hoàng,0,0,0,0,0,0,0,Không có PR Bài 7
+dtc245200458,Nguyễn Kim Thành Long,3.5,1,0,1,1,0,6.5,"Thiếu/không hợp lệ ảnh B2; 0,25: PT1 (thiếu dự đoán/giải thích), PT2 (thiếu dự đoán/giải thích), PT3 (thiếu dự đoán/giải thích), PT4 (thiếu dự đoán/giải thích); Giải thích 0/2 (tạm)"
+dtc245200478,Trần Trung Dũng,4,2,1.75,1,1,0.5,10,Giải thích 1.75/2 (tạm)
+dtc245200499,Trần Văn Thưởng,0,0,0,0,0,0,0,Không có PR Bài 7
+dtc245200502,Nguyễn Tuấn Anh,4,2,2,1,1,0.5,10,
+dtc245200528,Hoàng Đức Hiếu,4,2,0,1,1,0.5,8.5,Giải thích 0/2 (tạm)
+dtc245200551,Nguyễn Xuân Hải,4,2,2,1,0.5,0,9.5,1 commit
+dtc245200578,Trần Duy Khánh,0.5,0,0,0,0.5,0,1,"Code thiếu thành phần; Thiếu/không hợp lệ ảnh B1,B2,B3,B4,B5,B6; 0 điểm PT1,PT2,PT3,PT4; Giải thích 0/2 (tạm); requests.http không có; 4 commit; tên PR sai"
+dtc245200583,Nguyễn Thị Quế,3.5,1,0,1,1,0.5,7,"Thiếu/không hợp lệ ảnh B1; 0,25: PT1 (thiếu dự đoán/giải thích), PT2 (thiếu dự đoán/giải thích), PT3 (thiếu dự đoán/giải thích), PT4 (thiếu dự đoán/giải thích); Giải thích 0/2 (tạm)"
+dtc245200599,Hoàng Sơn,2.5,2,0,1,1,0,6.5,"Thiếu/không hợp lệ ảnh B2,B3,B5; Giải thích 0/2 (tạm)"
+dtc245200604,Nguyễn Việt Đô,4,2,2,1,1,0.5,10,
+dtc245200620,Ngô Thị Như Quỳnh,0,0,0,0,0,0,0,Nộp sau hạn → 0
+dtc245200627,Tạ Hải Đăng,0.5,0,0,0,0.5,0,1,"Code thiếu thành phần; Thiếu/không hợp lệ ảnh B1,B2,B3,B4,B5,B6; 0 điểm PT1,PT2,PT3,PT4; Giải thích 0/2 (tạm); requests.http không có; 1 commit"
+dtc245200634,Nguyễn Thành Long,0,0,0,0,0,0,0,Không có PR Bài 7
+dtc245200643,Hà Yến Giang,0,0,0,0,0,0,0,Nộp sau hạn → 0
+dtc245200659,Giáp Phương Nhung,0,0,0,0,0,0,0,Không có PR Bài 7
+dtc245200678,Dương Văn Mạnh,1,0,1.75,1,1,0,4.75,"Thiếu/không hợp lệ ảnh B1,B2,B3,B4,B5,B6; 0 điểm PT1,PT2,PT3,PT4; Giải thích 1.75/2 (tạm)"
+dtc245200686,Triệu Văn Huy,2,0.25,1,1,1,0,5.25,"Thiếu/không hợp lệ ảnh B3,B4,B5,B6; 0 điểm PT1,PT2,PT3; 0,25: PT4; Giải thích 1/2 (tạm)"
+dtc245200697,Tạ Tuấn Anh,0,0,0,0,0,0,0,Nộp sau hạn → 0
+dtc245200714,Dương Thu Huyền,1,0,1.25,1,0.5,0,3.75,"Thiếu/không hợp lệ ảnh B1,B2,B3,B4,B5,B6; 0 điểm PT1,PT2,PT3,PT4; Giải thích 1.25/2 (tạm); 1 commit"
+dtc245200718,Thân Đình Nguyên,0,0,0,0,0,0,0,Nộp sau hạn → 0
+dtc245200722,Nguyễn Văn Phương,4,2,2,1,1,0.5,10,
+dtc245200724,Nguyễn Thành Đạt,4,2,1.75,1,1,0.5,10,Giải thích 1.75/2 (tạm)
+dtc245200730,Đỗ Trọng Dũng,4,2,2,1,1,0.5,10,
+dtc245200822,Nguyễn Giang Huy,0,0,0,0,0,0,0,Không có PR Bài 7
+dtc245200841,Đinh Văn Khu,0,0,0,0,0,0,0,Không có PR Bài 7
+dtc245200842,Nguyễn Hoàng Anh,0,0,0,0,0,0,0,Không có PR Bài 7
+dtc245200843,Đinh Hà Ngọc Minh,2,1.5,2,1,0.75,0,7.25,"Thiếu/không hợp lệ ảnh B1,B3,B5,B6; 0,25: PT2, PT4; ảnh >1MB"
+dtc245200873,Đồng Minh Duy,0,0,0,0,0,0,0,Nộp sau hạn → 0
+dtc245200932,Nguyễn Ngọc Anh,4,2,0.75,1,1,0,8.75,Giải thích 0.75/2 (tạm)
