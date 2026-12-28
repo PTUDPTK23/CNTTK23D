@@ -37,7 +37,6 @@ services:
       context: .
       dockerfile: docker/Grading.Worker.Dockerfile
     image: edusubmit-grading-worker:1.0
-    container_name: edusubmit-${MSSV}-grading-worker
     environment:
       RabbitMq__HostName: rabbitmq
     depends_on:
@@ -77,3 +76,4 @@ services:
 
 volumes:
   rabbitmq-data:
+
