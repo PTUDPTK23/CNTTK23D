@@ -1,0 +1,79 @@
+﻿name: edusubmit-${MSSV}
+
+services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: edusubmit-${MSSV}-rabbitmq
+    hostname: rmq-${MSSV}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  submission-api:
+    build:
+      context: .
+      dockerfile: docker/Submission.Api.Dockerfile
+    image: edusubmit-submission-api:1.0
+    container_name: edusubmit-${MSSV}-submission-api
+    ports:
+      - "5200:8080"
+    environment:
+      RabbitMq__HostName: rabbitmq
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: on-failure
+
+  grading-worker:
+    build:
+      context: .
+      dockerfile: docker/Grading.Worker.Dockerfile
+    image: edusubmit-grading-worker:1.0
+    container_name: edusubmit-${MSSV}-grading-worker
+    environment:
+      RabbitMq__HostName: rabbitmq
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: on-failure
+
+  notification-api:
+    build:
+      context: .
+      dockerfile: docker/Notification.Api.Dockerfile
+    image: edusubmit-notification-api:1.0
+    container_name: edusubmit-${MSSV}-notification-api
+    ports:
+      - "5300:8080"
+    environment:
+      RabbitMq__HostName: rabbitmq
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: on-failure
+
+  realtime-client:
+    build:
+      context: .
+      dockerfile: docker/Submission.RealtimeClient.Dockerfile
+    image: edusubmit-realtime-client:1.0
+    environment:
+      SubmissionApi__BaseUrl: http://submission-api:8080
+      NotificationApi__BaseUrl: http://notification-api:8080
+    depends_on:
+      submission-api:
+        condition: service_healthy
+      notification-api:
+        condition: service_healthy
+    profiles: ["client"]
+
+volumes:
+  rabbitmq-data:
