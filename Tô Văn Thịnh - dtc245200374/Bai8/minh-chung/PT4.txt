@@ -1,0 +1,7 @@
+BAI8 | PT4 | TO VAN THINH
+MSSV: dtc245200374
+WORKDIR: D:\Code_demo\bai1\Tô Văn Thịnh - dtc245200374\Bai8\EduSubmitCompose
+RabbitMQ__HostName=localhost (temporary override)
+[dtc245200374] RabbitMQ chua san sang, thu lai sau 1120 ms
+[dtc245200374] RabbitMQ chua san sang, thu lai sau 2102 ms
+[dtc245200374] RabbitMQ chua san sang, thu lai sau 4168 ms

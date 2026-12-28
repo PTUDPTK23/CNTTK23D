@@ -1,0 +1,11 @@
+BAI8 | B4 | TO VAN THINH
+MSSV: dtc245200374
+WORKDIR: D:\Code_demo\bai1\Tô Văn Thịnh - dtc245200374\Bai8\EduSubmitCompose
+COMMIT: c83c463
+
+NAME                                        SERVICE            STATUS
+edusubmit-dtc245200374-analytics-worker-1   analytics-worker   Up 2 minutes
+edusubmit-dtc245200374-grading-worker-1     grading-worker     Up 2 minutes
+edusubmit-dtc245200374-notification-api-1   notification-api   Up 2 minutes (healthy)
+edusubmit-dtc245200374-rabbitmq-1           rabbitmq           Up 2 minutes (healthy)
+edusubmit-dtc245200374-submission-api-1     submission-api     Up 2 minutes (healthy)

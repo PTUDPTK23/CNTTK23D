@@ -1,0 +1,18 @@
+BAI8 | B6 | TO VAN THINH
+MSSV: dtc245200374
+WORKDIR: D:\Code_demo\bai1\Tô Văn Thịnh - dtc245200374\Bai8\EduSubmitCompose
+COMMIT: c83c463
+
+GET /api/submissions/37403
+{
+  "submissionId": 37403,
+  "status": "Processing"
+}
+GET /api/submissions/37403/notifications
+{
+  "submissionId": 37403,
+  "studentId": "dtc245200374",
+  "score": 8,
+  "status": "Graded",
+  "gradedAt": "2026-12-28T16:23:17.0333039+07:00"
+}

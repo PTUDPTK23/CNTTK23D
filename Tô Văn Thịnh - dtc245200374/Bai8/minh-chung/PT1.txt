@@ -1,0 +1,74 @@
+BAI8 | PT1 | TO VAN THINH
+MSSV: dtc245200374
+WORKDIR: D:\Code_demo\bai1\Tô Văn Thịnh - dtc245200374\Bai8\OpsDemo
+Co khoa: False
+{
+  "student": "dtc245200374",
+  "jobId": 37401,
+  "idempotencyKey": "",
+  "elapsedMs": 1081,
+  "backend": {
+    "taskNo": 2,
+    "jobId": 37401,
+    "title": "Kiem tra B8",
+    "backend": "53ba9207d70b",
+    "replay": false
+  }
+}
+{
+  "student": "dtc245200374",
+  "count": 2,
+  "tasks": [
+    {
+      "taskNo": 1,
+      "jobId": 37401,
+      "title": "Kiem tra B8",
+      "done": false
+    },
+    {
+      "taskNo": 2,
+      "jobId": 37401,
+      "title": "Kiem tra B8",
+      "done": false
+    }
+  ]
+}
+Co khoa: True
+{
+  "student": "dtc245200374",
+  "jobId": 37402,
+  "idempotencyKey": "dtc245200374-bai8-01",
+  "elapsedMs": 1185,
+  "backend": {
+    "taskNo": 3,
+    "jobId": 37402,
+    "title": "Kiem tra B8",
+    "backend": "53ba9207d70b",
+    "replay": true
+  }
+}
+{
+  "student": "dtc245200374",
+  "count": 3,
+  "tasks": [
+    {
+      "taskNo": 1,
+      "jobId": 37401,
+      "title": "Kiem tra B8",
+      "done": true
+    },
+    {
+      "taskNo": 2,
+      "jobId": 37401,
+      "title": "Kiem tra B8",
+      "done": true
+    },
+    {
+      "taskNo": 3,
+      "jobId": 37402,
+      "title": "Kiem tra B8",
+      "done": true
+    }
+  ]
+}
+
