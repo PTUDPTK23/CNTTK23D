@@ -1,0 +1,67 @@
+Kết quả chạy trực tiếp trên Windows, ngày 28/12/2026. Các số liệu được ghi từ HTTP, log và hàng đợi RabbitMQ.
+
+--- client-stopped ---
+[14:12:15] Submission.RealtimeClient (native), exit=2
+[dtc245200314] 14:12:00 Da ket noi SignalR: http://localhost:5300/hubs/submissions
+[dtc245200314] 14:12:00 Da nop submission 31402, status=Processing
+[dtc245200314] 14:12:00 Dang theo doi submission:31402, cho toi da 15 giay...
+[dtc245200314] 14:12:15 Qua thoi gian cho thong bao SubmissionGraded (31402).
+
+
+--- pt2-queues ---
+[14:12:21] RabbitMQ queues (native)
+
+name                                      messages_ready messages_unacknowledged consumers
+----                                      -------------- ----------------------- ---------
+edusubmit.grading.jobs                                 3                       0         0
+edusubmit.notifications.submission-graded              0                       0         1
+
+
+
+--- pt2-worker ---
+[dtc245200314] 14:12:23 Grading.Worker dang nghe edusubmit.grading.jobs
+[dtc245200314] 14:12:23 Nhan submission 31402, dang cham...
+[dtc245200314] 14:12:25 Da cham submission 31402: score=8. Da phat event submission.graded.
+[dtc245200314] 14:12:25 Nhan submission 31403, dang cham...
+[dtc245200314] 14:12:27 Da cham submission 31403: score=8. Da phat event submission.graded.
+[dtc245200314] 14:12:27 Nhan submission 31404, dang cham...
+[dtc245200314] 14:12:29 Da cham submission 31404: score=8. Da phat event submission.graded.
+
+
+--- pt2-after-queues ---
+[14:12:33] RabbitMQ queues (native)
+
+name                                      messages_ready messages_unacknowledged consumers
+----                                      -------------- ----------------------- ---------
+edusubmit.grading.jobs                                 3                       0         0
+edusubmit.notifications.submission-graded              0                       0         1
+
+
+
+--- pt3-submit ---
+[14:12:52] POST http://localhost:5200/api/submissions
+HTTP 503 ServiceUnavailable
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.6.4","title":"Service Unavailable","status":503,"detail":"Broker khong san sang"}
+
+--- pt3-health ---
+[14:12:52] GET http://localhost:5200/health
+HTTP 200 OK
+Healthy
+
+--- pt3-notify-health ---
+[14:12:52] GET http://localhost:5300/health
+HTTP 200 OK
+Healthy
+
+--- pt3-client ---
+[14:13:19] Submission.RealtimeClient (native), exit=0
+[dtc245200314] 14:13:15 Da ket noi SignalR: http://localhost:5300/hubs/submissions
+[dtc245200314] 14:13:17 Da nop submission 31406, status=Processing
+[dtc245200314] 14:13:17 Dang theo doi submission:31406, cho toi da 15 giay...
+[dtc245200314] 14:13:19 SignalR: submission 31406 da cham xong, score=8
+
+
+--- analytics-result ---
+[dtc245200314] 14:13:54 Analytics.Worker dang nghe submission.received + submission.graded
+[dtc245200314] 14:13:56 submission.graded submission=31408
+[dtc245200314] 14:13:56 Thong ke: da nhan 0 bai, da cham 1 bai

@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "Notification.Api": {
+      "commandName": "Project",
+      "applicationUrl": "http://localhost:5300"
+    }
+  }
+}

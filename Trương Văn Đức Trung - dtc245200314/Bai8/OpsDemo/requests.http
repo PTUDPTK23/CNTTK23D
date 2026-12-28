@@ -1,0 +1,84 @@
+@web = http://localhost:5000
+@be = http://localhost:5100
+
+### 1. Mong đợi: WebApi con song
+GET {{web}}/health
+
+### 2. Mong đợi: WebApi goi duoc Backend
+GET {{web}}/health/ready
+
+### 3. Mong đợi: Cau hinh dang dung
+GET {{web}}/api/config
+
+### 4. Mong đợi: WebApi goi Backend
+GET {{web}}/api/status
+
+### 5. Mong đợi: Bat fail 2 lan
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{"mode":"fail","count":2}
+
+### 6. Mong đợi: 200 sau 2 lan thu lai, elapsedMs > 1000
+GET {{web}}/api/status
+
+### 7. Mong đợi: Bat slow 1 lan
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{"mode":"slow","count":1,"delayMs":3000}
+
+### 8. Mong đợi: 200 sau timeout va thu lai
+GET {{web}}/api/status
+
+### 9. Mong đợi: Bat fail 10 lan
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{"mode":"fail","count":10}
+
+### 10. Mong đợi: 503 sau 4 lan thu
+GET {{web}}/api/status
+
+### 11. Mong đợi: Tat loi gia lap, 204
+DELETE {{be}}/admin/fault
+
+### 12. Mong đợi: Bat lose-reply 1 lan
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{"mode":"lose-reply","count":1}
+
+### 13. Mong đợi: PT1a, 201, co the tao 2 task
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{"title":"Nop bai khong co khoa"}
+
+### 14. Mong đợi: Bat lai lose-reply
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{"mode":"lose-reply","count":1}
+
+### 15. Mong đợi: PT1b, 200, replay cung mot task
+POST {{web}}/api/jobs
+Content-Type: application/json
+Idempotency-Key: dtc245200314-bai-01
+
+{"title":"Nop bai co khoa"}
+
+### 16. Mong đợi: Danh sach task va trang thai
+GET {{be}}/api/tasks
+
+### 17. Mong đợi: JSON hong, 400
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{"title":
+
+### 18. Mong đợi: Tao job binh thuong, 201
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{"title":"Nop bai binh thuong"}

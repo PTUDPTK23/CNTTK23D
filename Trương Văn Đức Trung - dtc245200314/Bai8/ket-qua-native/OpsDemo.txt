@@ -1,0 +1,96 @@
+Kết quả HTTP khi chạy .NET trực tiếp trên Windows, ngày 28/12/2026.
+
+--- ops01 ---
+[14:10:38] GET http://localhost:5000/health
+HTTP 200 OK
+Healthy
+
+--- ops02 ---
+[14:10:38] GET http://localhost:5000/health/ready
+HTTP 200 OK
+Healthy
+
+--- ops03 ---
+[14:10:38] GET http://localhost:5000/api/config
+HTTP 200 OK
+{"student":"dtc245200314","runMode":"appsettings.json","backendUrl":"http://localhost:5100","machine":"MSI"}
+
+--- ops04 ---
+[14:10:38] GET http://localhost:5000/api/status
+HTTP 200 OK
+{"student":"dtc245200314","webapi":"MSI","elapsedMs":13,"backend":{"student":"dtc245200314","backend":"MSI","processId":11460,"calls":2,"tasksReceived":0,"tasksProcessed":0}}
+
+--- ops05 ---
+[14:10:38] POST http://localhost:5100/admin/fault
+HTTP 200 OK
+{"student":"dtc245200314","fault":{"mode":"fail","count":2,"delayMs":3000}}
+
+--- ops06 ---
+[14:10:41] GET http://localhost:5000/api/status
+HTTP 200 OK
+{"student":"dtc245200314","webapi":"MSI","elapsedMs":3194,"backend":{"student":"dtc245200314","backend":"MSI","processId":11460,"calls":5,"tasksReceived":0,"tasksProcessed":0}}
+
+--- ops07 ---
+[14:10:41] POST http://localhost:5100/admin/fault
+HTTP 200 OK
+{"student":"dtc245200314","fault":{"mode":"slow","count":1,"delayMs":3000}}
+
+--- ops08 ---
+[14:10:44] GET http://localhost:5000/api/status
+HTTP 200 OK
+{"student":"dtc245200314","webapi":"MSI","elapsedMs":2993,"backend":{"student":"dtc245200314","backend":"MSI","processId":11460,"calls":7,"tasksReceived":0,"tasksProcessed":0}}
+
+--- ops09 ---
+[14:10:44] POST http://localhost:5100/admin/fault
+HTTP 200 OK
+{"student":"dtc245200314","fault":{"mode":"fail","count":10,"delayMs":3000}}
+
+--- ops10 ---
+[14:10:52] GET http://localhost:5000/api/status
+HTTP 503 ServiceUnavailable
+{"type":"https://tools.ietf.org/html/rfc9110#section-15.6.4","title":"Backend khong tra loi","status":503,"detail":"Sau 7253 ms. Loi: HttpRequestException"}
+
+--- ops11 ---
+[14:10:52] DELETE http://localhost:5100/admin/fault
+HTTP 204 NoContent
+
+
+--- ops12 ---
+[14:10:52] POST http://localhost:5100/admin/fault
+HTTP 200 OK
+{"student":"dtc245200314","fault":{"mode":"lose-reply","count":1,"delayMs":3000}}
+
+--- ops13 ---
+[14:10:53] POST http://localhost:5000/api/jobs
+HTTP 201 Created
+{"student":"dtc245200314","jobId":31401,"idempotencyKey":"","elapsedMs":948,"backend":{"taskNo":2,"jobId":31401,"title":"Nop bai khong co khoa","backend":"MSI","replay":false}}
+
+--- ops16a ---
+[14:10:53] GET http://localhost:5100/api/tasks
+HTTP 200 OK
+{"student":"dtc245200314","count":2,"tasks":[{"taskNo":1,"jobId":31401,"title":"Nop bai khong co khoa","done":false},{"taskNo":2,"jobId":31401,"title":"Nop bai khong co khoa","done":false}]}
+
+--- ops14 ---
+[14:10:53] POST http://localhost:5100/admin/fault
+HTTP 200 OK
+{"student":"dtc245200314","fault":{"mode":"lose-reply","count":1,"delayMs":3000}}
+
+--- ops15 ---
+[14:10:54] POST http://localhost:5000/api/jobs
+HTTP 200 OK
+{"student":"dtc245200314","jobId":31402,"idempotencyKey":"dtc245200314-bai-01","elapsedMs":1107,"backend":{"taskNo":3,"jobId":31402,"title":"Nop bai co khoa","backend":"MSI","replay":true}}
+
+--- ops16b ---
+[14:10:54] GET http://localhost:5100/api/tasks
+HTTP 200 OK
+{"student":"dtc245200314","count":3,"tasks":[{"taskNo":1,"jobId":31401,"title":"Nop bai khong co khoa","done":false},{"taskNo":2,"jobId":31401,"title":"Nop bai khong co khoa","done":false},{"taskNo":3,"jobId":31402,"title":"Nop bai co khoa","done":false}]}
+
+--- ops17 ---
+[14:10:54] POST http://localhost:5000/api/jobs
+HTTP 400 BadRequest
+
+
+--- ops18 ---
+[14:10:54] POST http://localhost:5000/api/jobs
+HTTP 201 Created
+{"student":"dtc245200314","jobId":31403,"idempotencyKey":"","elapsedMs":2,"backend":{"taskNo":4,"jobId":31403,"title":"Nop bai binh thuong","backend":"MSI","replay":false}}
