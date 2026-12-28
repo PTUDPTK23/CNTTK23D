@@ -63,3 +63,11 @@ Ca 3 lần lượt phải trả `appsettings.json`, `bien-moi-truong`, rồi `do
 BackendWorker cung cấp `GET /health`. WebApi có hai kiểm tra: `/health` chỉ xác nhận tiến trình đang sống, còn `/health/ready` gọi `/health` của Backend để xác nhận có thể xử lý công việc. Gửi ca 1 và 2 trong `requests.http`; lúc hai dịch vụ chạy bình thường, cả hai phải trả `200 Healthy`.
 
 Dừng BackendWorker bằng `Ctrl+C`, rồi gửi ca 1 và 2 lại: ca 1 vẫn `200 Healthy`, ca 2 trả `503 Unhealthy`. Khởi động lại BackendWorker để readiness trở lại Healthy. Đây là bước health check trước Docker; O7 dùng chế độ `--health` trong HEALTHCHECK.
+
+### O6 – BackendWorker đầy đủ: công tắc lỗi, task, worker nền, dừng êm
+
+BackendWorker nay có ba kiểu lỗi mô phỏng (`fail`, `slow`, `lose-reply`), API nhận task có `Idempotency-Key`, API xem danh sách task, và `DemoWorkerService` chạy nền xử lý task mỗi `TaskIntervalSeconds`. Worker ghi log có cấu trúc; khi dừng, nó xử lý nốt task còn lại và ghi log tạm biệt. Thời gian dừng tối đa của host là 8 giây.
+
+Ca 5 trong `requests.http` bật lỗi `fail` cho hai yêu cầu tiếp theo. Gửi ca 5, rồi gửi ca 4 ba lần: hai lần đầu mong đợi `503`, lần thứ ba `200`. Terminal BackendWorker ghi log bật lỗi và từng yêu cầu. Gửi ca 11 để tắt lỗi.
+
+Commit theo PDF: `Bai8 - O6: Backend day du, cong tac loi.`
