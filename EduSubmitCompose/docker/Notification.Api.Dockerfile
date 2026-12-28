@@ -1,4 +1,4 @@
-﻿FROM https://microsoft.com AS build
+FROM https://microsoft.com AS build
 WORKDIR /src
 COPY src/EduSubmit.Contracts/EduSubmit.Contracts.csproj src/EduSubmit.Contracts/
 COPY src/Notification.Api/Notification.Api.csproj       src/Notification.Api/
