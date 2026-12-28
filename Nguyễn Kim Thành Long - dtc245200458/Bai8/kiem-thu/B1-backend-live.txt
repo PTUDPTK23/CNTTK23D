@@ -1,0 +1,14 @@
+PS> dotnet run --no-build --project OpsDemo/src/BackendWorker
+Using launch settings from OpsDemo\src\BackendWorker\Properties\launchSettings.json...
+info: DemoWorkerService[0]
+      [dtc245200458] Worker bat dau. PID=22640, May=ASUS-2025
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:5100
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Development
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: D:\git\CNTTK23D\Nguyễn Kim Thành Long - dtc245200458\Bai8\OpsDemo\src\BackendWorker
+info: Program[0]
+      [dtc245200458] Nhan GET /api/work lan 1 (loi gia lap: none)

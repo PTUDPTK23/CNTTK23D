@@ -1,0 +1,6 @@
+ Container edusubmit-dtc245200458-realtime-client-run-df1dc013efb2 Creating
+ Container edusubmit-dtc245200458-realtime-client-run-df1dc013efb2 Created
+[dtc245200458] Da ket noi SignalR: http://notification-api:8080/hubs/submissions
+[dtc245200458] [09:50:13] Da nop submission 45803, status=Processing
+[dtc245200458] Dang theo doi submission:45803, cho toi da 15 giay...
+[dtc245200458] Qua thoi gian cho thong bao SubmissionGraded.
