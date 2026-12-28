@@ -31,16 +31,30 @@ Tại `EduSubmitCompose` chạy `docker compose --profile client build`, `docker
 - PT3 dừng `rabbitmq`, gửi ca 9 và ca 1, xem `docker compose ps`. Bật lại broker, đợi dịch vụ sẵn sàng rồi gửi bài mới.
 - PT4 đổi riêng `RabbitMq__HostName` của worker sang `localhost`, chạy lại và xem `docker compose ps -a` cùng log worker. Khôi phục giá trị `rabbitmq` sau thử nghiệm.
 
+## Kết quả chạy thực tế
+
+Hai solution biên dịch thành công với 0 lỗi và 0 cảnh báo. `docker compose config --quiet` trả mã 0 ở cả hai thư mục. Lệnh `docker compose up -d --build` ở cả hai thư mục trả mã 1 do không kết nối được Linux Engine. Docker Desktop khi mở báo thiếu khóa cài đặt. Vì vậy các kết quả dưới đây được đo bằng .NET và RabbitMQ chạy trực tiếp trên Windows. Chưa xác nhận được việc tạo container, image và mạng Compose.
+
+- [OpsDemo – các ca HTTP](ket-qua-native/OpsDemo.txt) và [log retry](ket-qua-native/Retry.txt). Ca 6 trả 200 sau 3194 ms khi hai lần đầu trả 503. Ca 8 trả 200 sau 2993 ms khi một lần gọi bị chậm. Ca 10 trả 503 khi lỗi kéo dài.
+- [EduSubmit – các ca HTTP](ket-qua-native/EduSubmit.txt). Bài 31407 được chấm 8 điểm, Notification.Api trả `Graded` còn Submission.Api giữ `Processing` theo thiết kế Bài 7. Ca không tồn tại trả 404 và JSON hỏng trả 400.
+- [Phá thử và log](ket-qua-native/PhatThu.txt). Máy khách nhận điểm 8 qua SignalR cho bài 31401. Analytics.Worker cũng nhận sự kiện chấm bài 31408 khi chạy trực tiếp.
+
+### Đối chiếu dự đoán
+
+| Ca | Kết quả và giải thích |
+| --- | --- |
+| PT1a | Job 31401 tạo task 1 và 2. Backend trả 500 sau khi lưu task 1, WebApi thử lại POST rồi nhận 201. Đây là lỗi mất phản hồi sau khi xử lý. |
+| PT1b | Job 31402 chỉ có task 3. Lần thử lại dùng cùng khóa `dtc245200314-bai-01`, nhận 200 với `replay=true`. Kết quả phù hợp dự đoán. |
+| PT2a/b | Khi worker dừng, hàng `edusubmit.grading.jobs` có Ready 3 và Consumers 0. Máy khách hết thời gian chờ. Sau khi bật lại, log ghi lần lượt 31402, 31403 và 31404, mỗi bài 8 điểm. Hàng bền giữ các job trong khi worker ngừng. |
+| PT3a/b | Khi broker dừng, POST trả 503. Cả hai đường `/health` vẫn trả 200 vì chỉ kiểm tra tiến trình API. Sau khi bật broker, bài 31406 nhận 8 điểm qua SignalR. Các thành phần còn chạy có trạng thái riêng và cùng phụ thuộc vào broker. |
+| PT4 | Chưa chạy được thí nghiệm trong container vì Docker Engine không hoạt động. Trong Compose, `localhost` trỏ tới chính worker. Giá trị `rabbitmq` dùng tên dịch vụ trong mạng Compose. Cần kiểm tra bằng `docker compose ps -a` và log khi Engine hoạt động. |
+
 ## Ba câu giải thích
 
-1. Image là gói dùng để tạo container. Container là một lần chạy image với tiến trình và trạng thái riêng. Dùng `docker images` và `docker compose ps` để đối chiếu khi Docker hoạt động.
-2. `localhost` bên trong worker chỉ chính container worker. Tên `rabbitmq` được Compose phân giải tới dịch vụ RabbitMQ. Khi chạy .NET trực tiếp trên máy, `localhost` có thể trỏ tới broker chạy trên cùng máy.
-3. PT1 mô phỏng mất phản hồi sau khi xử lý. Thử lại POST có thể tạo trùng. Idempotency-Key giúp Backend nhận lại kết quả đã lưu cho cùng khóa.
+1. Image là gói dùng để tạo container. Container là một lần chạy image với tiến trình và trạng thái riêng. Trên máy này `docker images` và `docker compose ps` chưa lấy được dữ liệu vì Engine chưa chạy. Hai lần `docker compose config --quiet` đã thành công.
+2. `localhost` trong container worker chỉ chính worker. Tên `rabbitmq` được Compose phân giải tới dịch vụ RabbitMQ. Trong lần chạy trực tiếp, cả worker và broker ở cùng máy nên `localhost` hoạt động. PT4 trong Compose còn cần kiểm tra khi Engine hoạt động.
+3. PT1a là lỗi mất phản hồi sau khi đã xử lý. Job 31401 tạo hai task, số 1 và 2. Với cùng khóa ở PT1b, job 31402 chỉ tạo task 3 và trả lại kết quả đã lưu khi thử lại.
 
-## Kết quả kiểm tra
+## Ảnh và giới hạn
 
-Chưa ghi kết quả thực nghiệm.
-
-## Bằng chứng
-
-Ảnh được lưu trong thư mục `anh`. Chỉ sử dụng ảnh từ lần chạy thực tế và ghi rõ chế độ chạy.
+Chưa có ảnh B1–B6 và PT1a–PT4. Hộp thoại Windows che bảng theo dõi lúc chụp, còn Docker Engine chưa khởi động được. Các kết quả chạy trực tiếp được lưu ở thư mục `ket-qua-native`. Khi Docker hoạt động, chạy theo hướng dẫn và lưu ảnh thật vào [anh](anh/).

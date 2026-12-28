@@ -1,0 +1,48 @@
+Kết quả HTTP và máy khách khi chạy .NET và RabbitMQ trực tiếp trên Windows, ngày 28/12/2026.
+
+--- edu01 ---
+[14:13:47] GET http://localhost:5200/health
+HTTP 200 OK
+Healthy
+
+--- edu02 ---
+[14:13:47] GET http://localhost:5300/health
+HTTP 200 OK
+Healthy
+
+--- edu03 ---
+[14:13:47] GET http://localhost:5300/
+HTTP 200 OK
+{"service":"Notification.Api","student":"dtc245200314","machine":"MSI","status":"running"}
+
+--- edu04 ---
+[14:13:47] POST http://localhost:5200/api/submissions
+HTTP 202 Accepted
+{"submissionId":31407,"status":"Processing","statusUrl":"/api/submissions/31407"}
+
+--- edu05 ---
+[14:13:51] GET http://localhost:5300/api/submissions/31407/notifications
+HTTP 200 OK
+{"submissionId":31407,"studentId":"dtc245200314","score":8,"status":"Graded","gradedAt":"2026-12-28T07:13:49.5993311+00:00"}
+
+--- edu06 ---
+[14:13:51] GET http://localhost:5200/api/submissions/31407
+HTTP 200 OK
+{"submissionId":31407,"status":"Processing"}
+
+--- edu07 ---
+[14:13:51] GET http://localhost:5200/api/submissions/99999
+HTTP 404 NotFound
+
+
+--- edu08 ---
+[14:13:51] POST http://localhost:5200/api/submissions
+HTTP 400 BadRequest
+
+
+--- client-initial ---
+[14:11:45] Submission.RealtimeClient (native), exit=0
+[dtc245200314] 14:11:41 Da ket noi SignalR: http://localhost:5300/hubs/submissions
+[dtc245200314] 14:11:43 Da nop submission 31401, status=Processing
+[dtc245200314] 14:11:43 Dang theo doi submission:31401, cho toi da 15 giay...
+[dtc245200314] 14:11:45 SignalR: submission 31401 da cham xong, score=8

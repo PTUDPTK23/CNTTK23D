@@ -1,0 +1,10 @@
+Các dòng log thử lại thực tế từ WebApi chạy trực tiếp.
+
+      [dtc245200314] Thu lai lan 1 sau 1067 ms. Ly do: HTTP 503
+      [dtc245200314] Thu lai lan 2 sau 2087 ms. Ly do: HTTP 503
+      [dtc245200314] Thu lai lan 1 sau 919 ms. Ly do: TimeoutRejectedException
+      [dtc245200314] Thu lai lan 1 sau 1038 ms. Ly do: HTTP 503
+      [dtc245200314] Thu lai lan 2 sau 1967 ms. Ly do: HTTP 503
+      [dtc245200314] Thu lai lan 3 sau 4191 ms. Ly do: HTTP 503
+      [dtc245200314] Thu lai lan 1 sau 910 ms. Ly do: HTTP 500
+      [dtc245200314] Thu lai lan 1 sau 1074 ms. Ly do: HTTP 500
