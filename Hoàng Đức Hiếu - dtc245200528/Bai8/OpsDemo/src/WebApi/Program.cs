@@ -3,6 +3,8 @@
 using System.Diagnostics;
 using System.Net;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Http.Resilience;
+using Polly;
 
 // Chế độ tự khám cho HEALTHCHECK của Docker (image aspnet:10.0 không có curl)
 if (args.Contains("--health"))
@@ -33,10 +35,29 @@ var runMode = builder.Configuration["RunMode"] ?? "(khong co)";
 builder.Services.AddHealthChecks()
     .AddCheck<BackendReachableCheck>("backend", tags: ["ready"]);
 
+ILogger? retryLogger = null;   // gán sau khi Build, dùng trong OnRetry
 builder.Services.AddHttpClient("Backend", client =>
 {
+    // Không đặt client.Timeout ở đây: nó bao trùm cả các lần thử lại và sẽ cắt ngang retry
     client.BaseAddress = new Uri(backendUrl);
-    client.Timeout = TimeSpan.FromSeconds(5);   // tạm thời, bước O9 thay bằng timeout + retry
+})
+.AddStandardResilienceHandler(options =>
+{
+    options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(2);        // mỗi lần thử
+    options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(15);  // cả chuỗi thử
+    options.Retry.MaxRetryAttempts = 3;                              // 1 lần đầu + 3 lần thử lại
+    options.Retry.BackoffType = DelayBackoffType.Exponential;        // chờ ~1 s, ~2 s, ~4 s
+    options.Retry.Delay = TimeSpan.FromSeconds(1);
+    options.Retry.UseJitter = true;
+    options.Retry.OnRetry = args =>
+    {
+        var reason = args.Outcome.Exception?.GetType().Name
+                     ?? $"HTTP {(int)args.Outcome.Result!.StatusCode}";
+        retryLogger?.LogWarning(
+            "{Tag} Thu lai lan {Attempt} sau {DelayMs} ms. Ly do: {Reason}",
+            StudentInfo.Tag, args.AttemptNumber + 1, (int)args.RetryDelay.TotalMilliseconds, reason);
+        return ValueTask.CompletedTask;
+    };
 });
 
 // Client riêng cho kiểm tra sức khỏe: hỏi 1 lần, không thử lại
@@ -47,6 +68,7 @@ builder.Services.AddHttpClient("BackendNoRetry", c =>
 });
 
 var app = builder.Build();
+retryLogger = app.Logger;
 
 app.Logger.LogInformation("{Tag} WebApi khoi dong. RunMode={RunMode}, BackendUrl={BackendUrl}, May={Machine}",
     StudentInfo.Tag, runMode, backendUrl, Environment.MachineName);
@@ -73,13 +95,17 @@ app.MapGet("/api/status", async (IHttpClientFactory factory, CancellationToken c
     try
     {
         var backend = await http.GetFromJsonAsync<BackendWork>("/api/work", ct);
+        app.Logger.LogInformation("{Tag} /api/status OK sau {ElapsedMs} ms", StudentInfo.Tag, sw.ElapsedMilliseconds);
         return Results.Ok(new { student = StudentInfo.Mssv, webapi = Environment.MachineName, elapsedMs = sw.ElapsedMilliseconds, backend });
     }
-    catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+    catch (Exception ex) when (ex is HttpRequestException or TimeoutException or TaskCanceledException
+                                  or Polly.Timeout.TimeoutRejectedException)
     {
+        app.Logger.LogError("{Tag} /api/status THAT BAI sau {ElapsedMs} ms: {Error}",
+            StudentInfo.Tag, sw.ElapsedMilliseconds, ex.GetType().Name);
         return Results.Problem(
             title: "Backend khong tra loi",
-            detail: $"Sau {sw.ElapsedMilliseconds} ms. Loi: {ex.GetType().Name}",
+            detail: $"Da thu toi da 4 lan trong {sw.ElapsedMilliseconds} ms. Loi cuoi: {ex.GetType().Name}",
             statusCode: StatusCodes.Status503ServiceUnavailable);
     }
 });
