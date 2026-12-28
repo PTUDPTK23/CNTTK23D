@@ -4,7 +4,7 @@
 ## Get latest from `dotnet new gitignore`
 
 # dotenv files
-.env
+# .env chỉ chứa MSSV, đề yêu cầu nộp nên không chặn
 
 # User-specific files
 *.rsuser
