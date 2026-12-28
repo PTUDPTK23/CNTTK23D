@@ -1,0 +1,2 @@
+﻿OpsDemo O5 - Compose dependency
+Compose starts backendworker before webapi using depends_on. Screenshot B2 records the two services running together through Docker Compose.
