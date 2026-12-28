@@ -1,0 +1,5 @@
+# Chỉ ghép tệp này khi chạy PT4
+services:
+  grading-worker:
+    environment:
+      RabbitMq__HostName: localhost
