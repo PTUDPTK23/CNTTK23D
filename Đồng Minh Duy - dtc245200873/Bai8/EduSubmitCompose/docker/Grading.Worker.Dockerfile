@@ -1,0 +1,11 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+COPY src/Contracts/ Contracts/
+COPY src/Grading.Worker/Grading.Worker.csproj Grading.Worker/
+RUN dotnet restore Grading.Worker/Grading.Worker.csproj
+COPY src/Grading.Worker/ Grading.Worker/
+RUN dotnet publish Grading.Worker/Grading.Worker.csproj -c Release -o /app --no-restore /p:UseAppHost=false
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+WORKDIR /app
+COPY --from=build /app .
+ENTRYPOINT ["dotnet","Grading.Worker.dll"]
