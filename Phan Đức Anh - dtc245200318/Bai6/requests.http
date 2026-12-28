@@ -1,0 +1,59 @@
+@baseUrl = http://localhost:5000
+
+### 1. Kiểm tra API
+GET {{baseUrl}}/
+
+### 2. Nộp bài ưu tiên cao (BT1)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "DTC245200318",
+  "answerText": "RabbitMQ nhận bài bền vững; worker đọc và xác nhận sau khi chấm xong.",
+  "priority": 3
+}
+
+### 3. Nộp bài ưu tiên thấp
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "DTC245200318",
+  "answerText": "Bài ưu tiên thấp để kiểm tra thứ tự trong hàng đợi.",
+  "priority": 1
+}
+
+### 4. Kiểm tra trạng thái (thay 1001 bằng submissionId trong phản hồi 202)
+GET {{baseUrl}}/api/submissions/1001
+
+### 5. Bài không tồn tại
+GET {{baseUrl}}/api/submissions/999999
+
+### 6. Thiếu answerText (bắt buộc trong bảng phá thử)
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "DTC245200318",
+  "priority": 1
+}
+
+### 7. Priority ngoài miền 1..3
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 6,
+  "studentId": "DTC245200318",
+  "answerText": "priority không hợp lệ",
+  "priority": 9
+}
+
+### 8. JSON sai cú pháp
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 6, "studentId": "DTC245200318", "answerText":

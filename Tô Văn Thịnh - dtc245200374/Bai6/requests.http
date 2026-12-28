@@ -1,0 +1,49 @@
+@baseUrl = http://localhost:5000
+@submissionId = 1001
+
+### GET /
+# Mong đợi: HTTP 200, dịch vụ EduSubmit đang chạy.
+GET {{baseUrl}}/
+
+### Nộp bài hợp lệ với priority 3 (BT1)
+# Mong đợi: HTTP 202 và statusUrl. Worker in priority=3.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"Bai nop mau de kiem tra worker cham bai qua hang doi.","priority":3}
+
+### Tra cứu trạng thái (đổi submissionId theo phản hồi POST)
+# Mong đợi: HTTP 200, Processing ở bản giáo trình.
+GET {{baseUrl}}/api/submissions/{{submissionId}}
+
+### ID không có
+# Mong đợi: HTTP 404.
+GET {{baseUrl}}/api/submissions/9999
+
+### Thiếu answerText (PT1)
+# Mong đợi: HTTP 202, worker báo thiếu nội dung và giữ Unacked = 1.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SVPT1"}
+
+### JSON hỏng
+# Mong đợi: HTTP 400, không vào hàng đợi.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### Priority 9 (BT1)
+# Mong đợi: HTTP 400, không vào hàng đợi.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV009","answerText":"Kiem tra muc uu tien sai.","priority":9}
+
+### Broker đã tắt (PT2)
+# Mong đợi: HTTP 500 BrokerUnreachableException khi RabbitMQ dừng.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SVPT2","answerText":"Kiem tra khi RabbitMQ tam dung."}

@@ -1,0 +1,87 @@
+@host = http://localhost:5000
+
+### 1. Thong tin dich vu | 200
+GET {{host}}/
+
+### 2. REST day du de doi chieu | 200
+GET {{host}}/api/assignments
+
+### 3. Sinh vien | 200
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignments { id title isOpen } }"}
+
+### 4. Giang vien | 200
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":"query { assignments { id title dueDate submissionCount } }"}
+
+### 5. Truong score | 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { id score } }"}
+
+### 6. Truy van rong | 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":""}
+
+### 7. Sai hoa thuong | 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { Title } }"}
+
+### 8. Thieu Content-Type | 415
+POST {{host}}/graphql
+
+{"query":"{ assignments { id } }"}
+
+### 9. GET GraphQL | 405
+GET {{host}}/graphql?query=%7Bassignments%7Bid%7D%7D
+
+### 10. Argument chua duoc ho tro | 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignment(id: 1) { title } }"}
+
+### 11. Field trung | 200
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { id id title } }"}
+
+### 12. Truong goc la | 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":"query { banana { id } assignments { id } }"}
+
+### 13. Sai khoa JSON | 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"q":"{ assignments { id } }"}
+
+### 14. BT1 diem toi da | 200
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { id title maxPoints } }"}
+
+### 15. BT2 truong long | 200
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { title submissions { studentCode status } } }"}
+
+### 16. BT2 ten truong con la | 400
+POST {{host}}/graphql
+Content-Type: application/json
+
+{"query":"{ assignments { submissions { score } } }"}
