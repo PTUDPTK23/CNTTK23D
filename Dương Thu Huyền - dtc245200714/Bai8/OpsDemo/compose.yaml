@@ -1,0 +1,31 @@
+name: opsdemo-${MSSV}
+services:
+  backendworker:
+    build:
+      context: .
+      dockerfile: docker/BackendWorker.Dockerfile
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      LoseReply: "false"
+    ports: ["5100:8080"]
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/8080"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  webapi:
+    build:
+      context: .
+      dockerfile: docker/WebApi.Dockerfile
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      Backend__Url: http://backendworker:8080
+      RunMode: docker-compose
+    ports: ["5101:8080"]
+    depends_on:
+      backendworker: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/8080"]
+      interval: 5s
+      timeout: 3s
+      retries: 12

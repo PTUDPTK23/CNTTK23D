@@ -1,0 +1,60 @@
+name: edusubmit-${MSSV}
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    hostname: rmq-${MSSV}
+    ports: ["5672:5672", "15672:15672"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  submission-api:
+    build: { context: ., dockerfile: docker/Submission.Api.Dockerfile }
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      RabbitMq__HostName: rabbitmq
+    ports: ["5200:8080"]
+    depends_on:
+      rabbitmq: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/8080"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  notification-api:
+    build: { context: ., dockerfile: docker/Notification.Api.Dockerfile }
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      RabbitMq__HostName: rabbitmq
+    ports: ["5300:8080"]
+    depends_on:
+      rabbitmq: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/8080"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  grading-worker:
+    build: { context: ., dockerfile: docker/Grading.Worker.Dockerfile }
+    environment:
+      RabbitMq__HostName: rabbitmq
+    depends_on:
+      rabbitmq: { condition: service_healthy }
+    restart: on-failure
+  realtime-client:
+    build: { context: ., dockerfile: docker/Submission.RealtimeClient.Dockerfile }
+    command: ["http://submission-api:8080", "http://notification-api:8080"]
+    profiles: ["client"]
+    depends_on:
+      submission-api: { condition: service_healthy }
+      notification-api: { condition: service_healthy }
+      grading-worker: { condition: service_started }
+  analytics-worker:
+    build: { context: ., dockerfile: docker/Analytics.Worker.Dockerfile }
+    profiles: ["analytics"]
+    environment:
+      RabbitMq__HostName: rabbitmq
+    depends_on:
+      rabbitmq: { condition: service_healthy }
+    restart: on-failure

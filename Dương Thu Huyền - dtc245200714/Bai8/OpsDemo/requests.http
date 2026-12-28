@@ -1,0 +1,55 @@
+@web = http://localhost:5101
+@backend = http://localhost:5100
+### 1 Mong doi 200 - Web health
+GET {{web}}/health
+### 2 Mong doi 200 - Backend health
+GET {{backend}}/health
+### 3 Mong doi 200 - runMode docker-compose khi dung Compose
+GET {{web}}/api/status
+### 4 Mong doi 200 - student dtc245200714
+GET {{web}}/api/status
+### 5 Mong doi 200 - ready
+GET {{backend}}/health/ready
+### 6 Mong doi 200 - status va elapsedMs
+GET {{web}}/api/status
+### 7 Mong doi 200 - tao job
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{"text":"Bai tap 8"}
+### 8 Mong doi 200 - tao job co khoa
+POST {{web}}/api/jobs
+Content-Type: application/json
+Idempotency-Key: bai8-714-demo
+
+{"text":"Bai tap co khoa"}
+### 9 Mong doi 200 - phat lai cung taskNumber nhu ca 8
+POST {{web}}/api/jobs
+Content-Type: application/json
+Idempotency-Key: bai8-714-demo
+
+{"text":"Bai tap co khoa"}
+### 10 Mong doi 200 - danh sach job
+GET {{backend}}/api/jobs
+### 11 Mong doi 400 - text rong
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{"text":""}
+### 12 Mong doi 200 - bat mat phan hoi khi khoi dong backend voi LoseReply=true
+GET {{web}}/api/status
+### 13 Mong doi 504 - POST khong khoa khi mat phan hoi da bat
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{"text":"PT1 khong khoa"}
+### 14 Mong doi 200 - khoi dong lai backend voi LoseReply=true truoc ca 15
+GET {{backend}}/health
+### 15 Mong doi 200 - retry co khoa khi mat phan hoi da bat
+POST {{web}}/api/jobs
+Content-Type: application/json
+Idempotency-Key: pt1-714
+
+{"text":"PT1 co khoa"}
+### 16 Mong doi 200 - dem task
+GET {{backend}}/api/jobs

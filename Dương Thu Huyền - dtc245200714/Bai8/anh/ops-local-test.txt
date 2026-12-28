@@ -1,0 +1,4 @@
+Bai 8 | dtc245200714 | Local .NET test
+GET /api/status -> 200 {'student': 'dtc245200714', 'runMode': 'local', 'elapsedMs': 4, 'backend': {'student': 'dtc245200714', 'tasks': 0}}
+POST with key -> (200, {'jobId': '714-1', 'taskNumber': 1, 'text': 'Bai 8'}); replay -> (200, {'jobId': '714-1', 'taskNumber': 1, 'text': 'Bai 8'})
+GET /api/jobs -> 200 [{'jobId': '714-1', 'taskNumber': 1, 'text': 'Bai 8'}]
