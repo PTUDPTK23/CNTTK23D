@@ -42,3 +42,43 @@ GET {{web}}/api/status
 
 ### 11. Tắt lỗi giả lập
 DELETE {{be}}/admin/fault
+
+### 12. Bật lỗi mất phản hồi sau khi Backend đã xử lý xong
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 13. (PT1a) POST không có Idempotency-Key; dự đoán trước khi gửi
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title": "Nop bai khong co khoa" }
+
+### 14. Bật lại lỗi mất phản hồi 1 lần
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 15. (PT1b) POST có Idempotency-Key; dự đoán trước khi gửi
+POST {{web}}/api/jobs
+Content-Type: application/json
+Idempotency-Key: dtc245200599-bai-01
+
+{ "title": "Nop bai co khoa" }
+
+### 16. Mong đợi: 200 – danh sách task trong Backend
+GET {{be}}/api/tasks
+
+### 17. Mong đợi: 400 – JSON hỏng
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title":
+
+### 18. Mong đợi: 201 – tạo job bình thường
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title": "Nop bai binh thuong" }

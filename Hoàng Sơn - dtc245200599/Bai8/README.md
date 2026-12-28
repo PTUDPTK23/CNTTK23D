@@ -112,3 +112,16 @@ docker compose logs -f webapi
 Trong `requests.http`, gửi ca 5 rồi ca 6: kết quả ca 6 là `200`, chậm hơn 1 giây và log có `Thu lai lan 1`, `Thu lai lan 2`. Ca 7 rồi ca 8 mô phỏng Backend chậm 3 giây: retry và cuối cùng trả `200`. Ca 9 rồi ca 10 bật 10 lỗi 503: WebApi thử tối đa 4 lần rồi trả `503 Backend khong tra loi`. Ca 11 tắt lỗi. Đã kiểm tra thực tế: ca 6 `200` sau khoảng 2.2 giây, ca 8 `200` sau khoảng 2.4 giây, ca 10 `503` sau khoảng 5.6 giây.
 
 Commit theo PDF: `Bai8 - O9: timeout + retry (B3).`
+
+### O10 – POST /api/jobs và Idempotency-Key
+
+WebApi nhận `POST /api/jobs` với JSON `{ "title": "..." }`, sinh `jobId` bắt đầu từ 4 số cuối MSSV rồi chuyển yêu cầu tới Backend. Nếu request có header `Idempotency-Key`, WebApi chuyển tiếp nguyên khóa đó. Backend lưu khóa và trả lại kết quả cũ nếu request bị gửi lại với cùng khóa.
+
+Trong `OpsDemo/requests.http`, ca 12 bật lỗi mất phản hồi; ca 13 kiểm tra POST không khóa; ca 14 bật lại lỗi; ca 15 kiểm tra POST có khóa; ca 16 xem task Backend; ca 17 thử JSON lỗi; ca 18 tạo job bình thường. Với ca 13 và 15, ghi dự đoán vào ghi chú trước khi gửi. Ca 18 mong đợi `201`, `jobId` mở đầu bằng `0599` và Backend trả `taskNo`.
+
+```powershell
+# Chạy tại Bai8/OpsDemo; tắt lỗi giả lập trước nếu cần bằng ca 11
+docker compose up -d --build
+```
+
+Commit theo PDF: `Bai8 - O10: POST /api/jobs, Idempotency-Key, requests.http 17 ca.`
