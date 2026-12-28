@@ -71,3 +71,11 @@ BackendWorker nay có ba kiểu lỗi mô phỏng (`fail`, `slow`, `lose-reply`)
 Ca 5 trong `requests.http` bật lỗi `fail` cho hai yêu cầu tiếp theo. Gửi ca 5, rồi gửi ca 4 ba lần: hai lần đầu mong đợi `503`, lần thứ ba `200`. Terminal BackendWorker ghi log bật lỗi và từng yêu cầu. Gửi ca 11 để tắt lỗi.
 
 Commit theo PDF: `Bai8 - O6: Backend day du, cong tac loi.`
+
+### O7 – Dockerfile hai giai đoạn
+
+Hai Dockerfile dùng giai đoạn `sdk:10.0` để restore và publish, sau đó chép output sang image runtime `aspnet:10.0`. Mỗi image nghe cổng 8080 nội bộ và tự kiểm tra sức khỏe bằng `dotnet <Service>.dll --health`; chế độ `--health` được thêm từ O5. `.dockerignore` loại `bin`, `obj`, `.vs` và tệp user khỏi build context.
+
+O7 chỉ tạo Dockerfile; bước chạy container bằng Compose nằm ở O8. Chưa chạy Compose ở bước này.
+
+Commit theo PDF: `Bai8 - O7: Dockerfile hai giai doan.`
