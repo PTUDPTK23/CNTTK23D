@@ -1,0 +1,109 @@
+
+# Bài 8 – PI 8.2 – OpsDemo
+@web = http://localhost:5000
+@be = http://localhost:5100
+
+### 1. WebApi còn sống – 200 Healthy
+GET {{web}}/health
+
+### 2. WebApi gọi được Backend – 200 Healthy
+GET {{web}}/health/ready
+
+### 3. Xem cấu hình đang có hiệu lực
+GET {{web}}/api/config
+
+### 4. Gọi Backend bình thường
+GET {{web}}/api/status
+
+### 5. Bật lỗi 503 cho 2 lần gọi tiếp theo
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{
+  "mode": "fail",
+  "count": 2
+}
+
+### 6. Retry – mong đợi 200 sau khi thử lại
+GET {{web}}/api/status
+
+### 7. Bật lỗi chậm 3 giây đúng 1 lần
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{
+  "mode": "slow",
+  "count": 1,
+  "delayMs": 3000
+}
+
+### 8. Retry khi Timeout – mong đợi 200
+GET {{web}}/api/status
+
+### 9. Bật lỗi 503 cho 10 lần
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{
+  "mode": "fail",
+  "count": 10
+}
+
+### 10. Retry hết lượt – mong đợi 503
+GET {{web}}/api/status
+
+### 11. Tắt lỗi giả lập
+DELETE {{be}}/admin/fault
+
+### 12. Bật lỗi mất phản hồi sau khi Backend xử lý
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{
+  "mode": "lose-reply",
+  "count": 1
+}
+
+### 13. PT1a – POST không có Idempotency-Key
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{
+  "title": "Nop bai khong co khoa"
+}
+
+### 14. Bật lại lỗi mất phản hồi
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{
+  "mode": "lose-reply",
+  "count": 1
+}
+
+### 15. PT1b – POST có Idempotency-Key
+POST {{web}}/api/jobs
+Content-Type: application/json
+Idempotency-Key: dtc245200643-bai8-01
+
+{
+  "title": "Nop bai co khoa"
+}
+
+### 16. Xem danh sách task
+GET {{be}}/api/tasks
+
+### 17. JSON hỏng – mong đợi 400
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{
+  "title":
+
+### 18. Tạo job bình thường – mong đợi 201, jobId = 64301
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{
+  "title": "Nop bai binh thuong"
+}
