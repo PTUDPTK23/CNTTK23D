@@ -1,0 +1,36 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build solution",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["build", "Test02Starter.slnx", "--no-restore"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "Run gRPC server",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["run", "--project", "Server"],
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Run RabbitMQ worker",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["run", "--project", "Worker"],
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Send sample order",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["run", "--project", "Client", "--", "Đội A", "12"],
+      "problemMatcher": []
+    }
+  ]
+}

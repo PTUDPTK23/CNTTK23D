@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+option csharp_namespace = "Test02.Contracts";
+
+package orders;
+
+service OrderService {
+  rpc OrderMeals (OrderMealsRequest) returns (OrderMealsReply);
+}
+
+message OrderMealsRequest {
+  string team_name = 1;
+  int32 meals = 2;
+}
+
+message OrderMealsReply {
+  bool accepted = 1;
+  string message = 2;
+}
