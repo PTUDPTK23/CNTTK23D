@@ -7,14 +7,25 @@ using System.Text.Json;
 using EduSubmit.Contracts;
 using RabbitMQ.Client;
 
+// Chế độ tự khám cho HEALTHCHECK của Docker (image aspnet không có curl).
+if (args.Contains("--health"))
+{
+    using var probe = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+    try { return (await probe.GetAsync("http://localhost:8080/health")).IsSuccessStatusCode ? 0 : 1; }
+    catch { return 1; }
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSingleton<SubmissionStore>();
 builder.Services.AddSingleton<RabbitMqPublisher>();
+builder.Services.AddHealthChecks();
 
 var app = builder.Build();
 
-app.MapGet("/", () => $"Submission.Api (Bai 7) {StudentInfo.Tag} dang chay.");
+app.MapHealthChecks("/health");   // Docker hỏi "còn sống không?"
+
+app.MapGet("/", () => $"Submission.Api (Bai 8) {StudentInfo.Tag} dang chay tren may {Environment.MachineName}.");
 
 // Nhận bài -> Processing -> đẩy job -> 202 (không chờ chấm).
 app.MapPost("/api/submissions", async (
@@ -51,6 +62,7 @@ app.MapGet("/api/submissions/{submissionId:int}", (int submissionId, SubmissionS
 });
 
 app.Run();
+return 0;
 
 // Kho trạng thái trong bộ nhớ (hệ thống thật dùng CSDL).
 public sealed class SubmissionStore
