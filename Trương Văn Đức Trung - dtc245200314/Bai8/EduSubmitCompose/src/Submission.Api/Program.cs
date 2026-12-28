@@ -3,13 +3,22 @@ using EduSubmit.Contracts;
 using RabbitMQ.Client.Exceptions;
 using static EduSubmit.Contracts.StudentInfo;
 
+if (args.Contains("--health"))
+{
+    using var probe = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+    try { return (await probe.GetAsync("http://localhost:8080/health")).IsSuccessStatusCode ? 0 : 1; }
+    catch (HttpRequestException) { return 1; }
+    catch (TaskCanceledException) { return 1; }
+}
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton<JobPublisher>();
+builder.Services.AddHealthChecks();
 var app = builder.Build();
+app.MapHealthChecks("/health");
 int lastId = SubmissionIdBase;
 var submissions = new ConcurrentDictionary<int, SubmissionStatusResponse>();
 
-app.MapGet("/", () => $"Submission.Api (Bai 7) {Tag} dang chay.");
+app.MapGet("/", () => $"Submission.Api (Bai 8) {Tag} dang chay tren may {Environment.MachineName}.");
 app.MapGet("/api/submissions/{id:int}", (int id) =>
     submissions.TryGetValue(id, out var status) ? Results.Ok(status) : Results.NotFound());
 
@@ -39,3 +48,4 @@ app.MapPost("/api/submissions", async (SubmitAssignmentRequest input, JobPublish
 });
 Log("Submission.Api | POST /api/submissions | GET /api/submissions/{id}");
 app.Run();
+return 0;

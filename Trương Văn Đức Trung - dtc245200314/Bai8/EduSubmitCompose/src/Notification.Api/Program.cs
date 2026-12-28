@@ -3,16 +3,26 @@ using Microsoft.AspNetCore.SignalR;
 using EduSubmit.Contracts;
 using static EduSubmit.Contracts.StudentInfo;
 
+if (args.Contains("--health"))
+{
+    using var probe = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+    try { return (await probe.GetAsync("http://localhost:8080/health")).IsSuccessStatusCode ? 0 : 1; }
+    catch (HttpRequestException) { return 1; }
+    catch (TaskCanceledException) { return 1; }
+}
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<NotificationStore>();
 builder.Services.AddHostedService<GradedEventSubscriber>();
+builder.Services.AddHealthChecks();
 var app = builder.Build();
-app.MapGet("/", () => new { service = "Notification.Api", student = Mssv, status = "running" });
+app.MapHealthChecks("/health");
+app.MapGet("/", () => new { service = "Notification.Api", student = Mssv, machine = Environment.MachineName, status = "running" });
 app.MapGet("/api/submissions/{id:int}/notifications", (int id, NotificationStore store) =>
     store.Get(id) is { } item ? Results.Ok(item) : Results.NotFound());
 app.MapHub<SubmissionHub>("/hubs/submissions");
 app.Run();
+return 0;
 
 public sealed class NotificationStore
 {
