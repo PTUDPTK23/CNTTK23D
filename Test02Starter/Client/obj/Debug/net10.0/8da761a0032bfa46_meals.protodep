@@ -1,0 +1,2 @@
+obj\Debug\net10.0/Meals.cs \
+obj\Debug\net10.0/MealsGrpc.cs: ../Protos/meals.proto
