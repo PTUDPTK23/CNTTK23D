@@ -1,11 +1,15 @@
 using System.Diagnostics;
 using System.Text.Json;
 
+if (args.Contains("--health")) { Environment.ExitCode = await HealthProbe.RunAsync(); return; }
+
 var builder = WebApplication.CreateBuilder(args);
 builder.Configuration.AddEnvironmentVariables("DEMO_").AddCommandLine(args);
 var backendUrl = builder.Configuration["BackendUrl"] ?? "http://localhost:5100";
 builder.Services.AddHttpClient("Backend", c => c.BaseAddress = new Uri(backendUrl));
+builder.Services.AddHealthChecks();
 var app = builder.Build();
+app.MapHealthChecks("/health");
 var student = StudentInfo.Mssv;
 app.MapGet("/api/config", () => new
 {
