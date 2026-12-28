@@ -54,6 +54,18 @@ services:
       rabbitmq:
         condition: service_healthy
 
+  # BT4: thêm dịch vụ mới, KHÔNG sửa Grading.Worker và Notification.Api
+  analytics-worker:
+    build:
+      context: .
+      dockerfile: docker/Analytics.Worker.Dockerfile
+    image: edusubmit/analytics-worker:bai8
+    environment:
+      RabbitMq__HostName: rabbitmq
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
   realtime-client:
     build:
       context: .
