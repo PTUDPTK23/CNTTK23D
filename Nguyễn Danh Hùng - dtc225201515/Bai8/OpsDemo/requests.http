@@ -1,0 +1,22 @@
+### health
+GET http://localhost:5100/health
+
+### config must show docker-compose and service DNS
+GET http://localhost:5100/api/config
+
+### proxy through BackendWorker
+GET http://localhost:5100/api/proxy
+
+### idempotent job
+POST http://localhost:5100/api/jobs
+Idempotency-Key: B8-dtc225201515-01
+Content-Type: application/json
+
+{"payload":"compose job"}
+
+### same key replays the same job
+POST http://localhost:5100/api/jobs
+Idempotency-Key: B8-dtc225201515-01
+Content-Type: application/json
+
+{"payload":"compose job"}

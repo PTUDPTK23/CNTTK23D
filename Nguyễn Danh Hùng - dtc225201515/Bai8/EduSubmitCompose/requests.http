@@ -1,0 +1,11 @@
+### Submission health
+GET http://localhost:5200/health
+
+### Notification health
+GET http://localhost:5300/health
+
+### Submit through compose
+POST http://localhost:5200/api/submissions
+Content-Type: application/json
+
+{"assignmentId":8,"studentId":"dtc225201515","answerText":"Docker Compose đóng gói API, worker, RabbitMQ và SignalR."}
