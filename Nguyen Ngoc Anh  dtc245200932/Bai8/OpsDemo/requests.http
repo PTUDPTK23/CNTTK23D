@@ -1,0 +1,78 @@
+﻿@web = http://localhost:5000
+@be = http://localhost:5100
+
+### 1. Mong doi: 200 "Healthy" - WebApi con song
+GET {{web}}/health
+
+### 2. Mong doi: 200 "Healthy" - WebApi goi duoc Backend
+GET {{web}}/health/ready
+
+### 3. Mong doi: 200 - cau hinh dang hieu luc
+GET {{web}}/api/config
+
+### 4. Mong doi: 200 - WebApi goi Backend, elapsedMs nho (vai chuc ms)
+GET {{web}}/api/status
+
+### 5a. Bat loi gia lap: 2 lan goi tiep theo se tre 3000 ms (qua muc 800 ms cua WebApi)
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "slow", "count": 2, "delayMs": 3000 }
+
+### 5b. Mong doi: 200 - WebApi thu lai va thanh cong o lan 3 (elapsedMs khoang 1800-2300 ms)
+GET {{web}}/api/status
+
+### 6a. Bat loi gia lap: 2 lan goi tiep theo tra 503
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 2 }
+
+### 6b. Mong doi: 200 - WebApi thu lai va thanh cong o lan 3
+GET {{web}}/api/status
+
+### 7. Tat loi gia lap
+DELETE {{be}}/admin/fault
+
+### 8a. Bat loi gia lap: Backend xu ly xong nhung tra 500 (gia lap mat phan hoi) 1 lan
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 8b. Gui job CO Idempotency-Key - WebApi tu thu lai, ket qua tra ve van 200
+POST {{web}}/api/jobs
+Content-Type: application/json
+Idempotency-Key: job-93201
+
+{ "jobId": 93201, "title": "Cham bai 8" }
+
+### 8c. Gui lai cung Idempotency-Key - Backend khong tao trung, tra lai ket qua cu (replay: true)
+POST {{web}}/api/jobs
+Content-Type: application/json
+Idempotency-Key: job-93201
+
+{ "jobId": 93201, "title": "Cham bai 8" }
+
+### 9a. Bat lai gia lap mat phan hoi, nhung LAN NAY KHONG CO KHOA va tat retry
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 9b. Gui job KHONG CO khoa -> nhan 500 (client khong biet Backend da luu chua)
+POST {{web}}/api/jobs
+Content-Type: application/json
+X-No-Retry: 1
+
+{ "jobId": 93202, "title": "Gui lai mu" }
+
+### 9c. Client tu gui lai cung jobId -> Backend tao them ban ghi thu hai
+POST {{web}}/api/jobs
+Content-Type: application/json
+X-No-Retry: 1
+
+{ "jobId": 93202, "title": "Gui lai mu" }
+
+### 10. Kiem tra danh sach task trong Backend: job 93201 chi co 1 ban ghi, job 93202 bi trung 2 ban ghi
+GET {{be}}/api/tasks
