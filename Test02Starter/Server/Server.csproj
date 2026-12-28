@@ -9,4 +9,7 @@
     <PackageReference Include="Grpc.AspNetCore" Version="2.64.0" />
     <PackageReference Include="RabbitMQ.Client" Version="7.1.2" />
   </ItemGroup>
+  <ItemGroup>
+    <Protobuf Include="..\Protos\meals.proto" GrpcServices="Server" Link="Protos\meals.proto" />
+  </ItemGroup>
 </Project>
