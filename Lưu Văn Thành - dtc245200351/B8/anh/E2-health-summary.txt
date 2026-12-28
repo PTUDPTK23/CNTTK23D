@@ -1,0 +1,2 @@
+﻿EduSubmit E2 - health endpoints
+Submission.Api and Notification.Api expose /health for container health checks. The Compose definitions bind container health to service startup in the next configuration step.
