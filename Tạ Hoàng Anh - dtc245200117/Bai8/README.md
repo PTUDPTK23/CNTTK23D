@@ -253,3 +253,21 @@ docker compose ps
 | Kiểm tra thêm | Hai API /health đều trả 200 Healthy |
 
 **Chờ chụp B4** tại `anh/B4.png`: terminal `docker compose ps` thấy bốn container mang MSSV, ba healthy và cột PORTS. Có thể phóng to terminal, giảm cỡ chữ để bảng dễ đọc; giữ đồng hồ trên thanh tác vụ.
+
+### E6 — Máy khách chạy trong container
+
+Đã chạy:
+
+```powershell
+docker compose run --rm realtime-client
+```
+
+| Ca | Kết quả thực tế |
+| --- | --- |
+| E6-1 | Kết nối http://notification-api:8080/hubs/submissions; log container nộp submission 11701 lúc 09:29:11, Processing; vào nhóm submission:11701; nhận SignalR score=8 lúc 09:29:13 |
+| E6-2 | Trang quản trị RabbitMQ/API quản trị xác nhận node rabbit@rmq-dtc245200117 |
+| E6-3 | Connections có Grading.Worker-dtc245200117 và Notification.Api-dtc245200117 |
+
+Giờ trong container có thể khác giờ Windows; khoảng thời gian của lượt này là 2 giây. Client chạy xong tự xóa container nhờ --rm.
+
+**Chờ chụp B5** tại `anh/B5.png`: chạy lại lệnh client trong terminal; bên cạnh mở http://localhost:15672 (guest/guest), tab Connections, thấy hai tên kết nối có MSSV và node rabbit@rmq-dtc245200117 ở góc phải. Chụp cùng log client đã nhận điểm và đồng hồ máy. Mã bài sẽ tăng theo số lần gửi.
