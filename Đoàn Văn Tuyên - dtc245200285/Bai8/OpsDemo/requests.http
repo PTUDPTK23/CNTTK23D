@@ -1,0 +1,5 @@
+@web = http://localhost:5000
+@be = http://localhost:5100
+
+### O3: WebApi calls BackendWorker, expected 200
+GET {{web}}/api/status
