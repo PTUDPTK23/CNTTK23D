@@ -57,3 +57,9 @@ Remove-Item Env:DEMO_RunMode -ErrorAction SilentlyContinue
 ```
 
 Ca 3 lần lượt phải trả `appsettings.json`, `bien-moi-truong`, rồi `dong-lenh`. Log khởi động có MSSV, `RunMode` và `BackendUrl`.
+
+### O5 – Health check
+
+BackendWorker cung cấp `GET /health`. WebApi có hai kiểm tra: `/health` chỉ xác nhận tiến trình đang sống, còn `/health/ready` gọi `/health` của Backend để xác nhận có thể xử lý công việc. Gửi ca 1 và 2 trong `requests.http`; lúc hai dịch vụ chạy bình thường, cả hai phải trả `200 Healthy`.
+
+Dừng BackendWorker bằng `Ctrl+C`, rồi gửi ca 1 và 2 lại: ca 1 vẫn `200 Healthy`, ca 2 trả `503 Unhealthy`. Khởi động lại BackendWorker để readiness trở lại Healthy. Đây là bước health check trước Docker; O7 dùng chế độ `--health` trong HEALTHCHECK.
