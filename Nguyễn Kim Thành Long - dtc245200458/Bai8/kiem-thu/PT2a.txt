@@ -1,0 +1,15 @@
+PT2a | dtc245200458 | Kiem thu lai
+Thu muc: D:\git\CNTTK23D\Nguyễn Kim Thành Long - dtc245200458\Bai8\EduSubmitCompose
+
+PS> docker compose stop grading-worker
+Container edusubmit-dtc245200458-grading-worker-1 Stopped
+Exit code: 0
+
+PS> POST http://localhost:5200/api/submissions (3 requests)
+submissionId status
+------------ ------
+45804        Processing
+45805        Processing
+45806        Processing
+
+Xem anh/PT2a.png de doi chieu Ready 3, Consumers 0.

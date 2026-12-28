@@ -1,0 +1,21 @@
+PT2b | dtc245200458 | 2026-12-28 16:25:34
+Thu muc: D:\git\CNTTK23D\Nguyễn Kim Thành Long - dtc245200458\Bai8\EduSubmitCompose
+
+PS> docker compose start grading-worker
+Exit code: 0
+
+PS> docker compose logs --tail 12 grading-worker
+grading-worker-1  | [dtc245200458] Grading.Worker dang nghe job va se phat event submission.graded.
+grading-worker-1  | [dtc245200458] Nhan Ctrl+C de dung worker.
+grading-worker-1  | [dtc245200458] Grading.Worker dang nghe job va se phat event submission.graded.
+grading-worker-1  | [dtc245200458] Nhan Ctrl+C de dung worker.
+grading-worker-1  | [dtc245200458] [09:24:34] Da cham submission 45801: score=8. Da phat event submission.graded.
+grading-worker-1  | [dtc245200458] [09:24:36] Da cham submission 45802: score=6. Da phat event submission.graded.
+grading-worker-1  | [dtc245200458] [09:24:38] Da cham submission 45803: score=6. Da phat event submission.graded.
+grading-worker-1  | [dtc245200458] Grading.Worker dang nghe job va se phat event submission.graded.
+grading-worker-1  | [dtc245200458] Nhan Ctrl+C de dung worker.
+grading-worker-1  | [dtc245200458] [09:25:26] Da cham submission 45804: score=6. Da phat event submission.graded.
+grading-worker-1  | [dtc245200458] [09:25:28] Da cham submission 45805: score=6. Da phat event submission.graded.
+grading-worker-1  | [dtc245200458] [09:25:30] Da cham submission 45806: score=6. Da phat event submission.graded.
+
+Exit code: 0
