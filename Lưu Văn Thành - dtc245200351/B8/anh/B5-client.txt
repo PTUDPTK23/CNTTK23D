@@ -1,0 +1,7 @@
+﻿Bài 8 - B5: RealtimeClient end-to-end
+MSSV: dtc245200351
+
+[dtc245200351] Da ket noi SignalR: http://notification-api:8080/hubs/submissions
+[09:04:13] Da nop submission 35102, status=Processing
+Dang theo doi submission:35102, cho toi da 15 giay...
+[09:04:15] SignalR: submission 35102 da cham xong, score=10
