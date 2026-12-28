@@ -36,6 +36,23 @@ app.MapGet("/api/status", async (IHttpClientFactory factory, CancellationToken c
         return Results.Problem(title: "Backend khong tra loi", detail: $"Sau {sw.ElapsedMilliseconds} ms. Loi: {ex.GetType().Name}", statusCode: 503);
     }
 });
+int nextJobId = StudentInfo.IdBase;
+app.MapPost("/api/jobs", async (CreateJobRequest request, HttpRequest incoming, IHttpClientFactory factory, CancellationToken ct) => {
+    if (string.IsNullOrWhiteSpace(request.Title)) return Results.BadRequest();
+    int jobId = Interlocked.Increment(ref nextJobId);
+    string key = incoming.Headers["Idempotency-Key"].ToString();
+    using var message = new HttpRequestMessage(HttpMethod.Post, "/api/tasks") { Content = JsonContent.Create(new BackendTask(jobId, request.Title)) };
+    if (!string.IsNullOrWhiteSpace(key)) message.Headers.Add("Idempotency-Key", key);
+    var sw = Stopwatch.StartNew();
+    try {
+        using var response = await factory.CreateClient("Backend").SendAsync(message, ct);
+        var body = response.IsSuccessStatusCode ? await response.Content.ReadFromJsonAsync<BackendTaskResult>(ct) : null;
+        app.Logger.LogInformation("{Tag} Job={JobId} Key={Key} HTTP={Status} ElapsedMs={Elapsed}", StudentInfo.Tag, jobId, key, (int)response.StatusCode, sw.ElapsedMilliseconds);
+        return Results.Json(new { student = StudentInfo.Mssv, jobId, idempotencyKey = key, elapsedMs = sw.ElapsedMilliseconds, backend = body }, statusCode: (int)response.StatusCode);
+    } catch (Exception ex) when (ex is HttpRequestException or TimeoutException or TaskCanceledException) {
+        return Results.Problem(title: "Backend khong tra loi", detail: ex.GetType().Name, statusCode: 503);
+    }
+});
 app.Run();
 return 0;
 public sealed record BackendWork(string Student, string Backend, int ProcessId, long Calls, int TasksReceived, int TasksProcessed);
@@ -57,3 +74,6 @@ public sealed class BackendReachableCheck(IHttpClientFactory factory) : Microsof
         }
     }
 }
+public sealed record CreateJobRequest(string Title);
+public sealed record BackendTask(int JobId, string Title);
+public sealed record BackendTaskResult(int TaskNo, int JobId, string Title, string Backend, bool Replay);
