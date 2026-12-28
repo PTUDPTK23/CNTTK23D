@@ -67,3 +67,16 @@ Mở `OpsDemo/requests.http`, bấm **Send Request** ở ca 4. Mong đợi HTTP 
 Theo trang 10: chụp **một ảnh** thấy cả hai terminal đang chạy BackendWorker và WebApi, cùng phản hồi ca 4 (200, đúng MSSV). Giữ đồng hồ trên thanh tác vụ, lưu tại `anh/B1.png`. Hiện chưa có ảnh B1.
 
 Thử O3-3: Ctrl+C tại terminal BackendWorker, gửi lại ca 4 để thấy 503; chạy lại BackendWorker và gửi lại để thấy 200 trước khi chụp B1.
+
+## O4 — Cấu hình phân lớp
+
+WebApi nạp biến môi trường tiền tố `DEMO_`, rồi nạp lại đối số dòng lệnh để dòng lệnh có ưu tiên cao nhất. `/api/config` và log khởi động hiển thị cấu hình thực tế.
+
+| Ca | Kết quả chạy |
+| --- | --- |
+| O4-1 | Không biến môi trường: runMode = appsettings.json |
+| O4-2 | DEMO_RunMode=bien-moi-truong: runMode = bien-moi-truong |
+| O4-3 | Giữ biến và thêm --RunMode=dong-lenh: runMode = dong-lenh |
+| O4-4 | Log khởi động có MSSV, RunMode, BackendUrl và tên máy |
+
+Build: 0 cảnh báo, 0 lỗi. Kiểm tra trên cổng tạm 15000; biến môi trường chỉ đặt trong tiến trình kiểm tra, không thay đổi biến người dùng.
