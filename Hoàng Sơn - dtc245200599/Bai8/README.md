@@ -214,3 +214,17 @@ Kết quả chạy thực tế: bốn image `edusubmit/*:bai8` build thành côn
 Ảnh minh chứng E5: `anh/B4.png` (terminal `docker compose ps`).
 
 Commit theo PDF: `Bai8 - E5: chay EduSubmit bang compose (B4).`
+
+### E6 – Chạy máy khách trong container
+
+Khi bốn service E5 đang chạy, dùng lệnh sau trong `Bai8/EduSubmitCompose`:
+
+```powershell
+docker compose run --rm realtime-client
+```
+
+Client kết nối `submission-api:8080` và `notification-api:8080`, nộp bài rồi chờ SignalR nhận kết quả. Lần chạy E6 vừa kiểm tra đã nhận `submission 59901`, `score=8`; Grading.Worker ghi log chấm bài và Notification.Api ghi log gửi sự kiện SignalR.
+
+Ảnh minh chứng E6: `anh/B5.png`. RabbitMQ Management đang ở `http://localhost:15672` (`guest` / `guest`); mục Connections hiển thị các kết nối RabbitMQ mang MSSV.
+
+Commit theo PDF: `Bai8 - E6: may khach trong container (B5).`
