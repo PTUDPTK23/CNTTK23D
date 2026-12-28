@@ -1,0 +1,23 @@
+B5 | dtc245200458 | 2026-12-28 15:41:44
+Thu muc: D:\git\CNTTK23D\Nguyễn Kim Thành Long - dtc245200458\Bai8\EduSubmitCompose
+
+PS> docker compose run --rm realtime-client
+[dtc245200458] Da ket noi SignalR: http://notification-api:8080/hubs/submissions
+[dtc245200458] [08:41:45] Da nop submission 45801, status=Processing
+[dtc245200458] Dang theo doi submission:45801, cho toi da 15 giay...
+[dtc245200458] [08:41:47] SignalR: submission 45801 da cham xong, score=8
+Container edusubmit-dtc245200458-notification-api-1 Running
+ Container edusubmit-dtc245200458-grading-worker-1 Running
+ Container edusubmit-dtc245200458-rabbitmq-1 Running
+ Container edusubmit-dtc245200458-submission-api-1 Running
+ Container edusubmit-dtc245200458-rabbitmq-1 Waiting
+ Container edusubmit-dtc245200458-rabbitmq-1 Healthy
+ Container edusubmit-dtc245200458-realtime-client-run-a9990cb31bee Creating
+ Container edusubmit-dtc245200458-realtime-client-run-a9990cb31bee Created
+Exit code: 0
+
+PS> $auth=[Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("guest:guest")); Invoke-RestMethod http://localhost:15672/api/connections -Headers @{Authorization="Basic $auth"} | ForEach-Object { $_.client_properties.connection_name }
+Notification.Api-dtc245200458
+Grading.Worker-dtc245200458
+
+Exit code: 0

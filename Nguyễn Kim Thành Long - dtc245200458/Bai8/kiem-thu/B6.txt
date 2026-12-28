@@ -1,0 +1,22 @@
+B6 | dtc245200458 | 2026-12-28 15:41:56
+Thu muc: D:\git\CNTTK23D\Nguyễn Kim Thành Long - dtc245200458\Bai8\EduSubmitCompose
+
+PS> Invoke-RestMethod -Method Post http://localhost:5200/api/submissions -ContentType application/json -Body (@{assignmentId=1;studentId='dtc245200458';answerText='Docker Compose khoi dong ca he thong phan tan bang mot lenh.'} | ConvertTo-Json) | ConvertTo-Json
+{
+  "submissionId": 45802,
+  "status": "Processing",
+  "statusUrl": "/api/submissions/45802"
+}
+
+Exit code: 0
+
+PS> Start-Sleep -Seconds 3; Invoke-RestMethod http://localhost:5300/api/submissions/45802/notifications | ConvertTo-Json
+{
+  "submissionId": 45802,
+  "studentId": "dtc245200458",
+  "score": 8,
+  "status": "Graded",
+  "gradedAt": "2026-12-28T15:41:58.4491995+07:00"
+}
+
+Exit code: 0
