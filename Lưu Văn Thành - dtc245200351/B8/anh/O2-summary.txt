@@ -1,0 +1,6 @@
+﻿OpsDemo O2 - layered configuration
+WebApi loads appsettings.json, then environment variables with the DEMO_ prefix, then command-line arguments.
+The active Docker Compose response from GET /api/config:
+student=dtc245200351
+runMode=docker-compose
+backendUrl=http://backendworker:8080
