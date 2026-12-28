@@ -4,7 +4,7 @@ Sinh viên: **Tạ Hoàng Anh — dtc245200117**.
 
 ## Tiến độ
 
-Da hoan thanh Buoc 0, O1 va O2 theo huong dan Bai 8.
+Đã hoàn thành Bước 0 và O1–O3 theo `Bai8_Huong-dan-lam-bai_SV.pdf`, trang 5–11. Chưa triển khai O4 trở đi.
 
 ## Bước 0 — Kiểm tra máy và image
 
@@ -33,3 +33,37 @@ Máy có .NET 10, Docker Desktop và REST Client. Đã tải đủ `mcr.microsof
 | O2-2 | Hai lần gọi /api/work có calls lần lượt 1 và 2 |
 | O2-3 | Log có `[dtc245200117] Nhan GET /api/work lan ...` |
 
+## O3 — WebApi gọi Backend qua HTTP
+
+WebApi dùng HttpClient có tên Backend, lấy BaseAddress từ BackendUrl và timeout 5 giây. `GET /api/status` gọi Backend /api/work, đo elapsedMs; HttpRequestException hoặc TaskCanceledException được chuyển thành 503.
+
+| Ca | Kết quả kiểm tra |
+| --- | --- |
+| O3-1 | HTTP 200, student `dtc245200117`, có webapi, elapsedMs và backend; lượt đầu đo 52 ms |
+| O3-2 | webapi và backend.backend cùng là `LAPTOP-2JC3BLB7` |
+| O3-3 | Tắt Backend: HTTP 503, title `Backend khong tra loi`, detail `Sau 4110 ms. Loi: HttpRequestException` |
+| Khôi phục | Bật lại Backend: HTTP 200, elapsedMs 21 |
+
+Kiểm tra tự động dùng cổng tạm 15000/15100 do cổng 5000 đang có ứng dụng khác sử dụng. Cổng mặc định trong project và requests.http vẫn là 5000/5100 theo hướng dẫn. Các tiến trình kiểm tra tạm đã được dừng.
+
+## Chạy tay và chụp B1
+
+Mở hai terminal tại `Bai8\OpsDemo`. Dừng ứng dụng khác đang giữ cổng 5000/5100 trước khi chạy.
+
+Terminal 1:
+
+```powershell
+dotnet run --project src/BackendWorker
+```
+
+Terminal 2:
+
+```powershell
+dotnet run --project src/WebApi
+```
+
+Mở `OpsDemo/requests.http`, bấm **Send Request** ở ca 4. Mong đợi HTTP 200 và student `dtc245200117`.
+
+Theo trang 10: chụp **một ảnh** thấy cả hai terminal đang chạy BackendWorker và WebApi, cùng phản hồi ca 4 (200, đúng MSSV). Giữ đồng hồ trên thanh tác vụ, lưu tại `anh/B1.png`. Hiện chưa có ảnh B1.
+
+Thử O3-3: Ctrl+C tại terminal BackendWorker, gửi lại ca 4 để thấy 503; chạy lại BackendWorker và gửi lại để thấy 200 trước khi chụp B1.
