@@ -75,10 +75,23 @@ var request = new OrderMealsRequest
 
 try
 {
-    var reply = await client.OrderMealsAsync(request);
+    var reply = await client.OrderMealsAsync(
+        request,
+        deadline: DateTime.UtcNow.AddSeconds(3));
 
     Console.WriteLine($"Đặt suất ăn thành công! Mã phiếu: {reply.TicketCode}");
     return 0;
+}
+catch (RpcException ex) when (ex.StatusCode == StatusCode.DeadlineExceeded)
+{
+    var detail = string.IsNullOrWhiteSpace(ex.Status.Detail) ? string.Empty : $" Chi tiết: {ex.Status.Detail}";
+    Console.Error.WriteLine($"Lỗi hết hạn (DeadlineExceeded): Lời gọi vượt quá thời hạn 3 giây.{detail}");
+    return 1;
+}
+catch (RpcException ex) when (ex.StatusCode == StatusCode.InvalidArgument)
+{
+    Console.Error.WriteLine($"Lỗi dữ liệu không hợp lệ (InvalidArgument): {ex.Status.Detail}");
+    return 1;
 }
 catch (RpcException ex)
 {

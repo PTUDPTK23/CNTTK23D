@@ -5,6 +5,7 @@ using Server.Models;
 namespace Server.Services;
 
 /// <summary>
+/// Dịch vụ gRPC tiếp nhận yêu cầu đặt suất ăn và đẩy phiếu vào RabbitMQ.
 /// </summary>
 public sealed class KitchenOrderGrpcService : KitchenOrderService.KitchenOrderServiceBase
 {
@@ -42,7 +43,13 @@ public sealed class KitchenOrderGrpcService : KitchenOrderService.KitchenOrderSe
         {
             await _publisher.PublishOrderAsync(message, context.CancellationToken);
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        catch (OperationCanceledException) when (context.CancellationToken.IsCancellationRequested)
+        {
+            throw new RpcException(new Status(
+                StatusCode.DeadlineExceeded,
+                "Thao tác gửi phiếu bị hủy do hết thời gian chờ."));
+        }
+        catch (Exception ex)
         {
             _logger.LogError(ex, "Lỗi khi gửi phiếu {TicketCode} lên RabbitMQ.", ticketCode);
             throw new RpcException(new Status(

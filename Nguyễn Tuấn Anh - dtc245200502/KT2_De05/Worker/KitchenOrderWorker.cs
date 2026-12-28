@@ -60,12 +60,18 @@ public sealed class KitchenOrderWorker : BackgroundService
                     arguments: null,
                     cancellationToken: stoppingToken);
 
+                await channel.BasicQosAsync(
+                    prefetchSize: 0,
+                    prefetchCount: 1,
+                    global: false,
+                    cancellationToken: stoppingToken);
+
                 var consumer = new AsyncEventingBasicConsumer(channel);
-                consumer.ReceivedAsync += (_, eventArgs) => HandleDeliveryAsync(eventArgs);
+                consumer.ReceivedAsync += (_, eventArgs) => HandleDeliveryAsync(channel, eventArgs, stoppingToken);
 
                 await channel.BasicConsumeAsync(
                     queue: _queueName,
-                    autoAck: true,
+                    autoAck: false,
                     consumer: consumer,
                     cancellationToken: stoppingToken);
 
@@ -92,17 +98,69 @@ public sealed class KitchenOrderWorker : BackgroundService
         }
     }
 
-    private Task HandleDeliveryAsync(
-        BasicDeliverEventArgs eventArgs)
+    private async Task HandleDeliveryAsync(
+        IChannel channel,
+        BasicDeliverEventArgs eventArgs,
+        CancellationToken stoppingToken)
     {
-        var json = Encoding.UTF8.GetString(eventArgs.Body.Span);
-        var order = JsonSerializer.Deserialize<MealOrderMessage>(json, JsonOptions);
-
-        if (order is not null)
+        try
         {
-            Console.WriteLine($"Phiếu: {order.TicketCode} | Đoàn: {order.GroupName} | Số suất ăn: {order.MealCount}");
-        }
+            var json = Encoding.UTF8.GetString(eventArgs.Body.Span);
+            var order = JsonSerializer.Deserialize<MealOrderMessage>(json, JsonOptions);
 
-        return Task.CompletedTask;
+            if (order is null ||
+                string.IsNullOrWhiteSpace(order.TicketCode) ||
+                string.IsNullOrWhiteSpace(order.GroupName) ||
+                order.MealCount < 1)
+            {
+                throw new JsonException("Thông điệp JSON thiếu trường bắt buộc hoặc dữ liệu không hợp lệ.");
+            }
+
+            Console.WriteLine($"Phiếu: {order.TicketCode} | Đoàn: {order.GroupName} | Số suất ăn: {order.MealCount}");
+
+            await channel.BasicAckAsync(
+                deliveryTag: eventArgs.DeliveryTag,
+                multiple: false,
+                cancellationToken: stoppingToken);
+        }
+        catch (JsonException ex)
+        {
+            _logger.LogError(
+                ex,
+                "JSON sai cú pháp hoặc không hợp lệ (deliveryTag={DeliveryTag}). Từ chối với requeue=false.",
+                eventArgs.DeliveryTag);
+
+            await TryRejectWithoutRequeueAsync(channel, eventArgs.DeliveryTag, stoppingToken);
+        }
+        catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
+        {
+            _logger.LogError(
+                ex,
+                "Lỗi khi xử lý thông điệp (deliveryTag={DeliveryTag}). Từ chối với requeue=false.",
+                eventArgs.DeliveryTag);
+
+            await TryRejectWithoutRequeueAsync(channel, eventArgs.DeliveryTag, stoppingToken);
+        }
+    }
+
+    private async Task TryRejectWithoutRequeueAsync(
+        IChannel channel,
+        ulong deliveryTag,
+        CancellationToken stoppingToken)
+    {
+        try
+        {
+            if (channel.IsOpen)
+            {
+                await channel.BasicRejectAsync(
+                    deliveryTag: deliveryTag,
+                    requeue: false,
+                    cancellationToken: stoppingToken);
+            }
+        }
+        catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
+        {
+            _logger.LogError(ex, "Không thể từ chối thông điệp (deliveryTag={DeliveryTag}).", deliveryTag);
+        }
     }
 }
