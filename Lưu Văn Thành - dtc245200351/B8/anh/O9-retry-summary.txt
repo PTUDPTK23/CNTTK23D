@@ -1,0 +1,3 @@
+﻿OpsDemo O9 - retry behavior evidence
+B3 records the observed retry sequence after BackendWorker returns temporary 503 responses. PT1-results records the timeout/retry observations for the task submission path.
+See B3-retry-log.txt, B3-retry-result.json, and PT1-results.txt.
