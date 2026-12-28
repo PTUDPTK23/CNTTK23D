@@ -1,0 +1,37 @@
+PT4 | dtc245200458 | 2026-12-28 16:27:40
+Thu muc: D:\git\CNTTK23D\Nguyễn Kim Thành Long - dtc245200458\Bai8\EduSubmitCompose
+
+PS> Get-Content compose.yaml | Select-String 'grading-worker:' -Context 0,9
+
+>   grading-worker:
+      build:
+        context: .
+        dockerfile: docker/Grading.Worker.Dockerfile
+>     image: edusubmit/grading-worker:bai8
+      environment:
+        RabbitMq__HostName: localhost
+      depends_on:
+        rabbitmq:
+          condition: service_healthy
+    realtime-client:
+      build:
+        context: .
+        dockerfile: docker/Submission.RealtimeClient.Dockerfile
+
+
+PS> docker compose ps -a --format json | ConvertFrom-Json | Select-Object Name,Status | Format-Table
+
+Name                                      Status
+----                                      ------
+edusubmit-dtc245200458-grading-worker-1   Exited (139) 5 seconds ago
+edusubmit-dtc245200458-notification-api-1 Up 7 minutes (healthy)
+edusubmit-dtc245200458-rabbitmq-1         Up 58 seconds (healthy)
+edusubmit-dtc245200458-submission-api-1   Up 7 minutes (healthy)
+
+
+PS> docker compose logs grading-worker | Select-String 'BrokerUnreachableException|127.0.0.1|Connection refused'
+
+grading-worker-1  | Unhandled exception. RabbitMQ.Client.Exceptions.BrokerUnreachableException: None of the specified endpoints were reachable
+grading-worker-1  |  ---> System.AggregateException: One or more errors occurred. (Connection failed, host 127.0.0.1:5672)
+grading-worker-1  |  ---> RabbitMQ.Client.Exceptions.ConnectFailureException: Connection failed, host 127.0.0.1:5672
+grading-worker-1  |  ---> System.Net.Sockets.SocketException (111): Connection refused
