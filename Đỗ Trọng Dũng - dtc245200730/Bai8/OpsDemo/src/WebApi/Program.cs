@@ -1,7 +1,12 @@
 using System.Diagnostics;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Configuration.AddEnvironmentVariables("DEMO_");
+builder.Configuration.AddCommandLine(args);
+
 var backendUrl = builder.Configuration["BackendUrl"] ?? "http://localhost:5100";
+var runMode = builder.Configuration["RunMode"] ?? "(khong co)";
 
 builder.Services.AddHttpClient("Backend", client =>
 {
@@ -11,7 +16,18 @@ builder.Services.AddHttpClient("Backend", client =>
 
 var app = builder.Build();
 
+app.Logger.LogInformation("{Tag} WebApi khoi dong. RunMode={RunMode}, BackendUrl={BackendUrl}, May={Machine}",
+    StudentInfo.Tag, runMode, backendUrl, Environment.MachineName);
+
 app.MapGet("/", () => $"WebApi (Bai 8) {StudentInfo.Tag} dang chay tren may {Environment.MachineName}.");
+
+app.MapGet("/api/config", () => Results.Ok(new
+{
+    student = StudentInfo.Mssv,
+    runMode,
+    backendUrl,
+    machine = Environment.MachineName
+}));
 
 app.MapGet("/api/status", async (IHttpClientFactory factory, CancellationToken ct) =>
 {
