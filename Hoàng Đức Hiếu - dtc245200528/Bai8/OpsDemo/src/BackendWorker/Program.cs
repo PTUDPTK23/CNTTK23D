@@ -1,8 +1,18 @@
 // ===== Bài 8 – BackendWorker: API nhỏ để WebApi gọi + dịch vụ nền xử lý task =====
 // Chạy tay: dotnet run --project src/BackendWorker (cổng 5100)
+// Chế độ tự khám cho HEALTHCHECK của Docker
+if (args.Contains("--health"))
+{
+    using var probe = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+    try { return (await probe.GetAsync("http://localhost:8080/health")).IsSuccessStatusCode ? 0 : 1; }
+    catch { return 1; }
+}
+
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddHealthChecks();
 
 var app = builder.Build();
+app.MapHealthChecks("/health");
 
 app.MapGet("/", () => $"BackendWorker (Bai 8) {StudentInfo.Tag} dang chay tren may {Environment.MachineName}.");
 
@@ -22,3 +32,4 @@ app.MapGet("/api/work", (ILogger<Program> log) =>
 });
 
 app.Run();
+return 0;
