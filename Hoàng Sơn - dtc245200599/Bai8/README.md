@@ -79,3 +79,22 @@ Hai Dockerfile dùng giai đoạn `sdk:10.0` để restore và publish, sau đó
 O7 chỉ tạo Dockerfile; bước chạy container bằng Compose nằm ở O8. Chưa chạy Compose ở bước này.
 
 Commit theo PDF: `Bai8 - O7: Dockerfile hai giai doan.`
+
+### O8 – Compose: chạy hai container bằng một lệnh
+
+Tệp `OpsDemo/.env.example` đặt MSSV cho tên project Compose. Tạo `.env` rồi build và chạy:
+
+```powershell
+Copy-Item .env.example .env
+# Chạy tại Bai8/OpsDemo
+docker compose up -d --build
+docker compose ps
+```
+
+Đợi khoảng 15 giây; `webapi` và `backendworker` cần hiện `(healthy)`. Trong `OpsDemo/requests.http`, gửi ca 3: mong đợi `200 OK`, `student` là `dtc245200599`, `runMode` là `docker-compose`, `backendUrl` là `http://backendworker:8080`. Gửi ca 4 để xác nhận WebApi gọi BackendWorker; hai trường tên máy phải khác nhau. Ca 1 và 2 kiểm tra health/readiness; khi thử lỗi, dùng `docker compose stop backendworker` rồi `docker compose start backendworker`.
+
+Ảnh minh chứng: [B1](anh/B1.png), [B2](anh/B2.png). B2 cho thấy cả hai container healthy và kết quả ca 3.
+
+Dừng hệ thống: `docker compose down`.
+
+Commit theo PDF: `Bai8 - O8: compose.yaml, chay 2 container (B2).`
