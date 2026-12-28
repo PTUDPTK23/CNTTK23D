@@ -4,7 +4,7 @@ Sinh viên: **Tạ Hoàng Anh — dtc245200117**.
 
 ## Tiến độ
 
-Đã hoàn thành Bước 0 và O1–O11 của OpsDemo theo `Bai8_Huong-dan-lam-bai_SV.pdf`, trang 5–34. Ảnh B1–B3 đang chờ chụp. Chưa triển khai Phần 3 EduSubmit và phần phá thử.
+Đã hoàn thành Bước 0, O1–O11 của OpsDemo và chuẩn bị E1 của EduSubmit theo hướng dẫn. B1–B3 đã được chụp trong phiên làm việc; cần lưu ảnh vào thư mục anh. Chưa thực hiện E5 trở đi và phần phá thử.
 
 ## Bước 0 — Kiểm tra máy và image
 
@@ -197,4 +197,12 @@ docker compose ps -a
 docker compose start backendworker
 ```
 
-Hiện giữ hai container OpsDemo đang chạy để chụp B2/B3. Khi chụp và kiểm tra xong, có thể dừng/xóa hệ thống bằng `docker compose down`. Phần phá thử PT1 (ca 12–15) và Phần 3 EduSubmit chưa thực hiện.
+Hiện giữ hai container OpsDemo đang chạy để chụp B2/B3. Khi chụp và kiểm tra xong, có thể dừng/xóa hệ thống bằng `docker compose down`. Phần phá thử PT1 (ca 12–15) chưa thực hiện. Phần 3 EduSubmit đã chuẩn bị E1 ở mục bên dưới.
+
+## Phần 3 — EduSubmit trong Docker Compose: E1
+
+### E1 — Chép code Bài 7
+
+Đã chép `src`, `EventDrivenNotificationSystem.slnx` và `.gitignore` từ Bài 7 vào `EduSubmitCompose`, bỏ bin/obj và nhật ký runtime. Giữ cả Analytics.Worker của bài tập cộng điểm Bài 7 trong solution; Compose ở E4 chỉ khai báo các dịch vụ bắt buộc trong hướng dẫn.
+
+Đã xác nhận MSSV `dtc245200117`; Grading.Worker đọc đúng biến `RabbitMq__HostName`, hai API đọc cấu hình `RabbitMq:HostName`. Build E1: 0 Warning(s), 0 Error(s).
