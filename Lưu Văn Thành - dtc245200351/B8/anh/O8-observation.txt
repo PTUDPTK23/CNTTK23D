@@ -1,0 +1,26 @@
+﻿OpsDemo O8 - container observation
+Command: docker compose ps
+NAME                                   IMAGE                                COMMAND                  SERVICE         CREATED          STATUS                            PORTS
+opsdemo-dtc245200351-backendworker-1   opsdemo-dtc245200351-backendworker   "dotnet BackendWorke…"   backendworker   12 seconds ago   Up 10 seconds (healthy)           0.0.0.0:5100->8080/tcp, [::]:5100->8080/tcp
+opsdemo-dtc245200351-webapi-1          opsdemo-dtc245200351-webapi          "dotnet WebApi.dll"      webapi          12 seconds ago   Up 4 seconds (health: starting)   0.0.0.0:5000->8080/tcp, [::]:5000->8080/tcp
+
+Command: docker compose logs --tail=8
+backendworker-1  | info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+backendworker-1  |       Request starting HTTP/1.1 GET http://localhost:8080/health - - -
+backendworker-1  | info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+backendworker-1  |       Executing endpoint 'Health checks'
+backendworker-1  | info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+backendworker-1  |       Executed endpoint 'Health checks'
+backendworker-1  | info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+backendworker-1  |       Request finished HTTP/1.1 GET http://localhost:8080/health - 200 - text/plain 72.8469ms
+webapi-1         | info: Microsoft.Hosting.Lifetime[14]
+webapi-1         |       Now listening on: http://[::]:8080
+webapi-1         | info: Microsoft.Hosting.Lifetime[0]
+webapi-1         |       Application started. Press Ctrl+C to shut down.
+webapi-1         | info: Microsoft.Hosting.Lifetime[0]
+webapi-1         |       Hosting environment: Production
+webapi-1         | info: Microsoft.Hosting.Lifetime[0]
+webapi-1         |       Content root path: /app
+
+Command: docker stats --no-stream
+
