@@ -1,0 +1,2 @@
+﻿EduSubmitCompose runtime notes
+Compose declares RabbitMQ, Submission.Api, Notification.Api, Grading.Worker, and the optional realtime-client profile. RabbitMQ is published on host port 5673; the two HTTP APIs use ports 5200 and 5300. B4 records the Compose run, while B5 and B6 record the client and HTTP checks.
