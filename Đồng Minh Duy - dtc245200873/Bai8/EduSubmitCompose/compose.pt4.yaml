@@ -1,4 +1,0 @@
-services:
-  grading-worker:
-    environment:
-      RabbitMq__HostName: localhost
