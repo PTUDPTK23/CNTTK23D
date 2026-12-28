@@ -1,0 +1,44 @@
+@api = http://localhost:5200
+@noti = http://localhost:5300
+@id = 72401
+
+### 1. Submission.Api còn sống trong container
+GET {{api}}/health
+
+### 2. Notification.Api còn sống trong container
+GET {{noti}}/health
+
+### 3. Xem Notification.Api và mã container
+GET {{noti}}/
+
+### 4. Nộp bài; MSSV phải đúng của bạn
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245200724",
+  "answerText": "Docker Compose khoi dong cac dich vu va cho RabbitMQ san sang truoc khi API ket noi. Health check va retry giup he thong phan tan van hanh on dinh."
+}
+
+### 5. Chờ khoảng 2 giây rồi đọc kết quả grading qua Notification.Api
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### 6. Lỗi 404 với submission không tồn tại
+GET {{api}}/api/submissions/99999
+
+### 7. Lỗi 400 với JSON thiếu trường bắt buộc
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "dtc245200724" }
+
+### 8. Dừng RabbitMQ, thử nộp bài (dự đoán trước trong README), rồi bật RabbitMQ lại
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "dtc245200724",
+  "answerText": "Thu nghiem khi RabbitMQ tam dung."
+}
