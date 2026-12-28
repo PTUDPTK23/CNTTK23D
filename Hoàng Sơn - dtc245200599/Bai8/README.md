@@ -36,3 +36,24 @@ dotnet run --project src/WebApi
 Mở `requests.http` trong VS Code và gửi ca 4. Mong đợi `200 OK` với `student` là `dtc245200599`, cùng thông tin máy WebApi, BackendWorker và thời gian gọi. Dừng BackendWorker rồi gửi lại ca 4 sẽ nhận `503`; chạy lại Backend để khôi phục.
 
 Commit theo hướng dẫn: `Bai8 - O3: WebApi goi Backend (B1).`
+
+### O4 – Cấu hình phân lớp
+
+WebApi đọc `appsettings.json`, sau đó nạp biến môi trường `DEMO_`, rồi nạp lại đối số dòng lệnh để nguồn sau ghi đè nguồn trước. Ca 3 trong `requests.http` gọi `/api/config` để xem giá trị `runMode` đang có hiệu lực.
+
+Dừng WebApi giữa mỗi lần thử:
+
+```powershell
+# appsettings.json
+dotnet run --project src/WebApi
+
+# Biến môi trường ghi đè appsettings.json
+$env:DEMO_RunMode = 'bien-moi-truong'; dotnet run --project src/WebApi
+
+# Đối số dòng lệnh ghi đè biến môi trường
+dotnet run --project src/WebApi -- --RunMode=dong-lenh
+
+Remove-Item Env:DEMO_RunMode -ErrorAction SilentlyContinue
+```
+
+Ca 3 lần lượt phải trả `appsettings.json`, `bien-moi-truong`, rồi `dong-lenh`. Log khởi động có MSSV, `RunMode` và `BackendUrl`.
