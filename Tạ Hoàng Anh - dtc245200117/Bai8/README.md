@@ -116,3 +116,18 @@ Build: 0 cảnh báo, 0 lỗi. Kiểm tra dùng cổng tạm 15000/15100. Nhánh
 Mỗi project có Dockerfile, build context là `OpsDemo`. Giai đoạn build dùng SDK 10.0: chép Shared và csproj trước để restore, sau đó chép code và publish Release. Giai đoạn chạy dùng ASP.NET 10.0, chỉ lấy kết quả publish, nghe cổng 8080. HEALTHCHECK gọi `dotnet <Project>.dll --health` mỗi 10 giây, không cần curl. `.dockerignore` loại bin, obj, .vs và *.user khỏi build context.
 
 Đã đối chiếu hai Dockerfile với trang 20–21 và kiểm tra các đường dẫn nguồn, DLL, chế độ --health. Theo tài liệu, O7 chưa build/chạy Docker; compose.yaml và kiểm tra container thuộc O8. O4–O7 không yêu cầu ảnh B riêng. Ảnh B1 của O3 vẫn chờ chụp.
+
+## O8 — Chạy OpsDemo bằng Docker Compose
+
+`.env` chứa MSSV `dtc245200117`. Compose build hai image, WebApi mở cổng 5000, BackendWorker mở 5100; bên trong đều là 8080. WebApi dùng BackendUrl `http://backendworker:8080`, RunMode `docker-compose` và chờ Backend healthy trước khi khởi động. `.env` của bài chỉ chứa MSSV nên được đưa vào Git.
+
+| Ca | Kết quả thực tế |
+| --- | --- |
+| O8-1 | Build thành công; Backend Healthy trước WebApi Started |
+| O8-2 | Hai container opsdemo-dtc245200117-backendworker-1 và opsdemo-dtc245200117-webapi-1 đều healthy |
+| O8-3 | /api/config: student dtc245200117, runMode docker-compose, backendUrl http://backendworker:8080 |
+| O8-4 | Tên máy WebApi 7c41ec0ca17b khác Backend 8a10105351ea; Backend PID=1 |
+| O8-5 | Stop Backend: /health 200 Healthy, /health/ready 503 Unhealthy; WebApi vẫn healthy |
+| O8-6 | Start Backend: /health/ready trở về 200 Healthy |
+
+**Chờ chụp B2** tại `anh/B2.png`: một ảnh thấy `docker compose ps` có hai container healthy mang MSSV và response ca 3 có runMode docker-compose. Mở terminal tại OpsDemo, chạy `docker compose ps`; trong requests.http gửi ca 3. Giữ đồng hồ trên thanh tác vụ.

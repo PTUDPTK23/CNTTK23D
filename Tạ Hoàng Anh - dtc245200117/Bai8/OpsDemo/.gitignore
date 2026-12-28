@@ -480,3 +480,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Bài thực hành: .env chỉ chứa MSSV, cần có trong bài nộp.
+!.env
