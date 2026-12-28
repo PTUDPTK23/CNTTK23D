@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+option csharp_namespace = "Test02Starter.Contracts";
+
+package conference.tickets;
+
+service TicketService {
+  rpc RequestTickets (TicketRequest) returns (TicketReply);
+}
+
+message TicketRequest {
+  string organization_name = 1;
+  int32 ticket_count = 2;
+}
+
+message TicketReply {
+  string ticket_id = 1;
+}
