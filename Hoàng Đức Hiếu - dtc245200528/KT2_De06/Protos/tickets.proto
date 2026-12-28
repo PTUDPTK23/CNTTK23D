@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+option csharp_namespace = "Conference.Grpc";
+
+package conference;
+
+service TicketRequest {
+  rpc RequestTickets (TicketsRequest) returns (TicketsReply);
+}
+
+message TicketsRequest {
+  string organization = 1;
+  int32 quantity = 2;
+}
+
+message TicketsReply {
+  string ticket_code = 1;
+}
