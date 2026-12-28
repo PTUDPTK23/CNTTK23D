@@ -50,4 +50,12 @@ OpsDemo mở WebApi ở `http://localhost:5000`, BackendWorker ở `http://local
 
 ## Ảnh minh chứng
 
-Đề yêu cầu ảnh chụp B1–B6 và PT1a–PT4. Chưa có ảnh chụp màn hình được thêm vào thư mục `anh/`; số liệu và kết quả ở trên lấy từ các lần chạy thực tế. Không dùng ảnh mẫu để giả làm bằng chứng trên máy này.
+Ảnh chụp trực tiếp khi chạy Docker Desktop và mở các endpoint trên máy:
+
+- [B1 — OpsDemo `/api/status`](anh/ops-status.jpg): trạng thái, MSSV, mã máy và thời gian phản hồi.
+- [B2 — OpsDemo `/api/config`](anh/ops-config.jpg): chế độ Compose và địa chỉ backend qua service DNS.
+- [B3 — EduSubmit Compose](anh/compose-edu-chay-va-worker.jpg): RabbitMQ, Submission API, Notification API và grading worker đang chạy; log worker kết nối `rabbitmq`.
+- [B4 — Submission API health](anh/api-submission-health.jpg) và [Notification API health](anh/api-notification-health.jpg).
+- [PT4 — worker dùng service DNS](anh/pt4-worker-service-dns.jpg): log worker kết nối RabbitMQ theo tên service.
+
+Các ảnh trên ghi lại trạng thái chạy hiện tại. Kết quả PT1–PT3 và các bước còn lại được ghi bằng số liệu ở phần trên; chưa có ảnh riêng cho từng lần phá thử.

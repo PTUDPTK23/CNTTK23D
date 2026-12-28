@@ -8,6 +8,7 @@ sealed class Worker(ILogger<Worker> logger,IConfiguration config):BackgroundServ
     {
         var host=Environment.GetEnvironmentVariable("RabbitMq__HostName")??config["RabbitMq:HostName"]??"localhost";
         var factory=new ConnectionFactory{HostName=host,UserName=config["RabbitMq:UserName"]??"guest",Password=config["RabbitMq:Password"]??"guest",AutomaticRecoveryEnabled=true};
+        logger.LogInformation("Connecting grading worker to {Host} [{Student}]", host, StudentInfo.Mssv);
         await using var connection=await factory.CreateConnectionAsync(stoppingToken);
         await using var channel=await connection.CreateChannelAsync(cancellationToken:stoppingToken);
         await channel.QueueDeclareAsync("edusubmit.grading.jobs",durable:true,exclusive:false,autoDelete:false,cancellationToken:stoppingToken);

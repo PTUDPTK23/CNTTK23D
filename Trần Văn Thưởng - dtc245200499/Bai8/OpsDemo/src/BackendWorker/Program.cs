@@ -13,7 +13,7 @@ var app = builder.Build();
 app.MapGet("/", () => new { service = "BackendWorker", student = StudentInfo.Mssv, machine = Environment.MachineName });
 app.MapGet("/health", () => Results.Text("Healthy"));
 app.MapGet("/health/ready", () => Results.Ok(new { status = "Healthy", service = "BackendWorker" }));
-app.MapGet("/api/tasks", () => Results.Ok(tasks.Values.OrderBy(x => x.TaskId)));
+app.MapGet("/api/tasks", () => Results.Ok(new { student = StudentInfo.Mssv, machine = Environment.MachineName, tasks = tasks.Values.OrderBy(x => x.TaskId) }));
 app.MapPost("/admin/fault", (FaultRequest request) => { faults.Set(request.Mode, request.Count, request.DelayMs); return Results.Ok(new { request.Mode, request.Count, request.DelayMs }); });
 app.MapDelete("/admin/fault", () => { faults.Set("", 0, 0); return Results.NoContent(); });
 app.MapGet("/api/work", async (HttpContext ctx) => {
@@ -39,6 +39,3 @@ return 0;
 
 sealed record FaultRequest(string Mode, int Count, int DelayMs = 3000);
 sealed class FaultState { private readonly object gate = new(); private string mode = ""; private int count; private int delay; public void Set(string m,int c,int d){lock(gate){mode=m;count=c;delay=d;}} public (string Mode,int DelayMs) Take(){lock(gate){if(count<=0)return ("",0);count--;var value=(mode,delay);if(count==0&&mode!="lose-reply")mode="";if(count==0&&value.mode=="lose-reply")mode="";return value;}} }
-
-
-
