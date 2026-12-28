@@ -5,3 +5,8 @@
 GET {{web}}/api/status
 ### 3. Mong đợi: 200 cấu hình đang hiệu lực
 GET {{web}}/api/config
+### 1. Mong đợi: 200 "Healthy" - WebApi còn sống
+GET {{web}}/health
+
+### 2. Mong đợi: 200 "Healthy" - WebApi gọi được Backend (Unhealthy nếu Backend tắt)
+GET {{web}}/health/ready
