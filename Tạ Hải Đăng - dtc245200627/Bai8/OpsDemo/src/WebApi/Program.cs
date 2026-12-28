@@ -18,8 +18,8 @@ if (args.Contains("--health", StringComparer.Ordinal))
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Configuration providers are loaded in order; command line has the highest priority.
-builder.Configuration.AddEnvironmentVariables();
+// CreateBuilder already loads JSON, environment, then command-line configuration.
+// Keep that order so a command-line value overrides the environment.
 var backendUrl = builder.Configuration["BackendUrl"] ?? "http://localhost:5100";
 
 builder.Services.AddHealthChecks()
@@ -69,6 +69,7 @@ app.MapGet("/api/status", async (IHttpClientFactory factory, CancellationToken c
     {
         student = StudentInfo.Mssv,
         webapi = Environment.MachineName,
+    processId = Environment.ProcessId,
         runMode,
         elapsedMs = started.ElapsedMilliseconds,
         backend
