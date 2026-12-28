@@ -178,3 +178,23 @@ Commit theo PDF: `Bai8 - E2: them /health cho 2 API.`
 Build từng image sẽ được thực hiện cùng bước E4/E5 bằng Compose; trước đó solution đã build thành công trên máy.
 
 Commit theo PDF: `Bai8 - E3: 4 Dockerfile.`
+
+### E4 – Compose cho EduSubmit
+
+`EduSubmitCompose/compose.yaml` khai báo RabbitMQ, Submission.Api, Notification.Api, Grading.Worker và RealtimeClient. RabbitMQ có healthcheck thử kết nối cổng; ba dịch vụ .NET đợi RabbitMQ healthy. Các container kết nối qua tên service `rabbitmq`; hai API mở cổng máy thật 5200 và 5300, worker không mở cổng. RealtimeClient nằm trong profile `client`, chỉ chạy khi gọi rõ.
+
+`.env.example` đặt MSSV `dtc245200599`; `.env` local đã tạo và được gitignore. Nếu cần khởi tạo lại, từ `Bai8/EduSubmitCompose` chạy:
+
+```powershell
+Copy-Item .env.example .env
+docker compose config
+docker compose --profile client build
+docker compose up -d
+docker compose ps
+```
+
+Sau đó có thể gọi `http://localhost:5200` và `http://localhost:5300`; RabbitMQ Management ở `http://localhost:15672` (`guest` / `guest`). Dùng `docker compose run --rm realtime-client` để chạy máy khách qua mạng Compose. Dừng hệ thống bằng `docker compose down`. Nếu cổng 5672/5200/5300/15672 đang bị chiếm, dừng stack Bài 7 hoặc OpsDemo trước.
+
+Kiểm tra cấu hình E4: `docker compose config --quiet` thành công và Compose nhận đủ bốn service chạy nền (RabbitMQ, hai API, worker); realtime-client chỉ được kích hoạt theo profile.
+
+Commit theo PDF: `Bai8 - E4: compose.yaml EduSubmit.`
