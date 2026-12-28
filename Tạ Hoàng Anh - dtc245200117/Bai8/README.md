@@ -93,3 +93,20 @@ Hai project có `/health` và chế độ `--health` tự gọi localhost:8080/h
 | Khôi phục | Bật lại Backend: /health/ready trở về 200 Healthy |
 
 Build: 0 cảnh báo, 0 lỗi. Kiểm tra trên cổng tạm 15000/15100, cấu hình mặc định vẫn 5000/5100.
+
+## O6 — Backend đầy đủ, công tắc lỗi và dịch vụ nền
+
+Backend có TaskStore, FaultSwitch, DemoWorkerService, các API `/api/tasks`, `/admin/fault`; xử lý task định kỳ 5 giây. Cùng Idempotency-Key trả lại task cũ. StopAsync xử lý nốt task và ghi log dừng; ShutdownTimeout 8 giây. Trạng thái task, khóa lũy đẳng và công tắc lỗi nằm trong RAM.
+
+| Ca | Kết quả chạy |
+| --- | --- |
+| O6-1 | Log Worker bat dau có MSSV, PID và tên máy |
+| O6-2 | Bật fail count=2, gọi WebApi /api/status ba lần: 503, 503, 200 |
+| O6-3 | Log BAT loi gia lap: fail x 2 lan (delay 3000 ms) |
+| Slow | delayMs=250, /api/work trả 200 sau khoảng 269 ms |
+| Lũy đẳng | Cùng khóa: lần đầu 201, lần sau 200 replay=true; chỉ có 1 task |
+| Lose-reply | Đã tạo task nhưng trả 500; gửi lại cùng khóa trả 200 replay=true, tổng chỉ tăng thành 2 task |
+| Dịch vụ nền | Cả 2 task được đánh dấu done=true và log Xu ly 2 task |
+| Tắt lỗi | DELETE /admin/fault trả 204; gọi tiếp /api/work trả 200 |
+
+Build: 0 cảnh báo, 0 lỗi. Kiểm tra dùng cổng tạm 15000/15100. Nhánh StopAsync đã triển khai; kiểm tra SIGTERM trong Docker sẽ thực hiện ở O11 theo hướng dẫn.
