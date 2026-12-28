@@ -144,3 +144,29 @@ docker images
 `stop` là dừng êm; log có `Worker dang dung (SIGTERM)` và `Tam biet!`. `kill` dừng tức thời, thường có exit code 137. `docker stats` cho xem CPU/RAM; `docker images` cho xem dung lượng image. Cuối phần, dùng `docker compose down`.
 
 Commit theo PDF: `Bai8 - O11: dung em, quan sat.`
+
+### E1 – Chép code Bài 7 sang EduSubmitCompose
+
+`EduSubmitCompose` chứa bản sao các project trong `Bai7/EventDrivenNotificationSystem`: contracts, Submission.Api, Notification.Api, Grading.Worker, RealtimeClient và Analytics.Worker. MSSV đã đặt là `dtc245200599`. Grading.Worker đọc host RabbitMQ từ `RabbitMq__HostName`, còn hai API đọc `RabbitMq:HostName`; mặc định vẫn là `localhost` khi chạy trực tiếp.
+
+```powershell
+cd Bai8/EduSubmitCompose
+dotnet build .\EventDrivenNotificationSystem.slnx
+```
+
+Build E1 thành công: `0 Warning(s), 0 Error(s)`.
+
+Commit theo PDF: `Bai8 - E1: chep code Bai 7.`
+
+### E2 – Health check cho Submission.Api và Notification.Api
+
+Hai API có endpoint `/health` và chế độ `--health` để Docker healthcheck tự gọi endpoint trong container (image ASP.NET không cài curl). Trang chào của Submission.Api và Notification.Api hiện MSSV cùng tên máy. Worker và realtime client không có health endpoint HTTP.
+
+```powershell
+cd Bai8/EduSubmitCompose
+dotnet build .\EventDrivenNotificationSystem.slnx
+```
+
+Build E2 thành công: `0 Warning(s), 0 Error(s)`.
+
+Commit theo PDF: `Bai8 - E2: them /health cho 2 API.`
