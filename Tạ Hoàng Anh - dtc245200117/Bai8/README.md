@@ -131,3 +131,19 @@ Mỗi project có Dockerfile, build context là `OpsDemo`. Giai đoạn build d�
 | O8-6 | Start Backend: /health/ready trở về 200 Healthy |
 
 **Chờ chụp B2** tại `anh/B2.png`: một ảnh thấy `docker compose ps` có hai container healthy mang MSSV và response ca 3 có runMode docker-compose. Mở terminal tại OpsDemo, chạy `docker compose ps`; trong requests.http gửi ca 3. Giữ đồng hồ trên thanh tác vụ.
+
+## O9 — Timeout và retry
+
+WebApi dùng Microsoft.Extensions.Http.Resilience 10.11.1: AttemptTimeout 2 giây, TotalRequestTimeout 15 giây, tối đa 3 lần retry ngoài lần đầu, exponential backoff với Delay 1 giây và jitter. OnRetry ghi log có MSSV, số lượt, delay và lý do. BackendNoRetry của readiness vẫn độc lập, không retry.
+
+| Ca | Kết quả thực tế |
+| --- | --- |
+| O9-1 | fail count=2: người dùng nhận 200 sau 1492 ms, calls=3 |
+| O9-2 | Log có Thu lai lan 1, Thu lai lan 2 và delay không cố định |
+| O9-3 | slow 3000 ms một lượt: 200 sau 2668 ms, log TimeoutRejectedException |
+| O9-4 | fail count=10: 503 sau 2966 ms, log đủ lần retry 1, 2, 3 |
+| O9-5 | DELETE /admin/fault trả 204 |
+
+Build .NET: 0 cảnh báo, 0 lỗi. Đã build lại container và kiểm tra qua cổng 5000/5100. Thời gian có jitter nên khác số mẫu trong tài liệu.
+
+**Chờ chụp B3** tại `anh/B3.png`: chạy `docker compose logs -f webapi`, gửi ca 5 rồi ca 6. Một ảnh cần thấy response ca 6 trả 200, elapsedMs > 1000, và log Thu lai lan 1, Thu lai lan 2 có `[dtc245200117]`. Giữ đồng hồ trên thanh tác vụ. Sau đó gửi ca 11 để tắt lỗi.
