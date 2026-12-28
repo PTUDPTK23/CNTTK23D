@@ -1,0 +1,21 @@
+BAI8 | B3 | TO VAN THINH
+MSSV: dtc245200374
+WORKDIR: D:\Code_demo\bai1\Tô Văn Thịnh - dtc245200374\Bai8\OpsDemo
+{
+  "student": "dtc245200374",
+  "webapi": "66971572534c",
+  "elapsedMs": 3178,
+  "backend": {
+    "student": "dtc245200374",
+    "backend": "53ba9207d70b",
+    "processId": 1,
+    "calls": 4,
+    "tasksReceived": 0,
+    "tasksProcessed": 0
+  }
+}
+
+webapi-1  |       [dtc245200374] Thu lai lan 1 sau 1020 ms. Ly do: HTTP 503
+webapi-1  |       [dtc245200374] Thu lai lan 2 sau 2148 ms. Ly do: HTTP 503
+
+

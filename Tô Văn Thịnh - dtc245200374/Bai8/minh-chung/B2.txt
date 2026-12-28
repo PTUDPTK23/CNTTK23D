@@ -1,0 +1,14 @@
+BAI8 | B2 | TO VAN THINH
+MSSV: dtc245200374
+WORKDIR: D:\Code_demo\bai1\Tô Văn Thịnh - dtc245200374\Bai8\OpsDemo
+docker compose ps
+SERVICE         STATUS
+backendworker   Up 9 seconds (healthy)
+webapi          Up 3 seconds (health: starting)
+GET /api/config
+{
+  "student": "dtc245200374",
+  "runMode": "docker-compose",
+  "backendUrl": "http://backendworker:8080",
+  "machine": "d515afd28fed"
+}

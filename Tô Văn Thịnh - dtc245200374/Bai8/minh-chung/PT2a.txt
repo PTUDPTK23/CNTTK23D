@@ -1,0 +1,13 @@
+BAI8 | PT2a | TO VAN THINH
+MSSV: dtc245200374
+WORKDIR: D:\Code_demo\bai1\Tô Văn Thịnh - dtc245200374\Bai8\EduSubmitCompose
+COMMIT: c83c463
+
+grading-worker stopped
+POST HTTP 202 {"submissionId":37404,"status":"Processing","statusUrl":"/api/submissions/37404"}
+Timeout: 60.0 seconds ...
+Listing queues for vhost / ...
+name	messages_ready	messages_unacknowledged	consumers
+edusubmit.notifications.submission-graded	0	0	1
+edusubmit.analytics.submission-events	0	0	1
+edusubmit.grading.jobs	1	0	0

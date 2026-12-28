@@ -1,0 +1,11 @@
+BAI8 | PT2b | TO VAN THINH
+MSSV: dtc245200374
+WORKDIR: D:\Code_demo\bai1\Tô Văn Thịnh - dtc245200374\Bai8\EduSubmitCompose
+COMMIT: c83c463
+
+grading-worker-1  | [dtc245200374] Grading.Worker dang nghe job.
+grading-worker-1  | [dtc245200374] [09:21:05] Da cham submission 37401: score=8. Da phat submission.graded
+grading-worker-1  | [dtc245200374] [09:21:18] Da cham submission 37402: score=8. Da phat submission.graded
+grading-worker-1  | [dtc245200374] [09:23:17] Da cham submission 37403: score=8. Da phat submission.graded
+grading-worker-1  | [dtc245200374] Grading.Worker dang nghe job.
+grading-worker-1  | [dtc245200374] [09:23:26] Da cham submission 37404: score=3. Da phat submission.graded

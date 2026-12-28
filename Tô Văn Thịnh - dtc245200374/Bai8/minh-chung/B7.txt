@@ -1,0 +1,18 @@
+BAI8 | B7 | TO VAN THINH
+MSSV: dtc245200374
+WORKDIR: D:\Code_demo\bai1\Tô Văn Thịnh - dtc245200374\Bai8\EduSubmitCompose
+COMMIT: c83c463
+
+analytics-worker-1  | [dtc245200374] Analytics.Worker dang nghe submission.received + submission.graded
+analytics-worker-1  | [dtc245200374] [09:21:03] submission.received #37401
+analytics-worker-1  | [dtc245200374] Thong ke: da nhan 1 bai, da cham 0 bai
+analytics-worker-1  | [dtc245200374] [09:21:05] submission.graded #37401
+analytics-worker-1  | [dtc245200374] Thong ke: da nhan 1 bai, da cham 1 bai
+analytics-worker-1  | [dtc245200374] [09:21:16] submission.received #37402
+analytics-worker-1  | [dtc245200374] Thong ke: da nhan 2 bai, da cham 1 bai
+analytics-worker-1  | [dtc245200374] [09:21:18] submission.graded #37402
+analytics-worker-1  | [dtc245200374] Thong ke: da nhan 2 bai, da cham 2 bai
+analytics-worker-1  | [dtc245200374] [09:23:15] submission.received #37403
+analytics-worker-1  | [dtc245200374] Thong ke: da nhan 3 bai, da cham 2 bai
+analytics-worker-1  | [dtc245200374] [09:23:17] submission.graded #37403
+analytics-worker-1  | [dtc245200374] Thong ke: da nhan 3 bai, da cham 3 bai

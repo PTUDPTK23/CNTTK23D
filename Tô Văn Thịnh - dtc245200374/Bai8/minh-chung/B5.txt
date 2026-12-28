@@ -1,0 +1,16 @@
+BAI8 | B5 | TO VAN THINH
+MSSV: dtc245200374
+WORKDIR: D:\Code_demo\bai1\Tô Văn Thịnh - dtc245200374\Bai8\EduSubmitCompose
+COMMIT: c83c463
+
+ Container edusubmit-dtc245200374-rabbitmq-1 Running 
+ Container edusubmit-dtc245200374-submission-api-1 Running 
+ Container edusubmit-dtc245200374-notification-api-1 Running 
+ Container edusubmit-dtc245200374-grading-worker-1 Running 
+ Container edusubmit-dtc245200374-rabbitmq-1 Waiting 
+ Container edusubmit-dtc245200374-rabbitmq-1 Healthy 
+ Container edusubmit-dtc245200374-realtime-client-run-9201c3b7b7a5 Creating 
+ Container edusubmit-dtc245200374-realtime-client-run-9201c3b7b7a5 Created 
+[dtc245200374] Da ket noi SignalR
+[dtc245200374] [09:23:15] Da nop submission 37403, status=Processing
+[dtc245200374] [09:23:17] SignalR: submission 37403 da cham xong, score=8

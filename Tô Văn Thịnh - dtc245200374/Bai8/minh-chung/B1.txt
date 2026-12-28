@@ -1,0 +1,73 @@
+BAI8 | B1 | TO VAN THINH
+MSSV: dtc245200374
+WORKDIR: D:\Code_demo\bai1\Tô Văn Thịnh - dtc245200374\Bai8\OpsDemo
+GET http://localhost:5000/api/status
+{
+  "student": "dtc245200374",
+  "webapi": "DQH",
+  "elapsedMs": 296,
+  "backend": {
+    "student": "dtc245200374",
+    "backend": "DQH",
+    "processId": 20948,
+    "calls": 1,
+    "tasksReceived": 0,
+    "tasksProcessed": 0
+  }
+}
+--- WebApi ---
+info: WebApi[0]
+      [dtc245200374] WebApi khoi dong RunMode=appsettings.json BackendUrl=http://localhost:5100 May=DQH
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:5000
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: D:\Code_demo\bai1\Duong Qu?c Huy - dtc245200374\Bai8\OpsDemo
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://localhost:5000/api/status - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /api/status'
+info: System.Net.Http.HttpClient.Backend.LogicalHandler[100]
+      Start processing HTTP request GET http://localhost:5100/api/work
+info: System.Net.Http.HttpClient.Backend.ClientHandler[100]
+      Sending HTTP request GET http://localhost:5100/api/work
+info: System.Net.Http.HttpClient.Backend.ClientHandler[101]
+      Received HTTP response headers after 256.2121ms - 200
+info: System.Net.Http.HttpClient.Backend.LogicalHandler[101]
+      End processing HTTP request after 273.8175ms - 200
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+      Setting HTTP status code 200.
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+      Writing value of type '<>f__AnonymousType1`4' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /api/status'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://localhost:5000/api/status - 200 - application/json;+charset=utf-8 444.0522ms
+--- BackendWorker ---
+info: DemoWorker[0]
+      [dtc245200374] Worker bat dau PID=20948 May=DQH
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://localhost:5100
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: D:\Code_demo\bai1\Duong Qu?c Huy - dtc245200374\Bai8\OpsDemo
+info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+      Request starting HTTP/1.1 GET http://localhost:5100/api/work - - -
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+      Executing endpoint 'HTTP: GET /api/work'
+info: Program[0]
+      [dtc245200374] Nhan GET lan 1, fault=none
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+      Setting HTTP status code 200.
+info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+      Writing value of type '<>f__AnonymousType0`6' as Json.
+info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+      Executed endpoint 'HTTP: GET /api/work'
+info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+      Request finished HTTP/1.1 GET http://localhost:5100/api/work - 200 - application/json;+charset=utf-8 161.2328ms
