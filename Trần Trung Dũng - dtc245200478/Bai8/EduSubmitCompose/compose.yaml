@@ -46,5 +46,14 @@ services:
       notification-api: { condition: service_healthy }
       grading-worker: { condition: service_started }
 
+  analytics-worker:
+    profiles: ["analytics"]
+    build: { context: ., dockerfile: docker/Analytics.Worker.Dockerfile }
+    environment:
+      RabbitMq__HostName: rabbitmq
+    restart: on-failure
+    depends_on:
+      rabbitmq: { condition: service_healthy }
+
 volumes:
   broker-data:

@@ -6,7 +6,7 @@ public static class MessagingNames
     public const string SubmissionEventsExchange = "edusubmit.submission.events";
     public const string SubmissionGradedRoutingKey = "submission.graded";
     public const string SubmissionReceivedRoutingKey = "submission.received";
-    public const string AnalyticsQueue = "edusubmit.analytics.submission-events";
+    public const string AnalyticsQueue = "edusubmit.analytics.submission-graded";
     public const string NotificationQueue = "edusubmit.notifications.submission-graded";
 }
 

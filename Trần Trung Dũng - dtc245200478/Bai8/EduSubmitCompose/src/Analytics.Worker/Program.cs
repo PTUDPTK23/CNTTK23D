@@ -14,32 +14,27 @@ await channel.ExchangeDeclareAsync(MessagingNames.SubmissionEventsExchange,
     ExchangeType.Topic, durable: true, autoDelete: false);
 await channel.QueueDeclareAsync(MessagingNames.AnalyticsQueue,
     durable: true, exclusive: false, autoDelete: false);
+await channel.QueueBindAsync(MessagingNames.AnalyticsQueue, MessagingNames.SubmissionEventsExchange,
+    MessagingNames.SubmissionGradedRoutingKey);
 
-string[] keys = [MessagingNames.SubmissionReceivedRoutingKey, MessagingNames.SubmissionGradedRoutingKey];
-foreach (var key in keys)
-    await channel.QueueBindAsync(MessagingNames.AnalyticsQueue, MessagingNames.SubmissionEventsExchange, key);
-
-// MessageId gắn với job ban đầu, giữ nguyên khi worker chấm lại sau sự cố.
+// Một consumer tuần tự. Đếm một lần cho mỗi MessageId trong phiên chạy.
 var counted = new HashSet<string>();
-int received = 0, graded = 0;
+long total = 0;
 var consumer = new AsyncEventingBasicConsumer(channel);
 consumer.ReceivedAsync += async (_, delivery) =>
 {
     try
     {
-        var isReceived = delivery.RoutingKey == MessagingNames.SubmissionReceivedRoutingKey;
-        int? id = isReceived
-            ? JsonSerializer.Deserialize<SubmissionReceivedEvent>(delivery.Body.Span)?.SubmissionId
-            : JsonSerializer.Deserialize<SubmissionGradedEvent>(delivery.Body.Span)?.SubmissionId;
-        if (id is null or <= 0) throw new JsonException("Thieu ma bai nop");
+        var evt = JsonSerializer.Deserialize<SubmissionGradedEvent>(delivery.Body.Span);
+        if (evt is null || evt.SubmissionId <= 0 || evt.Status != "Graded" || evt.Score is < 0 or > 10)
+            throw new JsonException("Ket qua khong hop le");
 
-        var key = delivery.BasicProperties.MessageId ?? $"{delivery.RoutingKey}-{id}";
+        var key = delivery.BasicProperties.MessageId ?? $"graded-{evt.SubmissionId}";
         if (counted.Add(key))
         {
-            if (isReceived) received++;
-            else graded++;
-            StudentInfo.Log($"{delivery.RoutingKey} | submission {id}");
-            StudentInfo.Log($"Thong ke: da nhan {received} bai, da cham {graded} bai");
+            total += evt.Score;
+            StudentInfo.Log($"Analytics: submission {evt.SubmissionId} score={evt.Score} | " +
+                $"da cham {counted.Count} bai, diem TB {(double)total / counted.Count:F2}");
         }
         await channel.BasicAckAsync(delivery.DeliveryTag, multiple: false);
     }
@@ -49,5 +44,5 @@ consumer.ReceivedAsync += async (_, delivery) =>
     }
 };
 await channel.BasicConsumeAsync(MessagingNames.AnalyticsQueue, autoAck: false, consumer: consumer);
-StudentInfo.Log($"Analytics.Worker dang nghe {string.Join(" + ", keys)}");
+StudentInfo.Log($"Analytics.Worker dang nghe {MessagingNames.SubmissionGradedRoutingKey}");
 await Task.Delay(Timeout.InfiniteTimeSpan);
