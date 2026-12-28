@@ -80,3 +80,16 @@ WebApi nạp biến môi trường tiền tố `DEMO_`, rồi nạp lại đối
 | O4-4 | Log khởi động có MSSV, RunMode, BackendUrl và tên máy |
 
 Build: 0 cảnh báo, 0 lỗi. Kiểm tra trên cổng tạm 15000; biến môi trường chỉ đặt trong tiến trình kiểm tra, không thay đổi biến người dùng.
+
+## O5 — Liveness và readiness
+
+Hai project có `/health` và chế độ `--health` tự gọi localhost:8080/health, thoát 0/1 để Docker kiểm tra ở O7. WebApi có `/health/ready` dùng BackendNoRetry, timeout 2 giây, gọi Backend `/health` một lần.
+
+| Ca | Kết quả chạy |
+| --- | --- |
+| O5-1 | Backend /health: 200 Healthy |
+| O5-2 | WebApi /health và /health/ready: cùng 200 Healthy khi Backend chạy |
+| O5-3 | Tắt Backend: /health vẫn 200 Healthy; /health/ready trả 503 Unhealthy |
+| Khôi phục | Bật lại Backend: /health/ready trở về 200 Healthy |
+
+Build: 0 cảnh báo, 0 lỗi. Kiểm tra trên cổng tạm 15000/15100, cấu hình mặc định vẫn 5000/5100.
