@@ -1,0 +1,37 @@
+# Bài 8 - EduSubmitCompose | DTC245200551
+@api = http://localhost:5200
+@noti = http://localhost:5300
+@id = 55101
+
+### 1. Submission API
+GET {{api}}/
+
+### 2. Notification API
+GET {{noti}}/
+
+### 3. Nop bai (mong doi 202 Accepted)
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "dtc245200551", "answerText": "Su kien la mot su that da xay ra, publisher khong biet ai nhan." }
+
+### 4. Trang thai bai nop
+GET {{api}}/api/submissions/{{id}}
+
+### 5. Thong bao da cham (doi it nhat 2 giay sau ca 3)
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### 6. Khong co thong bao (404)
+GET {{noti}}/api/submissions/99999/notifications
+
+### 7. Bai nop khong ton tai (404)
+GET {{api}}/api/submissions/99999
+
+### 8. Du lieu khong hop le (400)
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 0, "studentId": "", "answerText": "" }
+
+### 9. SignalR negotiate
+POST {{noti}}/hubs/submissions/negotiate?negotiateVersion=1
