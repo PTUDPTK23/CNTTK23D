@@ -4,7 +4,7 @@ Sinh viên: **Tạ Hoàng Anh — dtc245200117**.
 
 ## Tiến độ
 
-Đã hoàn thành Bước 0 và O1–O3 theo `Bai8_Huong-dan-lam-bai_SV.pdf`, trang 5–11. Chưa triển khai O4 trở đi.
+Đã hoàn thành Bước 0 và O1–O7 theo `Bai8_Huong-dan-lam-bai_SV.pdf`, trang 5–21. Chưa triển khai O8 trở đi.
 
 ## Bước 0 — Kiểm tra máy và image
 
@@ -110,3 +110,9 @@ Backend có TaskStore, FaultSwitch, DemoWorkerService, các API `/api/tasks`, `/
 | Tắt lỗi | DELETE /admin/fault trả 204; gọi tiếp /api/work trả 200 |
 
 Build: 0 cảnh báo, 0 lỗi. Kiểm tra dùng cổng tạm 15000/15100. Nhánh StopAsync đã triển khai; kiểm tra SIGTERM trong Docker sẽ thực hiện ở O11 theo hướng dẫn.
+
+## O7 — Dockerfile hai giai đoạn
+
+Mỗi project có Dockerfile, build context là `OpsDemo`. Giai đoạn build dùng SDK 10.0: chép Shared và csproj trước để restore, sau đó chép code và publish Release. Giai đoạn chạy dùng ASP.NET 10.0, chỉ lấy kết quả publish, nghe cổng 8080. HEALTHCHECK gọi `dotnet <Project>.dll --health` mỗi 10 giây, không cần curl. `.dockerignore` loại bin, obj, .vs và *.user khỏi build context.
+
+Đã đối chiếu hai Dockerfile với trang 20–21 và kiểm tra các đường dẫn nguồn, DLL, chế độ --health. Theo tài liệu, O7 chưa build/chạy Docker; compose.yaml và kiểm tra container thuộc O8. O4–O7 không yêu cầu ảnh B riêng. Ảnh B1 của O3 vẫn chờ chụp.
