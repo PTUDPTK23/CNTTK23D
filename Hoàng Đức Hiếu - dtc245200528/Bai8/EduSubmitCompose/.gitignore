@@ -483,3 +483,6 @@ $RECYCLE.BIN/
 
 # Bai 8: nop kem .env vi chi chua MSSV
 !.env
+
+# Du lieu sinh ra khi chay
+notifications.jsonl
