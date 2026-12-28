@@ -14,7 +14,7 @@ Trong `OpsDemo`, chạy `docker compose up -d --build`, xem `docker compose ps` 
 
 Trong `EduSubmitCompose`, chạy `docker compose up -d --build`, kiểm tra `docker compose ps`, rồi chạy `docker compose run --build --rm realtime-client`. API nộp bài ở cổng `5200`, API thông báo ở `5300`, trang RabbitMQ ở `15672`. Nếu cổng RabbitMQ đang bị chiếm, dừng đúng broker thực hành cũ trước khi bật stack; không dừng các dịch vụ không liên quan.
 
-Ứng dụng dùng lại nghiệp vụ Bài 7: Submission.Api gửi việc qua RabbitMQ, Grading.Worker phát kết quả, Notification.Api nhận và gửi SignalR. [B4](anh/B4.png). Máy khách nhận SignalR cho bài `60407`, điểm `8` ([B5](anh/B5.png)). Ca 5 trong REST Client truy vấn bài `60401`, trả `200`, `Graded`, điểm `8` và `studentId: dtc245200604` ([B6](anh/B6.png)). Submission.Api giữ `Processing` vì không nhận ngược sự kiện kết quả.
+Ứng dụng dùng lại nghiệp vụ Bài 7: Submission.Api gửi việc qua RabbitMQ, Grading.Worker phát kết quả, Notification.Api nhận và gửi SignalR. [B4](anh/B4.png). Máy khách nhận SignalR cho bài `60414`, điểm `8` ([B5](anh/B5.png)). Ca 5 trong REST Client truy vấn bài `60401`, trả `200`, `Graded`, điểm `8` và `studentId: dtc245200604` ([B6](anh/B6.png)). Submission.Api giữ `Processing` vì không nhận ngược sự kiện kết quả.
 
 ## Phá thử
 
@@ -26,4 +26,4 @@ Trong `EduSubmitCompose`, chạy `docker compose up -d --build`, kiểm tra `doc
 | PT3 | Dừng RabbitMQ rồi thử nộp và gọi `/health`; sau đó bật lại | Nộp lỗi nhưng tiến trình API có thể vẫn sống. | POST trả `500`, `/health` trả `200 Healthy`. Sau khi RabbitMQ khỏe lại, bài mới `60413` trả `202` và được chấm điểm `8`. | RabbitMQ là phụ thuộc của thao tác nộp. Liveness không xác nhận broker đang nhận kết nối. [PT3a](anh/PT3a.png) · [PT3b](anh/PT3b.png) |
 | PT4 | Dùng Compose override, đặt `RabbitMq__HostName: localhost` riêng cho Grading.Worker | Worker không kết nối; dùng lại `rabbitmq` sẽ chạy được. | Worker `Exited (139)` với lỗi kết nối RabbitMQ. Bỏ override và tạo lại Worker: `Up`. | `localhost` chỉ trỏ về chính container; `rabbitmq` là tên dịch vụ trên mạng Compose. [PT4](anh/PT4.png) |
 
-B5 minh chứng kết quả SignalR trong terminal; PT2a minh chứng `Ready` và `Consumers` qua lệnh RabbitMQ. Hai ảnh này chưa kèm trang quản trị RabbitMQ.
+B5 cho thấy kết quả SignalR và tab Connections trong RabbitMQ Management. PT2a minh chứng `Ready` và `Consumers` qua lệnh RabbitMQ.
