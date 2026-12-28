@@ -1,4 +1,4 @@
-﻿FROM https://microsoft.com/dotnet/runtime:10.0/dotnet/sdk:10.0 AS build
+﻿FROM mcr.microsoft.com/dotnet//dotnet/runtime:10.0/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY src/EduSubmit.Contracts/EduSubmit.Contracts.csproj               src/EduSubmit.Contracts/
 COPY src/Submission.RealtimeClient/Submission.RealtimeClient.csproj   src/Submission.RealtimeClient/
@@ -7,8 +7,9 @@ COPY src/EduSubmit.Contracts/           src/EduSubmit.Contracts/
 COPY src/Submission.RealtimeClient/     src/Submission.RealtimeClient/
 RUN dotnet publish src/Submission.RealtimeClient/Submission.RealtimeClient.csproj -c Release -o /app --no-restore
 
-FROM https://microsoft.com/dotnet/runtime:10.0
+FROM mcr.microsoft.com/dotnet//dotnet/runtime:10.0
 WORKDIR /app
 COPY --from=build /app .
 ENTRYPOINT ["dotnet", "Submission.RealtimeClient.dll"]
+
 
