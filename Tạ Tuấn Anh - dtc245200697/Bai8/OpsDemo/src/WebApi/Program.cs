@@ -108,10 +108,63 @@ app.MapGet("/api/status", async (IHttpClientFactory factory, CancellationToken c
     }
 });
 
+// Tạo job rồi chuyển sang Backend, kèm Idempotency-Key nếu máy khách có gửi.
+// Bộ chịu lỗi thử lại MỌI phương thức, kể cả POST: không có khóa thì có thể tạo trùng (PT1).
+var nextJobId = StudentInfo.IdBase;   // 69700 -> job đầu tiên 69701
+app.MapPost("/api/jobs", async (
+    CreateJobRequest request, HttpRequest httpRequest, IHttpClientFactory factory, CancellationToken ct) =>
+{
+    var jobId = Interlocked.Increment(ref nextJobId);
+    var key = httpRequest.Headers["Idempotency-Key"].ToString();
+
+    using var message = new HttpRequestMessage(HttpMethod.Post, "/api/tasks")
+    {
+        Content = JsonContent.Create(new BackendTask(jobId, request.Title))
+    };
+    if (!string.IsNullOrWhiteSpace(key)) message.Headers.Add("Idempotency-Key", key);
+
+    var sw = Stopwatch.StartNew();
+    try
+    {
+        using var response = await factory.CreateClient("Backend").SendAsync(message, ct);
+
+        // Hết lượt thử mà Backend vẫn lỗi thì phản hồi không có thân JSON để đọc.
+        if (!response.IsSuccessStatusCode)
+            return Results.Problem(
+                title: "Backend khong tra loi",
+                detail: $"Loi cuoi: HTTP {(int)response.StatusCode}",
+                statusCode: StatusCodes.Status503ServiceUnavailable);
+
+        var body = await response.Content.ReadFromJsonAsync<BackendTaskResult>(ct);
+        app.Logger.LogInformation("{Tag} POST /api/jobs job={JobId} key={Key} -> Backend {Status} sau {ElapsedMs} ms",
+            StudentInfo.Tag, jobId, string.IsNullOrEmpty(key) ? "(khong co)" : key,
+            (int)response.StatusCode, sw.ElapsedMilliseconds);
+
+        return Results.Json(new
+        {
+            student = StudentInfo.Mssv,
+            jobId,
+            idempotencyKey = key,
+            elapsedMs = sw.ElapsedMilliseconds,
+            backend = body
+        }, statusCode: (int)response.StatusCode);
+    }
+    catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or TimeoutRejectedException)
+    {
+        return Results.Problem(
+            title: "Backend khong tra loi",
+            detail: ex.GetType().Name,
+            statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+});
+
 app.Run();
 return 0;
 
 // Dữ liệu Backend trả về; trường Backend chưa gửi thì nhận 0.
+public sealed record CreateJobRequest(string Title);
+public sealed record BackendTask(int JobId, string Title);
+public sealed record BackendTaskResult(int TaskNo, int JobId, string Title, string Backend, bool Replay);
 public sealed record BackendWork(
     string Student, string Backend, int ProcessId, long Calls, int TasksReceived, int TasksProcessed);
 

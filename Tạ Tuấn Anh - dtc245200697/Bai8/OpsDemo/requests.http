@@ -54,3 +54,50 @@ GET {{web}}/api/status
 ### 11. Tắt lỗi giả lập
 # Mong đợi: 204
 DELETE {{be}}/admin/fault
+
+### 12. Bật "lose-reply" 1 lần: Backend xử lý XONG rồi mới trả 500 (mất phản hồi)
+# Mong đợi: 200, fault.mode = lose-reply
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 13. (PT1a) POST KHÔNG có Idempotency-Key
+# Mong đợi: 201 nhưng Backend tạo HAI task cho cùng một job (dự đoán ghi trong README)
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title": "Nop bai khong co khoa" }
+
+### 14. Bật lại "lose-reply" 1 lần
+# Mong đợi: 200, fault.mode = lose-reply
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 15. (PT1b) POST CÓ Idempotency-Key
+# Mong đợi: 200, backend.replay = true, chỉ MỘT task (dự đoán ghi trong README)
+POST {{web}}/api/jobs
+Content-Type: application/json
+Idempotency-Key: dtc245200697-bai-01
+
+{ "title": "Nop bai co khoa" }
+
+### 16. Danh sách task trong Backend
+# Mong đợi: 200, đếm được số task của từng jobId
+GET {{be}}/api/tasks
+
+### 17. JSON hỏng
+# Mong đợi: 400
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title":
+
+### 18. Tạo job bình thường (không bật lỗi)
+# Mong đợi: 201, jobId bắt đầu từ 69701
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title": "Nop bai binh thuong" }
