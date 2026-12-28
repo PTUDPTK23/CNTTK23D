@@ -4,7 +4,7 @@ Sinh viên: **Tạ Hoàng Anh — dtc245200117**.
 
 ## Tiến độ
 
-Đã hoàn thành Bước 0, O1–O11 của OpsDemo và chuẩn bị E1–E3 của EduSubmit theo hướng dẫn. B1–B3 đã được chụp trong phiên làm việc; cần lưu ảnh vào thư mục anh. Chưa thực hiện E5 trở đi và phần phá thử.
+Đã hoàn thành Bước 0, O1–O11 của OpsDemo và chuẩn bị E1–E4 của EduSubmit theo hướng dẫn. B1–B3 đã được chụp trong phiên làm việc; cần lưu ảnh vào thư mục anh. Chưa thực hiện E5 trở đi và phần phá thử.
 
 ## Bước 0 — Kiểm tra máy và image
 
@@ -197,9 +197,9 @@ docker compose ps -a
 docker compose start backendworker
 ```
 
-Hiện giữ hai container OpsDemo đang chạy để chụp B2/B3. Khi chụp và kiểm tra xong, có thể dừng/xóa hệ thống bằng `docker compose down`. Phần phá thử PT1 (ca 12–15) chưa thực hiện. Phần 3 EduSubmit đã chuẩn bị E1–E3 ở mục bên dưới.
+Hiện giữ hai container OpsDemo đang chạy để chụp B2/B3. Khi chụp và kiểm tra xong, có thể dừng/xóa hệ thống bằng `docker compose down`. Phần phá thử PT1 (ca 12–15) chưa thực hiện. Phần 3 EduSubmit đã chuẩn bị E1–E4 ở mục bên dưới.
 
-## Phần 3 — EduSubmit trong Docker Compose: E1–E3
+## Phần 3 — EduSubmit trong Docker Compose: E1–E4
 
 ### E1 — Chép code Bài 7
 
@@ -211,10 +211,27 @@ Hiện giữ hai container OpsDemo đang chạy để chụp B2/B3. Khi chụp v
 
 Submission.Api và Notification.Api có chế độ `--health` gọi localhost:8080/health với timeout 3 giây và trả mã 0/1; thêm AddHealthChecks, MapHealthChecks và return 0 sau app.Run. Trang chào Submission.Api ghi Bài 8, MSSV và tên máy; Notification.Api thêm trường machine.
 
-Build E2: 0 Warning(s), 0 Error(s). Worker và máy khách giữ nguyên nghiệp vụ Bài 7. E1–E3 chưa chạy cả hệ thống; kiểm tra health runtime khi lên container ở E5.
+Build E2: 0 Warning(s), 0 Error(s). Worker và máy khách giữ nguyên nghiệp vụ Bài 7. E1–E4 chưa chạy cả hệ thống; kiểm tra health runtime khi lên container ở E5.
 
 ### E3 — Bốn Dockerfile
 
 Tạo `EduSubmitCompose/docker/Submission.Api.Dockerfile`, `Notification.Api.Dockerfile`, `Grading.Worker.Dockerfile`, `Submission.RealtimeClient.Dockerfile`. Build context là EduSubmitCompose; cả bốn chép EduSubmit.Contracts trước khi restore và dùng SDK 10.0 để publish. Hai API chạy ASP.NET 10.0, nghe cổng 8080 và có HEALTHCHECK với start-period 15 giây. Worker và client chạy .NET Runtime 10.0, không có health check HTTP. `.dockerignore` loại bin/obj, tệp IDE và nhật ký notifications.jsonl.
 
 Đã kiểm tra các đường dẫn csproj, DLL, image nền và lệnh health. Chưa build image: phần đó thuộc E5.
+
+### E4 — Compose EduSubmit
+
+`.env` chứa MSSV `dtc245200117`, khớp StudentInfo.cs. Compose có project name `edusubmit-dtc245200117`, RabbitMQ hostname `rmq-dtc245200117`; các cổng host là 5672/15672 cho RabbitMQ, 5200 cho Submission.Api, 5300 cho Notification.Api.
+
+RabbitMQ kiểm tra bằng check_port_connectivity. Submission.Api, Notification.Api và Grading.Worker chờ RabbitMQ healthy, nhận RabbitMq__HostName=rabbitmq. Worker không mở cổng host. Realtime client thuộc profile client, nhận hai URL nội bộ http://submission-api:8080 và http://notification-api:8080.
+
+`docker compose config --quiet` và cấu hình có profile client đều hợp lệ; đã kiểm tra đủ năm service, phụ thuộc, hostname và hai URL. Chưa chạy `build`, `up` hoặc RealtimeClient của EduSubmit; thực hiện ở E5 trở đi.
+
+E1–E4 không có ảnh B bắt buộc riêng. Code được commit từng bước theo luật.md, đúng tên trong PDF; ảnh đã chụp chờ lệnh riêng trước khi commit. Chưa push. Tên commit:
+
+```text
+Bai8 - E1: chep code Bai 7
+Bai8 - E2: them /health cho 2 API
+Bai8 - E3: 4 Dockerfile
+Bai8 - E4: compose.yaml EduSubmit
+```

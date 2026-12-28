@@ -480,3 +480,8 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# This exercise .env contains only the student ID and belongs in the submission.
+!.env
+# Runtime notification journal inherited from Bai7 BT3.
+**/notifications.jsonl
