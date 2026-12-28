@@ -2,6 +2,10 @@
 @web = http://localhost:5000
 @be = http://localhost:5100
 
+### 3. Cấu hình đang có hiệu lực
+# Mong đợi: 200, runMode là appsettings.json (dotnet run) hoặc docker-compose (compose)
+GET {{web}}/api/config
+
 ### 4. WebApi gọi Backend
 # Mong đợi: 200, có student, elapsedMs nhỏ (vài chục ms)
 GET {{web}}/api/status
