@@ -1,0 +1,71 @@
+@base = http://localhost:5000
+@id = 1001
+
+### 1. API
+# Mong đợi: 200, Submission.Api và tên queue.
+GET {{base}}/
+
+### 2. Nộp bài không truyền priority
+# Mong đợi: 202, Location trùng statusUrl, Processing, worker nhận priority 1.
+# @name submit
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV001","answerText":"RabbitMQ giu bai cho worker xu ly o tien trinh nen."}
+
+### 3. Dùng mã ở bước 2 để thay @id khi cần
+# Mong đợi: 200 Processing, sau callback có Graded và điểm 8.
+GET {{base}}/api/submissions/{{id}}
+
+### 4. Mã chưa cấp
+# Mong đợi: 404.
+GET {{base}}/api/submissions/999999
+
+### 5. PT1 thiếu answerText
+# Mong đợi: 400 mặc định. Khi bật Lab__ReproduceFailures ở cả hai tiến trình, 202 và Unacked 1.
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV002"}
+
+### 6. JSON hỏng có chủ ý
+# Mong đợi: 400, không tạo job.
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 7. BT1 mức khẩn
+# Mong đợi: 202, log worker có priority=3 và score=3.
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":2,"studentId":"SV003","answerText":"ok","priority":3}
+
+### 8. BT1 vượt giới hạn
+# Mong đợi: 400, không đưa vào hàng đợi.
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":2,"studentId":"SV004","answerText":"ok","priority":9}
+
+### 9. PT2 dừng riêng RabbitMQ thực hành, gửi lại, sau đó bật broker
+# Mong đợi: 503 ở bản sửa, 500 BrokerUnreachableException ở chế độ tái hiện lỗi.
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV005","answerText":"Kiem tra broker"}
+
+### 10. PT3 dừng worker trong lúc chấm, sau đó chạy W2
+# Mong đợi: 202, Unacked 1 rồi Ready 1, W2 in GIAO LAI và ack.
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV006","answerText":"Giao lai job khi mat ket noi","priority":2}
+
+### 11. PT4 dừng worker và gửi yêu cầu này ba lần
+# Mong đợi: 202 cả ba, Ready 3 rồi về 0 sau khi bật lại worker.
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"SV007","answerText":"Bai nop khi worker dang tat"}

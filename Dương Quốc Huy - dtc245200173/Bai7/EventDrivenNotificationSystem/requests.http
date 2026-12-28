@@ -1,0 +1,45 @@
+@api = http://localhost:5200
+@noti = http://localhost:5300
+@id = 17301
+
+### 1. Submission.Api
+# Mong đợi: 200, MSSV dtc245200173
+GET {{api}}/
+
+### 2. Notification.Api
+# Mong đợi: 200, student là dtc245200173
+GET {{noti}}/
+
+### 3. Nộp bài
+# Mong đợi: 202 Processing và Location
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"dtc245200173","answerText":"Su kien la mot su that da xay ra, publisher khong biet ai nhan."}
+
+### 4. Trạng thái tại API
+# Mong đợi: 200 Processing
+GET {{api}}/api/submissions/{{id}}
+
+### 5. Kết quả sau khi chấm
+# Mong đợi: 200 Graded, score 8 sau khoảng 2 giây
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### 6. Thông báo chưa có
+# Mong đợi: 404
+GET {{noti}}/api/submissions/99999/notifications
+
+### 7. Bài nộp không tồn tại
+# Mong đợi: 404
+GET {{api}}/api/submissions/99999
+
+### 8. JSON hỏng
+# Mong đợi: 400
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":
+
+### 9. Kiểm tra hub
+# Mong đợi: 200, có connectionId
+POST {{noti}}/hubs/submissions/negotiate?negotiateVersion=1

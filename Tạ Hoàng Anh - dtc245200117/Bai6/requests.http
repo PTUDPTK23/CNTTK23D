@@ -1,0 +1,79 @@
+@baseUrl = http://localhost:5000
+# Sau khi gửi ca 2, thay 1001 bằng submissionId trong phản hồi nếu cần.
+@submissionId = 1001
+
+### 1. GET trang gốc -> 200
+# Mong đợi: HTTP 200 OK, trả thông tin Submission.Api.
+GET {{baseUrl}}/
+
+### 2. Nộp bài hợp lệ -> 202 Processing và statusUrl
+# Mong đợi: HTTP 202 Accepted, trả submissionId, trạng thái Processing và statusUrl.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV001",
+  "answerText": "RabbitMQ decouples the HTTP submission API from background grading workers using durable queues and publisher confirms."
+}
+
+### 3. Tra trạng thái -> 200 Processing, sau khi worker chấm -> 200 Graded
+# Mong đợi: HTTP 200 OK, trạng thái Processing khi chưa chấm và Graded cùng điểm sau khi worker chấm.
+GET {{baseUrl}}/api/submissions/{{submissionId}}
+
+### 4. Tra mã không có -> 404
+# Mong đợi: HTTP 404 Not Found khi không có mã bài nộp.
+GET {{baseUrl}}/api/submissions/999999
+
+### 5. Thiếu answerText -> 400
+# Mong đợi: HTTP 400 Bad Request vì thiếu answerText.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV003"
+}
+
+### 6. JSON hỏng có chủ ý -> 400
+# Mong đợi: HTTP 400 Bad Request vì JSON sai cú pháp.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### 7. BT1: priority=3 -> 202, worker in priority=3
+# Mong đợi: HTTP 202 Accepted, worker ghi priority=3 khi chấm.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV005",
+  "answerText": "Bai nop uu tien muc 3.",
+  "priority": 3
+}
+
+### 8. BT1: priority=9 -> 400
+# Mong đợi: HTTP 400 Bad Request vì priority nằm ngoài khoảng 1–3.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV006",
+  "answerText": "Bai nop voi priority khong hop le.",
+  "priority": 9
+}
+
+### 9. RabbitMQ tắt -> 500
+# Chỉ chạy khi đã dừng broker thử, giữ API chạy. Bật lại broker sau khi thử.
+# Mong đợi: HTTP 500 Internal Server Error khi RabbitMQ đã dừng. API ghi BrokerUnreachableException.
+POST {{baseUrl}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 1,
+  "studentId": "SV-OFFLINE",
+  "answerText": "Thu nop bai khi broker da dung."
+}
