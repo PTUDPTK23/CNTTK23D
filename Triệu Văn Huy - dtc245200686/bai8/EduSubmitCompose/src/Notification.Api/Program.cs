@@ -10,13 +10,14 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<NotificationStore>();
 builder.Services.AddHostedService<RabbitMqGradedEventSubscriber>();
-
+builder.Services.AddHealthChecks(); // Bài 8 Mã nguồn 8.8
 var app = builder.Build();
 
 app.MapGet("/", () => Results.Ok(new
 {
     service = "Notification.Api",
     student = StudentInfo.Mssv,
+    machine = Environment.MachineName,
     status = "running"
 }));
 
