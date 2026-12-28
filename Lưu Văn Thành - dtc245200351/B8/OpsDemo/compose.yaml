@@ -10,12 +10,11 @@ services:
       BackendUrl: http://backendworker:8080
       DEMO_RunMode: docker-compose
     depends_on:
-      - backendworker
+      backendworker:
+        condition: service_healthy
   backendworker:
     build:
       context: .
       dockerfile: src/BackendWorker/Dockerfile
     ports:
       - "5100:8080"
-
-

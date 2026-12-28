@@ -1,0 +1,2 @@
+﻿OpsDemo O6 - health and structured logs
+Both services expose /health and /health/ready and return their process ID. Startup and request logs use structured fields. Docker health checks probe each service, and Compose waits for backendworker to become healthy.
