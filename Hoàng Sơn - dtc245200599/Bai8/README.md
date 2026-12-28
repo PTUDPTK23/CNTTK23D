@@ -170,3 +170,11 @@ dotnet build .\EventDrivenNotificationSystem.slnx
 Build E2 thành công: `0 Warning(s), 0 Error(s)`.
 
 Commit theo PDF: `Bai8 - E2: them /health cho 2 API.`
+
+### E3 – Dockerfile cho bốn project
+
+`EduSubmitCompose/docker` có Dockerfile nhiều giai đoạn cho Submission.Api, Notification.Api, Grading.Worker và Submission.RealtimeClient. Hai API dùng image `aspnet:10.0`; worker và client dùng `runtime:10.0`. `.dockerignore` bỏ `bin`, `obj`, `.vs` và tệp user khỏi build context.
+
+Build từng image sẽ được thực hiện cùng bước E4/E5 bằng Compose; trước đó solution đã build thành công trên máy.
+
+Commit theo PDF: `Bai8 - E3: 4 Dockerfile.`
