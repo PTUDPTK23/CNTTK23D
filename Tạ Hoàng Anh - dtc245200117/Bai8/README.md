@@ -4,7 +4,7 @@ Sinh viên: **Tạ Hoàng Anh — dtc245200117**.
 
 ## Tiến độ
 
-Đã hoàn thành Bước 0 và O1–O7 theo `Bai8_Huong-dan-lam-bai_SV.pdf`, trang 5–21. Chưa triển khai O8 trở đi.
+Đã hoàn thành Bước 0 và O1–O11 của OpsDemo theo `Bai8_Huong-dan-lam-bai_SV.pdf`, trang 5–34. Ảnh B1–B3 đang chờ chụp. Chưa triển khai Phần 3 EduSubmit và phần phá thử.
 
 ## Bước 0 — Kiểm tra máy và image
 
@@ -159,3 +159,42 @@ WebApi sinh jobId từ StudentInfo.IdBase, gửi JSON BackendTask qua client có
 | O10-3 / ca 17 | JSON hỏng trả 400 |
 
 Build: 0 cảnh báo, 0 lỗi; đã build lại image và chạy kiểm tra bằng Compose. Chưa gửi ca 12–15: các ca này dành cho phần phá thử PT1, cần ghi dự đoán trước khi thực hiện. Mã job và bộ nhớ task đặt lại khi tiến trình tương ứng khởi động lại.
+
+## O11 — Dừng êm, giết ngay và quan sát
+
+Đã thực hiện trên hai container OpsDemo, không thao tác phần EduSubmit.
+
+| Ca | Kết quả thực tế |
+| --- | --- |
+| O11-1 | docker compose stop backendworker: Exited (0); StopAsync xử lý nốt 1 task, log `Worker dang dung (SIGTERM)... xu ly not 1 task, da xu ly 1 task. Tam biet!` |
+| O11-2 | docker compose kill backendworker: Exited (137) |
+| O11-3 | docker stats --no-stream: Backend 23.89 MiB, WebApi 33.97 MiB tại thời điểm đo |
+| O11-4 | Image WebApi 343351881 bytes (~343 MB), Backend 341903133 bytes (~342 MB); SDK 1302612972 bytes (~1.3 GB) |
+| Khôi phục | Start Backend; cả hai container trở về healthy |
+
+SIGTERM cho ứng dụng cơ hội gọi StopAsync, xử lý nốt và ghi log trước khi thoát. SIGKILL kết thúc ngay, không bảo đảm xử lý nốt hay ghi log. Bộ nhớ task không bền, mất khi Backend khởi động lại.
+
+Các lệnh quan sát, chạy trong `Bai8\OpsDemo`:
+
+```powershell
+docker compose ps
+docker compose ps -a
+docker compose logs -f webapi
+docker compose logs backendworker
+docker stats --no-stream
+docker images
+```
+
+Lặp lại phép thử O11 khi cần:
+
+```powershell
+docker compose stop backendworker
+docker compose logs backendworker
+docker compose start backendworker
+# Chờ Backend khởi động rồi mới thực hiện lần thử tiếp theo.
+docker compose kill backendworker
+docker compose ps -a
+docker compose start backendworker
+```
+
+Hiện giữ hai container OpsDemo đang chạy để chụp B2/B3. Khi chụp và kiểm tra xong, có thể dừng/xóa hệ thống bằng `docker compose down`. Phần phá thử PT1 (ca 12–15) và Phần 3 EduSubmit chưa thực hiện.
