@@ -1,0 +1,46 @@
+# Bai 7 - PI 7.3. Chay Submission.Api (5200), Notification.Api (5300), Grading.Worker truoc.
+@api = http://localhost:5200
+@noti = http://localhost:5300
+@id = 60401
+
+### 1. Kiem tra API nhan bai
+# Mong đợi: 200, ten dich vu va MSSV dtc245200604
+GET {{api}}/
+
+### 2. Kiem tra API thong bao
+# Mong đợi: 200, student la dtc245200604
+GET {{noti}}/
+
+### 3. Nop bai
+# Mong đợi: 202 Processing, submissionId = 60401, Location tro den trang thai bai
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "dtc245200604", "answerText": "Su kien la mot su that da xay ra, publisher khong biet ai nhan." }
+
+### 4. Trang thai o Submission.Api
+# Mong đợi: 200 Processing, ke ca khi da cham xong
+GET {{api}}/api/submissions/{{id}}
+
+### 5. Doc ket qua sau khi worker cham (khoang 2 giay)
+# Mong đợi: 200 Graded, score = 8
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### 6. Chua co thong bao cho bai khong ton tai
+# Mong đợi: 404 Not Found
+GET {{noti}}/api/submissions/99999/notifications
+
+### 7. Bai nop khong ton tai o Submission.Api
+# Mong đợi: 404 Not Found
+GET {{api}}/api/submissions/99999
+
+### 8. JSON sai cu phap
+# Mong đợi: 400 Bad Request
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId":
+
+### 9. Kiem tra hub SignalR san sang
+# Mong đợi: 200 OK, co connectionId va availableTransports
+POST {{noti}}/hubs/submissions/negotiate?negotiateVersion=1

@@ -1,0 +1,4 @@
+PASS GET / -> service=Submission.Api, status=running
+PASS POST missing answerText -> HTTP 400
+PASS POST priority 9 -> HTTP 400
+PASS GET missing submission -> HTTP 404

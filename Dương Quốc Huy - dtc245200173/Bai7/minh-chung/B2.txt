@@ -1,0 +1,20 @@
+B2 - Publisher all
+--- Publisher ---
+[dtc245200173] [09:21:57] Da phat EVT-0173-56601f key=order.created
+[dtc245200173] [09:21:57] Da phat EVT-0173-9d11d5 key=order.paid
+[dtc245200173] [09:21:57] Da phat EVT-0173-b217f8 key=order.shipped
+[dtc245200173] [09:21:57] Da phat EVT-0173-c4acd8 key=user.registered
+[dtc245200173] [09:21:57] Da phat EVT-0173-219222 key=user.updated
+--- Subscriber order ---
+[dtc245200173] [09:21:57] Nhan: EVT-0173-56601f [order.created] v1.0
+[dtc245200173] [09:21:57] Nhan: EVT-0173-9d11d5 [order.paid] v1.0
+[dtc245200173] [09:21:58] Nhan: EVT-0173-b217f8 [order.shipped] v1.0
+--- Subscriber user ---
+[dtc245200173] [09:21:57] Nhan: EVT-0173-c4acd8 [user.registered] v1.0
+[dtc245200173] [09:21:57] Nhan: EVT-0173-219222 [user.updated] v1.0
+--- Subscriber hash ---
+[dtc245200173] [09:21:57] Nhan: EVT-0173-56601f [order.created] v1.0
+[dtc245200173] [09:21:57] Nhan: EVT-0173-9d11d5 [order.paid] v1.0
+[dtc245200173] [09:21:58] Nhan: EVT-0173-b217f8 [order.shipped] v1.0
+[dtc245200173] [09:21:58] Nhan: EVT-0173-c4acd8 [user.registered] v1.0
+[dtc245200173] [09:21:59] Nhan: EVT-0173-219222 [user.updated] v1.0

@@ -1,0 +1,132 @@
+// Bai 7 - PI 7.3 + BT1: Submission.Api day job cham bai va phat su kien submission.received.
+// API khong biet Notification.Api hay Analytics.Worker ton tai.
+using System.Collections.Concurrent;
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+using EduSubmit.Contracts;
+using RabbitMQ.Client;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddSingleton<SubmissionStore>();
+builder.Services.AddSingleton<RabbitMqPublisher>();
+var app = builder.Build();
+
+app.MapGet("/", () => $"Submission.Api (Bai 7) {StudentInfo.Tag} dang chay.");
+
+app.MapPost("/api/submissions", async (
+    SubmitAssignmentRequest request,
+    SubmissionStore store,
+    RabbitMqPublisher publisher,
+    CancellationToken cancellationToken) =>
+{
+    var submissionId = store.CreateProcessingSubmission();
+    var now = DateTimeOffset.UtcNow;
+    var job = new GradingJobMessage(
+        submissionId,
+        request.AssignmentId,
+        request.StudentId,
+        request.AnswerText,
+        now);
+
+    await publisher.PublishJobAndReceivedEventAsync(job, cancellationToken);
+    app.Logger.LogInformation("{Tag} Nhan bai {SubmissionId}, da day job va phat submission.received",
+        StudentInfo.Tag, submissionId);
+
+    return Results.Accepted(
+        $"/api/submissions/{submissionId}",
+        new SubmissionAcceptedResponse(submissionId, "Processing", $"/api/submissions/{submissionId}"));
+});
+
+// Ket qua cham di theo su kien toi Notification.Api, nen o day van la Processing.
+app.MapGet("/api/submissions/{submissionId:int}", (int submissionId, SubmissionStore store) =>
+{
+    var status = store.GetStatus(submissionId);
+    return status is null
+        ? Results.NotFound()
+        : Results.Ok(new SubmissionStatusResponse(submissionId, status));
+});
+
+app.Run();
+
+public sealed class SubmissionStore
+{
+    private int _nextSubmissionId = StudentInfo.SubmissionIdBase;
+    private readonly ConcurrentDictionary<int, string> _statuses = new();
+
+    public int CreateProcessingSubmission()
+    {
+        var submissionId = Interlocked.Increment(ref _nextSubmissionId);
+        _statuses[submissionId] = "Processing";
+        return submissionId;
+    }
+
+    public string? GetStatus(int submissionId) => _statuses.GetValueOrDefault(submissionId);
+}
+
+public sealed class RabbitMqPublisher(IConfiguration configuration)
+{
+    private readonly string _hostName = configuration["RabbitMq:HostName"] ?? "localhost";
+
+    public async Task PublishJobAndReceivedEventAsync(GradingJobMessage job, CancellationToken cancellationToken)
+    {
+        var factory = new ConnectionFactory
+        {
+            HostName = _hostName,
+            ClientProvidedName = $"Submission.Api-{StudentInfo.Mssv}"
+        };
+        await using var connection = await factory.CreateConnectionAsync(cancellationToken);
+        await using var channel = await connection.CreateChannelAsync(cancellationToken: cancellationToken);
+
+        await channel.QueueDeclareAsync(
+            queue: MessagingNames.GradingQueue,
+            durable: true,
+            exclusive: false,
+            autoDelete: false,
+            arguments: null,
+            cancellationToken: cancellationToken);
+
+        var jobBody = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(job));
+        var jobProps = new BasicProperties
+        {
+            ContentType = "application/json",
+            MessageId = job.SubmissionId.ToString(CultureInfo.InvariantCulture),
+            Persistent = true
+        };
+
+        await channel.BasicPublishAsync(
+            exchange: string.Empty,
+            routingKey: MessagingNames.GradingQueue,
+            mandatory: false,
+            basicProperties: jobProps,
+            body: jobBody,
+            cancellationToken: cancellationToken);
+
+        // BT1: phat su kien submission.received len exchange su kien (khong biet ben nhan).
+        await channel.ExchangeDeclareAsync(
+            exchange: MessagingNames.SubmissionEventsExchange,
+            type: ExchangeType.Topic,
+            durable: true,
+            autoDelete: false,
+            cancellationToken: cancellationToken);
+
+        var receivedEvent = new SubmissionReceivedEvent(
+            job.SubmissionId, job.AssignmentId, job.StudentId, job.SubmittedAt);
+        var evtBody = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(receivedEvent));
+        var evtProps = new BasicProperties
+        {
+            ContentType = "application/json",
+            MessageId = $"received-{job.SubmissionId.ToString(CultureInfo.InvariantCulture)}",
+            Type = nameof(SubmissionReceivedEvent),
+            Persistent = true
+        };
+
+        await channel.BasicPublishAsync(
+            exchange: MessagingNames.SubmissionEventsExchange,
+            routingKey: MessagingNames.SubmissionReceivedRoutingKey,
+            mandatory: false,
+            basicProperties: evtProps,
+            body: evtBody,
+            cancellationToken: cancellationToken);
+    }
+}
