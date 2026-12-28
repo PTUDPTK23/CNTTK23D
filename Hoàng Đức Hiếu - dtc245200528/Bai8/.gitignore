@@ -480,3 +480,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Bai 8: nop kem .env vi chi chua MSSV
+!.env
