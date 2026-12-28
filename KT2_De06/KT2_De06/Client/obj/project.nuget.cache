@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "dgSpecHash": "KW0LlQrbAMo=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\Ngoc Anh\\Downloads\\DTC245200551_Nguyễn Xuân Hải_CNTT K23D\\Client\\Client.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\Ngoc Anh\\.nuget\\packages\\google.protobuf\\3.27.0\\google.protobuf.3.27.0.nupkg.sha512",
+    "C:\\Users\\Ngoc Anh\\.nuget\\packages\\grpc.core.api\\2.64.0\\grpc.core.api.2.64.0.nupkg.sha512",
+    "C:\\Users\\Ngoc Anh\\.nuget\\packages\\grpc.net.client\\2.64.0\\grpc.net.client.2.64.0.nupkg.sha512",
+    "C:\\Users\\Ngoc Anh\\.nuget\\packages\\grpc.net.common\\2.64.0\\grpc.net.common.2.64.0.nupkg.sha512",
+    "C:\\Users\\Ngoc Anh\\.nuget\\packages\\grpc.tools\\2.64.0\\grpc.tools.2.64.0.nupkg.sha512",
+    "C:\\Users\\Ngoc Anh\\.nuget\\packages\\microsoft.extensions.logging.abstractions\\6.0.0\\microsoft.extensions.logging.abstractions.6.0.0.nupkg.sha512"
+  ],
+  "logs": []
+}
