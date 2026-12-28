@@ -5,7 +5,7 @@ using EduSubmit.Contracts;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 
-var rabbitMqHostName = Environment.GetEnvironmentVariable("RabbitMq_HostName") ?? "localhost";
+var rabbitMqHostName = Environment.GetEnvironmentVariable("RabbitMq__HostName") ?? "localhost";
 
 var factory = new ConnectionFactory
 {
