@@ -1,0 +1,2 @@
+﻿OpsDemo O4 - service DNS name
+The WebApi container calls BackendWorker through http://backendworker:8080. Compose publishes WebApi on host port 5000 and BackendWorker on 5100.
