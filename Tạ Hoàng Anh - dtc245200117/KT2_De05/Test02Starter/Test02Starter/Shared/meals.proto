@@ -1,0 +1,15 @@
+syntax = "proto3";
+option csharp_namespace = "Kitchen.Contracts";
+package kitchen;
+
+service MealService {
+  rpc OrderMeals (OrderMealsRequest) returns (OrderMealsReply);
+}
+message OrderMealsRequest {
+  string group_name = 1;
+  int32 meal_count = 2;
+}
+message OrderMealsReply {
+  string ticket_id = 1;
+}
+
