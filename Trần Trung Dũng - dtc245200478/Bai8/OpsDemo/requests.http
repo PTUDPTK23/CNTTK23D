@@ -1,18 +1,18 @@
 ### 1. Liveness
 # Mong đợi: 200 Healthy
-GET http://localhost:5000/health
+GET http://localhost:5050/health
 
 ### 2. Readiness
 # Mong đợi: 200 Healthy khi backend hoạt động, 503 nếu dừng backend
-GET http://localhost:5000/health/ready
+GET http://localhost:5050/health/ready
 
 ### 3. Cấu hình
 # Mong đợi: 200, trong Compose có runMode=docker-compose
-GET http://localhost:5000/api/config
+GET http://localhost:5050/api/config
 
 ### 4. Đọc trạng thái
 # Mong đợi: 200, student=dtc245200478, có PID và elapsedMs
-GET http://localhost:5000/api/status
+GET http://localhost:5050/api/status
 
 ### 5. Cấu hình fail
 # Mong đợi: 200, mode=fail, count=2
@@ -23,7 +23,7 @@ Content-Type: application/json
 
 ### 6. Đọc trạng thái
 # Mong đợi: 200 sau hai lần retry
-GET http://localhost:5000/api/status
+GET http://localhost:5050/api/status
 
 ### 7. Cấu hình slow
 # Mong đợi: 200, mode=slow, count=1
@@ -34,7 +34,7 @@ Content-Type: application/json
 
 ### 8. Đọc trạng thái
 # Mong đợi: 200 sau khi lần đầu quá 2 giây
-GET http://localhost:5000/api/status
+GET http://localhost:5050/api/status
 
 ### 9. Cấu hình fail
 # Mong đợi: 200, mode=fail, count=10
@@ -45,7 +45,7 @@ Content-Type: application/json
 
 ### 10. Đọc trạng thái
 # Mong đợi: 503 sau tối đa 4 lần gọi
-GET http://localhost:5000/api/status
+GET http://localhost:5050/api/status
 
 ### 11. Cấu hình none
 # Mong đợi: 200, mode=none, count=0
@@ -63,7 +63,7 @@ Content-Type: application/json
 
 ### 13. Tạo job không khóa
 # Mong đợi: 201, task #2 sau khi retry
-POST http://localhost:5000/api/jobs
+POST http://localhost:5050/api/jobs
 
 ### 14. Cấu hình lose-reply
 # Mong đợi: 200, mode=lose-reply, count=1
@@ -74,7 +74,7 @@ Content-Type: application/json
 
 ### 15. Tạo job có khóa
 # Mong đợi: 201, replay=true, task #3 nếu chạy tuần tự từ đầu
-POST http://localhost:5000/api/jobs
+POST http://localhost:5050/api/jobs
 Idempotency-Key: dtc245200478-bai-01
 
 ### 16. Đếm task
