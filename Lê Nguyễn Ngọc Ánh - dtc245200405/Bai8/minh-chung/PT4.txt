@@ -1,0 +1,7 @@
+BAI8 | PT4 | LE NGUYEN NGOC ANH
+MSSV: DTC245200405
+WORKDIR: D:\Code_demo\bai1\Lê Nguyễn Ngọc Ánh - DTC245200405\Bai8\EduSubmitCompose
+RabbitMQ__HostName=localhost (temporary override)
+[DTC245200405] RabbitMQ chua san sang, thu lai sau 1120 ms
+[DTC245200405] RabbitMQ chua san sang, thu lai sau 2102 ms
+[DTC245200405] RabbitMQ chua san sang, thu lai sau 4168 ms
