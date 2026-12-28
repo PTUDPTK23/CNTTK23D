@@ -1,0 +1,51 @@
+@api = http://localhost:5000
+
+### 1. Nộp bài hợp lệ
+# Mong đợi: 202 Accepted; response có submissionId và status Processing.
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":6,"studentId":"dtc245200405","answerText":"Bai lam hop le ve RabbitMQ va worker."}
+
+### 2. Xem trạng thái bài vừa nộp (thay ID bằng ID từ request 1)
+# Mong đợi: 200 OK; status Processing trong bản demo hiện tại.
+GET {{api}}/api/submissions/1
+
+### 3. Tìm ID không tồn tại
+# Mong đợi: 404 Not Found.
+GET {{api}}/api/submissions/999999
+
+### 4. Phá thử PT1: cố ý bỏ answerText
+# Mong đợi: API trả 202; Worker ghi lỗi xử lý và delivery ở trạng thái Unacked.
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":6,"studentId":"dtc245200405"}
+
+### 5. Phá thử PT2: dừng RabbitMQ trước khi gửi
+# Mong đợi: 500 Internal Server Error, log có BrokerUnreachableException; khởi động RabbitMQ lại sau ca này.
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":6,"studentId":"dtc245200405","answerText":"Gui khi broker dang tat."}
+
+### 6. Phá thử PT4: dừng Worker, gửi ba bài rồi khởi động Worker lại
+# Mong đợi: API trả 202 cho từng request; RabbitMQ Ready tăng lên 3, sau đó giảm về 0 khi Worker chạy.
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":6,"studentId":"dtc245200405","answerText":"Bai thu nhat duoc dua vao hang doi."}
+
+### 6b. Bài thứ hai
+# Mong đợi: 202 Accepted; thêm một message Ready.
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":6,"studentId":"dtc245200405","answerText":"Bai thu hai duoc dua vao hang doi."}
+
+### 6c. Bài thứ ba
+# Mong đợi: 202 Accepted; tổng cộng ba message Ready khi Worker đang tắt.
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":6,"studentId":"dtc245200405","answerText":"Bai thu ba duoc dua vao hang doi."}

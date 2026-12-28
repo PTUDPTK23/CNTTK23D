@@ -1,0 +1,56 @@
+@base = http://localhost:5000
+
+### Trang gốc
+# Mong đợi: 200
+GET {{base}}/
+
+### Nộp bài hợp lệ
+# @name nop
+# Mong đợi: 202, có Location và statusUrl
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"dtc245200620","answerText":"Em dùng RabbitMQ để chuyển công việc sang tiến trình xử lý nền."}
+
+### Tra cứu bài vừa nộp
+# Mong đợi: 200 Processing
+GET {{base}}{{nop.response.body.$.statusUrl}}
+
+### Mã bài không tồn tại
+# Mong đợi: 404
+GET {{base}}/api/submissions/9999
+
+### PT1. Chạy riêng để quan sát rồi dọn thông điệp lỗi
+# Mong đợi: 202, worker báo thiếu answerText và Unacked = 1
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"dtc245200620"}
+
+### JSON hỏng
+# Mong đợi: 400
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{ abc
+
+### Ưu tiên hợp lệ
+# Mong đợi: 202 và worker in priority=3
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"dtc245200620","answerText":"Nội dung bài nộp có đánh dấu ưu tiên.","priority":3}
+
+### Ưu tiên sai
+# Mong đợi: 400, không vào hàng đợi
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"dtc245200620","answerText":"Nội dung bài nộp.","priority":9}
+
+### PT2. Tắt RabbitMQ trước rồi chạy request này
+# Mong đợi: 500 BrokerUnreachableException
+POST {{base}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"dtc245200620","answerText":"Thử nộp trong lúc broker tắt."}
