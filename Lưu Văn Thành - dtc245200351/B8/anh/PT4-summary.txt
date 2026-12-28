@@ -1,0 +1,6 @@
+﻿PT4 - Incorrect RabbitMQ hostname and recovery
+Wrong worker setting: RabbitMq__HostName=localhost.
+Observed: worker exited (139); log showed connection refused at 127.0.0.1:5672.
+Restored setting: RabbitMq__HostName=rabbitmq.
+Observed: grading-worker running; RabbitMQ Healthy.
+Detailed container state and logs: PT4-results.txt.
