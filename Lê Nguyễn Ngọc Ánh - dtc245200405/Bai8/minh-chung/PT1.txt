@@ -1,0 +1,74 @@
+BAI8 | PT1 | LE NGUYEN NGOC ANH
+MSSV: DTC245200405
+WORKDIR: D:\Code_demo\bai1\Lê Nguyễn Ngọc Ánh - DTC245200405\Bai8\OpsDemo
+Co khoa: False
+{
+  "student": "DTC245200405",
+  "jobId": 17301,
+  "idempotencyKey": "",
+  "elapsedMs": 1081,
+  "backend": {
+    "taskNo": 2,
+    "jobId": 17301,
+    "title": "Kiem tra B8",
+    "backend": "53ba9207d70b",
+    "replay": false
+  }
+}
+{
+  "student": "DTC245200405",
+  "count": 2,
+  "tasks": [
+    {
+      "taskNo": 1,
+      "jobId": 17301,
+      "title": "Kiem tra B8",
+      "done": false
+    },
+    {
+      "taskNo": 2,
+      "jobId": 17301,
+      "title": "Kiem tra B8",
+      "done": false
+    }
+  ]
+}
+Co khoa: True
+{
+  "student": "DTC245200405",
+  "jobId": 17302,
+  "idempotencyKey": "DTC245200405-bai8-01",
+  "elapsedMs": 1185,
+  "backend": {
+    "taskNo": 3,
+    "jobId": 17302,
+    "title": "Kiem tra B8",
+    "backend": "53ba9207d70b",
+    "replay": true
+  }
+}
+{
+  "student": "DTC245200405",
+  "count": 3,
+  "tasks": [
+    {
+      "taskNo": 1,
+      "jobId": 17301,
+      "title": "Kiem tra B8",
+      "done": true
+    },
+    {
+      "taskNo": 2,
+      "jobId": 17301,
+      "title": "Kiem tra B8",
+      "done": true
+    },
+    {
+      "taskNo": 3,
+      "jobId": 17302,
+      "title": "Kiem tra B8",
+      "done": true
+    }
+  ]
+}
+

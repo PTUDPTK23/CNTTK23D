@@ -1,0 +1,18 @@
+BAI8 | B7 | LE NGUYEN NGOC ANH
+MSSV: DTC245200405
+WORKDIR: D:\Code_demo\bai1\Lê Nguyễn Ngọc Ánh - DTC245200405\Bai8\EduSubmitCompose
+COMMIT: c83c463
+
+analytics-worker-1  | [DTC245200405] Analytics.Worker dang nghe submission.received + submission.graded
+analytics-worker-1  | [DTC245200405] [09:21:03] submission.received #17301
+analytics-worker-1  | [DTC245200405] Thong ke: da nhan 1 bai, da cham 0 bai
+analytics-worker-1  | [DTC245200405] [09:21:05] submission.graded #17301
+analytics-worker-1  | [DTC245200405] Thong ke: da nhan 1 bai, da cham 1 bai
+analytics-worker-1  | [DTC245200405] [09:21:16] submission.received #17302
+analytics-worker-1  | [DTC245200405] Thong ke: da nhan 2 bai, da cham 1 bai
+analytics-worker-1  | [DTC245200405] [09:21:18] submission.graded #17302
+analytics-worker-1  | [DTC245200405] Thong ke: da nhan 2 bai, da cham 2 bai
+analytics-worker-1  | [DTC245200405] [09:23:15] submission.received #17303
+analytics-worker-1  | [DTC245200405] Thong ke: da nhan 3 bai, da cham 2 bai
+analytics-worker-1  | [DTC245200405] [09:23:17] submission.graded #17303
+analytics-worker-1  | [DTC245200405] Thong ke: da nhan 3 bai, da cham 3 bai

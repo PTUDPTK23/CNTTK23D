@@ -1,0 +1,16 @@
+BAI8 | PT3b | LE NGUYEN NGOC ANH
+MSSV: DTC245200405
+WORKDIR: D:\Code_demo\bai1\Lê Nguyễn Ngọc Ánh - DTC245200405\Bai8\EduSubmitCompose
+COMMIT: c83c463
+
+ Container edusubmit-DTC245200405-rabbitmq-1 Running 
+ Container edusubmit-DTC245200405-submission-api-1 Running 
+ Container edusubmit-DTC245200405-notification-api-1 Running 
+ Container edusubmit-DTC245200405-grading-worker-1 Running 
+ Container edusubmit-DTC245200405-rabbitmq-1 Waiting 
+ Container edusubmit-DTC245200405-rabbitmq-1 Healthy 
+ Container edusubmit-DTC245200405-realtime-client-run-caa256babdbf Creating 
+ Container edusubmit-DTC245200405-realtime-client-run-caa256babdbf Created 
+[DTC245200405] Da ket noi SignalR
+[DTC245200405] [09:23:47] Da nop submission 17306, status=Processing
+[DTC245200405] [09:23:49] SignalR: submission 17306 da cham xong, score=8
