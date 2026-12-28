@@ -1,0 +1,44 @@
+﻿@sub = http://localhost:5200
+@noti = http://localhost:5300
+@id = 93202
+
+### 1. Trang chao Submission.Api
+GET {{sub}}/
+
+### 2. Trang chao Notification.Api
+GET {{noti}}/
+
+### 3. Healthcheck Submission.Api
+GET {{sub}}/health
+
+### 4. Nop bai qua REST -> 202 + ma bai nop
+POST {{sub}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 2,
+  "studentId": "dtc245200932",
+  "answerText": "EduSubmit chay trong Docker Compose"
+}
+
+### 5. Cho ~2 giay roi kiem tra trang thai (doi @id theo ket qua ca 4)
+GET {{sub}}/api/submissions/{{id}}
+
+### 6. Doc lai thong bao da luu o Notification.Api
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### 7. Test loi 404 voi ma khong ton tai
+GET {{sub}}/api/submissions/999999
+
+### 8. Healthcheck Notification.Api
+GET {{noti}}/health
+
+### 9. Nop them 1 bai de dung cho pha thu PT3/PT4
+POST {{sub}}/api/submissions
+Content-Type: application/json
+
+{
+  "assignmentId": 3,
+  "studentId": "dtc245200932",
+  "answerText": "Bai test thu 2 trong Compose"
+}
