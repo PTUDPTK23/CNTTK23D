@@ -1,0 +1,41 @@
+@api = http://localhost:5200
+@noti = http://localhost:5300
+@mssv = dtc245200604
+# Cập nhật @id theo submissionId trả về ở ca 4 trước khi gửi ca 5 và ca 6.
+@id = 60401
+
+### 1. Mong đợi: 200 Healthy – Submission.Api còn sống
+GET {{api}}/health
+
+### 2. Mong đợi: 200 Healthy – Notification.Api còn sống
+GET {{noti}}/health
+
+### 3. Mong đợi: 200 – có student (MSSV) và machine (tên máy trong container)
+GET {{noti}}/
+
+### 4. Mong đợi: 202 Processing – nộp bài
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "{{mssv}}", "answerText": "Docker Compose khoi dong ca he thong bang mot lenh." }
+
+### 5. Mong đợi: 200 Graded và score – đợi khoảng 2 giây sau khi nộp
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### 6. Mong đợi: 200 Processing – kết quả chấm không quay về Submission.Api
+GET {{api}}/api/submissions/{{id}}
+
+### 7. Mong đợi: 404 – bài không tồn tại
+GET {{api}}/api/submissions/99999
+
+### 8. Mong đợi: 400 – JSON hỏng
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId":
+
+### 9. PT3 – Mong đợi: theo dự đoán ghi trước trong README; chỉ gửi khi RabbitMQ đã dừng
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{ "assignmentId": 1, "studentId": "{{mssv}}", "answerText": "Nop luc RabbitMQ tat" }
