@@ -1,0 +1,33 @@
+name: opsdemo-${MSSV}
+services:
+  webapi:
+    build:
+      context: .
+      dockerfile: src/WebApi/Dockerfile
+    image: edusubmit/${MSSV}-webapi:bai8
+    ports: ["5000:8080"]
+    environment:
+      BackendUrl: http://backendworker:8080
+      DEMO_RunMode: docker-compose
+      StudentInfo__Mssv: ${MSSV}
+    depends_on:
+      backendworker:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "dotnet", "WebApi.dll", "--health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+  backendworker:
+    build:
+      context: .
+      dockerfile: src/BackendWorker/Dockerfile
+    image: edusubmit/${MSSV}-backendworker:bai8
+    ports: ["5100:8080"]
+    environment:
+      StudentInfo__Mssv: ${MSSV}
+    healthcheck:
+      test: ["CMD", "dotnet", "BackendWorker.dll", "--health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3

@@ -1,0 +1,5 @@
+# build outputs, IDE files and VCS metadata
+**/bin/
+**/obj/
+**/.vs/
+.git/

@@ -1,0 +1,39 @@
+@api = http://localhost:5200
+@noti = http://localhost:5300
+@id = 49901
+
+### 1. Mong đợi: HTTP 200 Healthy, Submission.Api còn sống
+GET {{api}}/health
+
+### 2. Mong đợi: HTTP 200 Healthy, Notification.Api còn sống
+GET {{noti}}/health
+
+### 3. Mong đợi: HTTP 200, thấy MSSV dtc245200499 và hostname container
+GET {{noti}}/
+
+### 4. Mong đợi: HTTP 202 Processing, submissionId bắt đầu 49901
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"dtc245200499","answerText":"Docker Compose khoi dong ca he thong phan tan bang mot lenh."}
+
+### 5. Mong đợi: HTTP 200 Graded với score sau khoảng 2 giây
+GET {{noti}}/api/submissions/{{id}}/notifications
+
+### 6. Mong đợi: HTTP 200 Processing; Submission.Api không nhận event chấm
+GET {{api}}/api/submissions/{{id}}
+
+### 7. Mong đợi: HTTP 404 cho submission không tồn tại
+GET {{api}}/api/submissions/99999
+
+### 8. Mong đợi: HTTP 400 cho JSON không hợp lệ
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":
+
+### 9. Mong đợi: HTTP 503 khi RabbitMQ đang dừng; nộp lại sau khi broker khỏe
+POST {{api}}/api/submissions
+Content-Type: application/json
+
+{"assignmentId":1,"studentId":"dtc245200499","answerText":"Nop luc RabbitMQ dang tat."}
