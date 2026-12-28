@@ -1,0 +1,2 @@
+﻿OpsDemo O7 - resilience, timeout, retry, and graceful stop
+WebApi uses a 2-second attempt timeout and up to 3 retries. BackendWorker handles repeated idempotency keys and drains its background task service during shutdown. B3 and PT1 show the observed retry and timeout behavior.

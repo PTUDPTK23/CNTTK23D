@@ -1,0 +1,72 @@
+PT1a - POST without Idempotency-Key
+{
+    "student":  "dtc245200351",
+    "jobId":  35101,
+    "idempotencyKey":  "",
+    "elapsedMs":  923,
+    "backend":  {
+                    "taskNo":  2,
+                    "jobId":  35101,
+                    "title":  "PT1a khong co khoa",
+                    "backend":  "92cac07851a2",
+                    "replay":  false
+                }
+}
+Tasks after PT1a:
+{
+    "student":  "dtc245200351",
+    "count":  2,
+    "tasks":  [
+                  {
+                      "taskNo":  1,
+                      "jobId":  35101,
+                      "title":  "PT1a khong co khoa",
+                      "done":  false
+                  },
+                  {
+                      "taskNo":  2,
+                      "jobId":  35101,
+                      "title":  "PT1a khong co khoa",
+                      "done":  false
+                  }
+              ]
+}
+PT1b - POST with Idempotency-Key
+{
+    "student":  "dtc245200351",
+    "jobId":  35102,
+    "idempotencyKey":  "dtc245200351-bai-01",
+    "elapsedMs":  1234,
+    "backend":  {
+                    "taskNo":  3,
+                    "jobId":  35102,
+                    "title":  "PT1b co khoa",
+                    "backend":  "92cac07851a2",
+                    "replay":  true
+                }
+}
+Tasks after PT1b:
+{
+    "student":  "dtc245200351",
+    "count":  3,
+    "tasks":  [
+                  {
+                      "taskNo":  1,
+                      "jobId":  35101,
+                      "title":  "PT1a khong co khoa",
+                      "done":  false
+                  },
+                  {
+                      "taskNo":  2,
+                      "jobId":  35101,
+                      "title":  "PT1a khong co khoa",
+                      "done":  false
+                  },
+                  {
+                      "taskNo":  3,
+                      "jobId":  35102,
+                      "title":  "PT1b co khoa",
+                      "done":  false
+                  }
+              ]
+}

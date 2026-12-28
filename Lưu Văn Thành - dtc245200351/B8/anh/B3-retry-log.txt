@@ -1,0 +1,27 @@
+﻿webapi-1  | info: WebApi[0]
+webapi-1  |       [dtc245200351] WebApi khoi dong. RunMode=docker-compose, BackendUrl=http://backendworker:8080, May=7fdad449fe3d
+webapi-1  | info: Microsoft.Hosting.Lifetime[14]
+webapi-1  |       Now listening on: http://[::]:8080
+webapi-1  | info: Microsoft.Hosting.Lifetime[0]
+webapi-1  |       Application started. Press Ctrl+C to shut down.
+webapi-1  | info: Microsoft.Hosting.Lifetime[0]
+webapi-1  |       Hosting environment: Production
+webapi-1  | info: Microsoft.Hosting.Lifetime[0]
+webapi-1  |       Content root path: /app
+webapi-1  | info: WebApi[0]
+webapi-1  |       [dtc245200351] /api/status OK sau 90 ms
+webapi-1  | warn: WebApi[0]
+webapi-1  |       [dtc245200351] Thu lai lan 1 sau 1285 ms. Ly do: HTTP 503
+webapi-1  | warn: WebApi[0]
+webapi-1  |       [dtc245200351] Thu lai lan 2 sau 795 ms. Ly do: HTTP 503
+webapi-1  | info: WebApi[0]
+webapi-1  |       [dtc245200351] /api/status OK sau 2112 ms
+webapi-1  | info: WebApi[0]
+webapi-1  |       [dtc245200351] /api/status OK sau 4 ms
+webapi-1  | warn: WebApi[0]
+webapi-1  |       [dtc245200351] Thu lai lan 1 sau 343 ms. Ly do: HTTP 503
+webapi-1  | warn: WebApi[0]
+webapi-1  |       [dtc245200351] Thu lai lan 2 sau 1903 ms. Ly do: HTTP 503
+webapi-1  | info: WebApi[0]
+webapi-1  |       [dtc245200351] /api/status OK sau 2252 ms
+

@@ -1,0 +1,85 @@
+# B?i 8 ? PI 8.2 ? OpsDemo. Ch?y b?ng Docker Compose ho?c dotnet run.
+@web = http://localhost:5000
+@be = http://localhost:5100
+
+### 1. Mong ??i: 200 Healthy - WebApi c?n s?ng
+GET {{web}}/health
+
+### 2. Mong ??i: 200 Healthy - WebApi g?i ???c Backend
+GET {{web}}/health/ready
+
+### 3. Mong ??i: 200 - c?u h?nh ?ang hi?u l?c
+GET {{web}}/api/config
+
+### 4. Mong ??i: 200 - WebApi g?i Backend
+GET {{web}}/api/status
+
+### 5. B?t l?i: 2 l?n Backend tr? 503
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 2 }
+
+### 6. Mong ??i: 200 sau 2 l?n retry
+GET {{web}}/api/status
+
+### 7. B?t l?i: Backend ch?m 3 gi?y ??ng 1 l?n
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "slow", "count": 1, "delayMs": 3000 }
+
+### 8. Mong ??i: 200 sau retry timeout
+GET {{web}}/api/status
+
+### 9. B?t l?i: 10 l?n 503
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "fail", "count": 10 }
+
+### 10. Mong ??i: 503 sau 4 l?n th?
+GET {{web}}/api/status
+
+### 11. T?t l?i gi? l?p
+DELETE {{be}}/admin/fault
+
+### 12. B?t l?i m?t ph?n h?i sau x? l?
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 13. PT1a: POST kh?ng c? Idempotency-Key
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title": "Nop bai khong co khoa" }
+
+### 14. B?t l?i l?i m?t ph?n h?i
+POST {{be}}/admin/fault
+Content-Type: application/json
+
+{ "mode": "lose-reply", "count": 1 }
+
+### 15. PT1b: POST c? Idempotency-Key
+POST {{web}}/api/jobs
+Content-Type: application/json
+Idempotency-Key: dtc245200351-bai-01
+
+{ "title": "Nop bai co khoa" }
+
+### 16. Xem danh s?ch task
+GET {{be}}/api/tasks
+
+### 17. JSON h?ng, mong ??i 400
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title":
+
+### 18. T?o job b?nh th??ng
+POST {{web}}/api/jobs
+Content-Type: application/json
+
+{ "title": "Nop bai binh thuong" }

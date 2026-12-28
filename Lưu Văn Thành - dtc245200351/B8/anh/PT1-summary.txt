@@ -1,0 +1,4 @@
+﻿PT1 - Idempotency-Key after a lost response
+Without key: jobId 35101; lost reply triggered retry; backend created taskNo 1 and taskNo 2 (2 tasks).
+With key dtc245200351-bai-01: jobId 35102; retry replay=true; backend created only taskNo 3 (1 task for this request).
+Detailed requests and responses: PT1-results.txt.
