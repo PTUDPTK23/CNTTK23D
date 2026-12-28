@@ -291,3 +291,93 @@ Ca 9 dành cho PT3, chưa chạy. Giữ hệ thống EduSubmit đang chạy, cá
 **Chờ chụp B6** tại `anh/B6.png`: VS Code mở `EduSubmitCompose/requests.http` bên trái, response ca 5 bên phải; cần thấy 200 OK, status Graded, studentId dtc245200117 và mã bài khớp @id. Nếu gửi thêm ca 4, đổi @id và chờ khoảng 2 giây trước khi gửi ca 5. Giữ đồng hồ trên thanh tác vụ.
 
 Các commit E5–E7 dùng đúng tên PDF; phần code/kết quả được commit theo bước, phần ảnh B4–B6 chờ lệnh commit riêng. Chưa push.
+
+## Phần 4 — Phá thử
+
+### PT1 — OpsDemo: Backend làm xong nhưng mất phản hồi
+
+Dự đoán ghi trước khi gửi ca 12–16:
+
+| Ca | Dự đoán | Vì sao |
+| --- | --- | --- |
+| PT1a: ca 12 → 13 → 16 | Backend tạo task rồi trả 500 ở lần đầu. WebApi retry POST và nhận 201 ở lần sau. Danh sách dự kiến có 2 task cùng JobId cho yêu cầu không khóa. | lose-reply là lỗi bỏ sót khi gửi phản hồi (send-omission được mô phỏng bằng HTTP 500); WebApi không biết việc đã làm và gửi lại. Không có khóa để Backend nhận ra yêu cầu trùng. |
+| PT1b: ca 14 → 15 → 16 | Backend tạo task rồi trả 500. Lần retry cùng Idempotency-Key trả 200 và replay=true. Chỉ thêm 1 task cho JobId của ca 15, tổng dự kiến 3 task nếu bắt đầu từ kho trống. | Backend lưu kết quả theo Idempotency-Key, trả kết quả cũ thay vì tạo task mới: xử lý lũy đẳng. |
+
+Số lượng trên là dự đoán khi chưa có task từ lượt chạy trước. Cần đếm số task theo từng JobId thực tế, không chỉ nhìn tổng count. Bộ nhớ task và khóa nằm trong RAM nên mất khi Backend khởi động lại.
+
+Kết quả thật của lượt chụp sau khi khởi động lại hai container OpsDemo:
+
+| Ảnh | Kết quả quan sát |
+| --- | --- |
+| PT1a | Ca 13 trả 201 cho jobId 11701, idempotencyKey rỗng, elapsedMs 326, backend.taskNo 2, replay=false. Log retry lần 1 sau 211 ms vì HTTP 500. Danh sách task có taskNo 1 và 2 cùng jobId 11701, tổng count=2. |
+| PT1b | Ca 15 trả 200 cho jobId 11702, khóa dtc245200117-bai-01, elapsedMs 930, backend.taskNo 3, replay=true. Log retry lần 1 sau 922 ms vì HTTP 500. Ca 16 có tổng count=3: job 11701 vẫn có hai task; job 11702 chỉ có một taskNo 3. |
+
+Kết quả khớp dự đoán. lose-reply mô phỏng lỗi bỏ sót khi gửi phản hồi (send-omission): Backend đã thêm task nhưng trả HTTP 500 để giả lập việc mất phản hồi thành công. WebApi gặp 500 nên retry POST. Ở PT1a không có khóa, Backend coi lần retry là một yêu cầu mới nên cùng job 11701 tạo hai task. Ở PT1b, lần retry mang lại cùng Idempotency-Key, Backend tìm thấy kết quả cũ và trả replay=true, không tạo task thứ hai cho job 11702. Vì vậy retry giúp vượt lỗi tạm thời, còn Idempotency-Key làm thao tác tạo task lũy đẳng, tránh làm công việc trùng. Kho khóa trong ví dụ chỉ ở RAM nên không giữ được khả năng chống trùng sau khi Backend khởi động lại.
+
+- `anh/PT1a.png`: response ca 13 và danh sách task ca 16, có thể kèm log WebApi.
+- `anh/PT1b.png`: response ca 15 và danh sách task ca 16.
+
+Khi xem response ca 16 trong REST Client, cần giữ response ca 13/15 bằng tab riêng để chụp cả hai; ảnh có MSSV và đồng hồ trên thanh tác vụ.
+
+### PT2 — EduSubmit: dừng Grading.Worker
+
+Dự đoán ghi trước khi dừng worker và nộp bài:
+
+| Thao tác | Dự đoán | Vì sao |
+| --- | --- | --- |
+| Stop grading-worker; chạy realtime-client với --no-deps | Submission.Api và Notification.Api vẫn chạy. Client kết nối SignalR, nộp bài nhận Processing nhưng hết 15 giây chưa nhận điểm. | Worker dừng nên chưa có thành phần lấy job để chấm và phát submission.graded. --no-deps ngăn Compose tự bật worker trở lại. |
+| Gửi thêm ca 4 hai lần | Nếu queue ban đầu trống và không có worker khác, edusubmit.grading.jobs dự kiến Ready=3, Consumers=0. | Một job từ client và hai job từ REST được giữ trong hàng đợi bền, chờ consumer. |
+| Start grading-worker | Worker xử lý ba job đang chờ, ghi mã bài/giờ và phát sự kiện. Ready về 0 sau khi xử lý, Notification.Api nhận kết quả. | Đây là lỗi một phần: API và broker còn chạy, hàng đợi tách việc nhận bài khỏi việc chấm. Client đã hết thời gian chờ không tự quay lại nhận thông báo trong lần chạy đó. |
+
+Kết quả thật:
+
+| Ảnh | Kết quả quan sát |
+| --- | --- |
+| PT2a | Đã stop grading-worker và chạy client với --no-deps. Client nộp bài 11708 lúc 09:46:48, nhận Processing nhưng hết 15 giây chưa có thông báo. Gửi ca 4 thêm hai lần; bài cuối có mã 11710. Queue edusubmit.grading.jobs có Ready=3, Unacked=0, Consumers=0; node rabbit@rmq-dtc245200117. |
+| PT2b | Sau start grading-worker, log chấm lần lượt 11708 lúc 09:50:31, 11709 lúc 09:50:33, 11710 lúc 09:50:35; cả ba score=8 và đã phát submission.graded. Queue trên trang quản trị trở về Ready=0, Unacked=0, Total=0. |
+
+Kết quả khớp dự đoán. Đây là lỗi một phần: worker dừng nhưng Submission.Api, Notification.Api và RabbitMQ vẫn chạy; người dùng vẫn nộp bài được và nhận Processing, chỉ chưa có điểm trong thời gian client chờ. Ba job không mất vì nằm trong hàng đợi bền, chưa có consumer lấy và ACK. Khi worker chạy lại, nó xử lý các bài 11708, 11709, 11710 theo thứ tự nhận trong lượt thử, mỗi bài cách nhau khoảng 2 giây rồi phát sự kiện kết quả. Hàng đợi tách việc nhận bài khỏi tốc độ và thời gian hoạt động của worker. Lần client của bài 11708 đã hết hạn và kết thúc nên không tự quay lại nhận điểm; có thể tra kết quả bằng Notification.Api sau khi worker chấm.
+
+- `anh/PT2a.png`: terminal client hết thời gian chờ cùng RabbitMQ tab Queues, hàng edusubmit.grading.jobs có Ready và Consumers.
+- `anh/PT2b.png`: log grading-worker sau khi start lại, thấy mã bài và giờ chấm.
+
+### PT3 — EduSubmit: dừng RabbitMQ
+
+Dự đoán ghi trước khi dừng RabbitMQ và gửi ca 9, ca 1:
+
+| Thao tác | Dự đoán | Vì sao |
+| --- | --- | --- |
+| Stop rabbitmq; gửi ca 9 | Nộp bài không thành công vì publisher không kết nối được broker. Với code hiện tại chưa bắt lỗi publish, dự kiến API trả 500 thay vì 202. | RabbitMQ là phụ thuộc chung để chuyển job và sự kiện. Không gửi được job thì worker không có bài mới để chấm. |
+| Gửi ca 1 và xem compose ps | Submission.Api dự kiến vẫn Up, /health trả 200 Healthy dù không nộp bài được. Cần quan sát trạng thái thực tế của worker và Notification.Api. | /health hiện chỉ kiểm tra tiến trình API, không kiểm tra kết nối RabbitMQ hay khả năng publish. depends_on không bảo đảm phụ thuộc luôn hoạt động sau startup. |
+| Start rabbitmq; chờ 25–30 giây rồi nộp bài mới | Publisher mở kết nối mới mỗi lần gửi nên bài mới có thể thành công khi broker nhận kết nối trở lại. Worker/subscriber có tự phục hồi hay thoát phải đối chiếu log và kết quả thật. | Khả năng reconnect phụ thuộc vòng đời tiến trình và cơ chế phục hồi kết nối RabbitMQ.Client; chưa thêm restart policy của bài tập nâng cao. |
+| Ca 6 với mã của lượt nộp thất bại | Nếu SubmissionStore đã cấp mã trước khi publish lỗi, trạng thái có thể vẫn Processing dù job chưa vào queue. | API tạo Processing trước await PublishAsync, chưa đánh dấu Failed khi publish thất bại. |
+
+Kết quả thật:
+
+| Ảnh/kiểm tra | Kết quả quan sát |
+| --- | --- |
+| PT3a | Sau stop rabbitmq, ca 9 trả HTTP 500 Internal Server Error, body rỗng. Ca 1 gọi /health vẫn trả 200 Healthy. compose ps còn grading-worker Up, hai API Up healthy; RabbitMQ dừng nên không xuất hiện trong bảng ps mặc định. |
+| PT3b | Sau start rabbitmq và chờ phục hồi, client kết nối SignalR bằng tên service; nộp bài 11712 lúc 09:56:03, nhận Processing; nhận SignalR score=8 lúc 09:56:05. Không cần khởi động lại worker hay hai API trong lượt này. |
+
+Kiểm tra thêm tương đương ca 6: GET /api/submissions/11711 trả 200 với submissionId=11711, status=Processing. Đây là mã đã được cấp trước bài thành công 11712; đối chiếu với thứ tự cấp mã và code CreateProcessingSubmission trước PublishAsync cho thấy trạng thái vẫn được giữ sau lượt publish thất bại. Processing trong API không chứng minh job đã vào RabbitMQ; cần xử lý Failed/503 rõ ràng ở bài tập nâng cao, chưa sửa trong PT3.
+Kết quả phù hợp dự đoán lỗi publish: RabbitMQ là phụ thuộc chung cho job và sự kiện, broker dừng khiến POST thất bại mặc dù tiến trình Submission.Api vẫn trả lời health check. /health hiện chỉ kiểm tra liveness, không xác nhận publish được hay broker sẵn sàng. Worker và Notification.Api vẫn Up và luồng bài mới 11712 phục hồi sau khi broker bật lại; lượt quan sát này cho thấy các kết nối/consumer đã phục hồi đủ để chấm và đẩy điểm, không phải phụ thuộc được Compose tự restart. Publisher của Submission.Api tạo kết nối mới cho mỗi lần gửi.
+
+- `anh/PT3a.png`: response ca 9, ca 1 và bảng docker compose ps.
+- `anh/PT3b.png`: kết quả nộp bài mới sau khi bật lại RabbitMQ.
+
+### PT4 — EduSubmit: đặt localhost cho worker
+
+Dự đoán ghi trước khi đổi cấu hình:
+
+| Thao tác | Dự đoán | Vì sao |
+| --- | --- | --- |
+| Đổi riêng grading-worker: RabbitMq__HostName từ rabbitmq thành localhost, rồi compose up -d | Worker không kết nối được RabbitMQ, log có lỗi kết nối và container có thể Exited. Hai API cùng RabbitMQ vẫn chạy. | localhost trong container worker là chính container đó, không phải máy Windows hoặc container RabbitMQ. Worker không có broker ở cổng 5672 của chính nó. |
+| Khôi phục rabbitmq rồi compose up -d | Compose tạo lại worker theo cấu hình đúng, worker Up và nghe job trở lại. | Tên service rabbitmq được phân giải tới container broker trong mạng Compose. Bài 7 chạy trên Windows dùng localhost được vì broker đã publish cổng 5672 ra máy thật. |
+
+Kết quả thật: ảnh PT4.png ghi RabbitMq__HostName: localhost trong khối grading-worker và container edusubmit-dtc245200117-grading-worker-1 Exited (139). RabbitMQ, Submission.Api và Notification.Api vẫn Up healthy. Đối chiếu log có BrokerUnreachableException, ConnectFailureException với host 127.0.0.1:5672 và SocketException (111): Connection refused.
+
+Kết quả khớp dự đoán lỗi địa chỉ. localhost trong container worker trỏ về chính worker; ở đó không có RabbitMQ nghe cổng 5672. Bài 7 chạy worker trên Windows dùng localhost được vì Docker publish cổng broker ra máy thật. Trong mạng Compose phải dùng tên service rabbitmq để tới container broker.
+
+Đã khôi phục riêng RabbitMq__HostName của grading-worker về rabbitmq, chạy docker compose up -d: worker được tạo lại, Up và log `[dtc245200117] Grading.Worker dang nghe job va se phat event submission.graded.`. Xác nhận cấu hình bài nộp không còn localhost ở khối worker.
+
+Kết thúc Phần 4: sau khi xác nhận worker đã phục hồi với hostname rabbitmq, đã chạy docker compose down cho EduSubmitCompose và OpsDemo theo hướng dẫn. Các kết quả Up/healthy trong bảng phía trên là trạng thái tại lúc kiểm tra, trước khi down. Chưa commit ảnh hoặc kết quả phá thử, chưa push.
