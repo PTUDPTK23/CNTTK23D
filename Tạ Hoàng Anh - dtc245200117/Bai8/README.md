@@ -147,3 +147,15 @@ WebApi dùng Microsoft.Extensions.Http.Resilience 10.11.1: AttemptTimeout 2 giâ
 Build .NET: 0 cảnh báo, 0 lỗi. Đã build lại container và kiểm tra qua cổng 5000/5100. Thời gian có jitter nên khác số mẫu trong tài liệu.
 
 **Chờ chụp B3** tại `anh/B3.png`: chạy `docker compose logs -f webapi`, gửi ca 5 rồi ca 6. Một ảnh cần thấy response ca 6 trả 200, elapsedMs > 1000, và log Thu lai lan 1, Thu lai lan 2 có `[dtc245200117]`. Giữ đồng hồ trên thanh tác vụ. Sau đó gửi ca 11 để tắt lỗi.
+
+## O10 — POST /api/jobs và bộ request đầy đủ
+
+WebApi sinh jobId từ StudentInfo.IdBase, gửi JSON BackendTask qua client có retry, chuyển tiếp Idempotency-Key nếu có và trả mã HTTP Backend cùng thông tin phản hồi. requests.http có 18 ca; khóa mẫu đã đổi thành `dtc245200117-bai-01`.
+
+| Ca | Kết quả thực tế |
+| --- | --- |
+| O10-1 / ca 18 | 201, student dtc245200117, jobId 11701; Backend taskNo=1, jobId=11701, replay=false; elapsedMs=92 |
+| O10-2 / ca 16 | 200, count=1; task chuyển từ done=false sang done=true sau lượt xử lý nền |
+| O10-3 / ca 17 | JSON hỏng trả 400 |
+
+Build: 0 cảnh báo, 0 lỗi; đã build lại image và chạy kiểm tra bằng Compose. Chưa gửi ca 12–15: các ca này dành cho phần phá thử PT1, cần ghi dự đoán trước khi thực hiện. Mã job và bộ nhớ task đặt lại khi tiến trình tương ứng khởi động lại.
