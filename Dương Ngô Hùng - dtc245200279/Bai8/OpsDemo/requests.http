@@ -1,0 +1,7 @@
+# Bài 8 – PI 8.2 – OpsDemo – MSSV dtc245200279
+@web = http://localhost:5000
+@be = http://localhost:5100
+
+### 4. WebApi gọi Backend
+# Mong đợi: 200, elapsedMs nhỏ (vài chục ms)
+GET {{web}}/api/status
