@@ -1,4 +1,11 @@
 using System.Diagnostics;
+if (args.Contains("--health"))
+{
+    using var probe = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+    try { return (await probe.GetAsync("http://localhost:8080/health")).IsSuccessStatusCode ? 0 : 1; }
+    catch (HttpRequestException) { return 1; }
+    catch (TaskCanceledException) { return 1; }
+}
 var builder = WebApplication.CreateBuilder(args);
 builder.Configuration.AddEnvironmentVariables("DEMO_");
 builder.Configuration.AddCommandLine(args);
@@ -8,7 +15,14 @@ builder.Services.AddHttpClient("Backend", c => {
     c.BaseAddress = new Uri(backendUrl);
     c.Timeout = TimeSpan.FromSeconds(5);
 });
+builder.Services.AddHealthChecks().AddCheck<BackendReachableCheck>("backend", tags: ["ready"]);
+builder.Services.AddHttpClient("BackendNoRetry", c => {
+    c.BaseAddress = new Uri(backendUrl);
+    c.Timeout = TimeSpan.FromSeconds(2);
+});
 var app = builder.Build();
+app.MapHealthChecks("/health", new() { Predicate = _ => false });
+app.MapHealthChecks("/health/ready", new() { Predicate = c => c.Tags.Contains("ready") });
 app.MapGet("/", () => $"WebApi {StudentInfo.Tag} dang chay tren may {Environment.MachineName}.");
 app.Logger.LogInformation("{Tag} WebApi khoi dong. RunMode={RunMode}, BackendUrl={BackendUrl}, May={Machine}", StudentInfo.Tag, runMode, backendUrl, Environment.MachineName);
 app.MapGet("/api/config", () => new { student = StudentInfo.Mssv, runMode, backendUrl, machine = Environment.MachineName });
@@ -22,4 +36,23 @@ app.MapGet("/api/status", async (IHttpClientFactory factory, CancellationToken c
     }
 });
 app.Run();
+return 0;
 public sealed record BackendWork(string Student, string Backend, int ProcessId, long Calls, int TasksReceived, int TasksProcessed);
+public sealed class BackendReachableCheck(IHttpClientFactory factory) : Microsoft.Extensions.Diagnostics.HealthChecks.IHealthCheck
+{
+    public async Task<Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult> CheckHealthAsync(
+        Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckContext context, CancellationToken ct = default)
+    {
+        try
+        {
+            using var r = await factory.CreateClient("BackendNoRetry").GetAsync("/health", ct);
+            return r.IsSuccessStatusCode
+                ? Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult.Healthy("Backend tra loi")
+                : Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult.Unhealthy($"HTTP {(int)r.StatusCode}");
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            return Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult.Unhealthy(ex.GetType().Name);
+        }
+    }
+}
