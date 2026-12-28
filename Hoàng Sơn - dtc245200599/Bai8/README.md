@@ -125,3 +125,22 @@ docker compose up -d --build
 ```
 
 Commit theo PDF: `Bai8 - O10: POST /api/jobs, Idempotency-Key, requests.http 17 ca.`
+
+### O11 – Dừng êm, kill ngay và quan sát
+
+BackendWorker đã cài `StopAsync`: khi nhận SIGTERM, xử lý nốt task đang chờ, ghi log kết thúc rồi thoát; host chờ tối đa 8 giây. Từ `Bai8/OpsDemo`, chạy từng lệnh và quan sát trạng thái/log:
+
+```powershell
+docker compose stop backendworker
+docker compose logs backendworker
+docker compose start backendworker
+docker compose kill backendworker
+docker compose ps -a
+docker compose start backendworker
+docker stats
+docker images
+```
+
+`stop` là dừng êm; log có `Worker dang dung (SIGTERM)` và `Tam biet!`. `kill` dừng tức thời, thường có exit code 137. `docker stats` cho xem CPU/RAM; `docker images` cho xem dung lượng image. Cuối phần, dùng `docker compose down`.
+
+Commit theo PDF: `Bai8 - O11: dung em, quan sat.`
