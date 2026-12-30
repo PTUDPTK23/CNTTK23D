@@ -2,6 +2,14 @@
 @web = http://localhost:5000
 @be = http://localhost:5100
 
+### 1. WebApi còn sống không?
+# Mong đợi: 200 "Healthy"
+GET {{web}}/health
+
+### 2. WebApi làm việc được không? (gọi được Backend)
+# Mong đợi: 200 "Healthy" (503 "Unhealthy" nếu Backend tắt)
+GET {{web}}/health/ready
+
 ### 3. Cấu hình đang hiệu lực
 # Mong đợi: 200, runMode theo nguồn cấu hình thắng
 GET {{web}}/api/config
