@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+option csharp_namespace = "Workshop.Contracts";
+
+package workshop;
+
+// Hop dong dung chung cho Client va Server
+service MaterialsService {
+  // RPC unary: gui 1 phieu linh vat tu, nhan lai 1 ma phieu
+  rpc IssueMaterials (IssueMaterialsRequest) returns (IssueMaterialsReply);
+}
+
+message IssueMaterialsRequest {
+  string item_code = 1;  // ma mat hang
+  int32 quantity = 2;    // so luong can cap
+}
+
+message IssueMaterialsReply {
+  string ticket_id = 1;  // ma phieu
+}
