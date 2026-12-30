@@ -1,0 +1,7 @@
+# Bài 8 – PI 8.2 – OpsDemo. Chạy được cả khi dotnet run (2 cửa sổ) lẫn docker compose up.
+@web = http://localhost:5000
+@be = http://localhost:5100
+
+### 4. WebApi gọi Backend
+# Mong đợi: 200, elapsedMs nhỏ (vài chục ms)
+GET {{web}}/api/status
